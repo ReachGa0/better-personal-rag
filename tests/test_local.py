@@ -1,0 +1,1303 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Offline regression tests. Only temporary folders are written. No model required."""
+
+import asyncio
+import copy
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import uuid
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/better-personal-rag/scripts"))
+import engine
+import intake
+import kb
+import ledger as L
+import retrieval
+import bpr as setup
+import warm
+
+
+def args(*items):
+    return kb.parser().parse_args(["recall", *items])
+
+
+def draft():
+    return dict(
+        project="文本示例",
+        topic="去除结尾换行",
+        title="文本行保留尾部空格",
+        title_en="Preserve spaces before a line break",
+        summary_en="Remove only the newline and preserve trailing spaces in a plain text field.",
+        revision="test-1",
+        aliases=["尾部空格"],
+        applies="输入为 LF 行尾。",
+        steps=["精确删除换行。"],
+        level="软件测试",
+        observed="两个空格均保留。",
+        limits="不适用于二进制文件。",
+        event_at="2025-03-02",
+        time_basis="示范日期",
+        expected_version=0,
+        proof=[dict(file="report.txt", first=1, last=1)],
+        example=dict(file="trim.py", first=1, last=1, usage="传入以换行结束的字符串。"),
+    )
+
+
+def dialogue(i, kind, speaker, quote, at="2025-03-03T00:30:00+08:00"):
+    return dict(
+        project="测试对话",
+        id=i,
+        revision="v1",
+        title="导出格式",
+        title_en="Selecting an export format",
+        summary_en="The discussion concerned a proposed export file format.",
+        type=kind,
+        expected_version=0,
+        recorder="测试",
+        message=dict(
+            quote=quote,
+            origin="示范材料",
+            locator="第 1 行",
+            source_id="source-" + i,
+            speaker=speaker,
+            speaker_name=speaker,
+            event_at=at,
+            time_basis="模拟记录",
+        ),
+    )
+
+
+class TemporaryVault(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="Better Personal RAG ")
+        self.addCleanup(temp.cleanup)
+        self.dir = Path(temp.name).resolve()
+        self.root = self.dir / "移动 介质"
+        self.root.mkdir()
+        self.base = self.dir / "work"
+        self.base.mkdir()
+        self.draft = self.base / "draft.json"
+        self.proof = self.base / "report.txt"
+        self.proof.write_text("two trailing spaces preserved\n", "utf8")
+        (self.base / "trim.py").write_text(
+            "assert 'x  \\n'.removesuffix('\\n') == 'x  '  # RUN_077\n", "utf8"
+        )
+        self.uid = setup.initialize(self.root)["library_id"]
+        self.shelf = L.Shelf(self.root, self.uid)
+
+    def put(self, x):
+        self.draft.write_text(L.data(x), "utf-8")
+
+    def preview(self, x, manual=False):
+        self.put(x)
+        return intake.prepare(self.root, self.base, self.draft, manual, self.uid)[0]
+
+    def commit(self, x, manual=False):
+        info = self.preview(x, manual)
+        return intake.persist(self.root, self.base, self.draft, manual, self.uid, info["token"])
+
+    def recall(self, *words):
+        m, rows = self.shelf.refresh()
+        lex = retrieval.Lexicon(rows)
+        return asyncio.run(engine.query(None, self.root, m, lex, args(*words), self.shelf.excerpts))
+
+    def cli(self, *words, stdin=None):
+        cmd = [
+            sys.executable,
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            str(kb.HERE),
+            "--home",
+            str(self.dir / "not-configured"),
+            "--library",
+            str(self.root),
+            *words,
+        ]
+        return subprocess.run(cmd, capture_output=True, input=stdin, timeout=30)
+
+
+class Portability(TemporaryVault):
+    def test_empty_and_idempotent_init(self):
+        self.assertEqual(self.recall(), [])
+        with self.assertRaises(ValueError):
+            setup.initialize(self.root, True)
+        self.assertEqual(L.load(self.root)[0]["library_id"], self.uid)
+
+    def test_init_preserves_nonempty_folder(self):
+        keep = self.base / "keep.txt"
+        keep.write_text("demo", encoding="utf8")
+        with self.assertRaises(ValueError):
+            setup.initialize(self.base, True)
+        self.assertEqual(keep.read_text("utf8"), "demo")
+        self.assertFalse((self.base / ".gitignore").exists())
+        self.assertFalse((self.base / "vault.json").exists())
+
+    def test_demo_is_separate(self):
+        other = self.dir / "demo"
+        other.mkdir()
+        info = setup.initialize(other, True)
+        self.assertNotEqual(info["library_id"], self.uid)
+        self.assertEqual(len(L.load(other)[1]), 5)
+        self.assertEqual(len(L.load(self.root)[1]), 0)
+
+    def test_unbound_library_never_substituted(self):
+        o = kb.parser().parse_args(["--library", str(self.dir / "missing"), "check"])
+        with self.assertRaises(ValueError):
+            kb.config(o)
+
+    def test_project_directory_case_is_stable(self):
+        (self.root / "资料" / "DemoCase").mkdir()
+        for name in ("democase", "ＤｅｍｏＣａｓｅ"):
+            with self.assertRaisesRegex(ValueError, "项目目录"):
+                self.preview(dict(draft(), project=name))
+        self.commit(dict(draft(), project="DemoCase"))
+        for alternate in ("democase", "DEMOCASE"):
+            x = dialogue("different", "用户陈述", "用户", "这是一条模拟发言。")
+            with self.assertRaisesRegex(ValueError, "项目目录"):
+                self.preview(dict(x, project=alternate), True)
+            with self.assertRaisesRegex(ValueError, "项目目录"):
+                self.preview(dict(draft(), project=alternate, topic="不同主题"))
+        self.assertEqual(len(L.load(self.root)[1]), 1)
+        self.commit(dict(draft(), project="DemoCase", topic="不同主题"))
+        self.assertEqual(len(L.load(self.root)[1]), 2)
+
+    def test_missing_extra_and_swapped_drive(self):
+        self.shelf.refresh()
+        path = self.root / "notes" / "untracked.md"
+        path.write_text("unregistered", "utf8")
+        with self.assertRaises(ValueError):
+            self.shelf.refresh()
+        path.unlink()
+        v = self.root / "vault.json"
+        old = v.read_bytes()
+        v.write_text(L.data(dict(L.loads(old.decode()), library_id=str(uuid.uuid4()))), "utf8")
+        with self.assertRaises(ValueError):
+            self.shelf.refresh()
+        v.unlink()
+        with self.assertRaises(ValueError):
+            self.shelf.refresh()
+        v.write_bytes(old)
+        self.assertEqual(self.shelf.refresh()[1], {})
+
+    def test_directory_separation_and_custom_rule(self):
+        for path in (self.dir, self.root, self.root / "db"):
+            with self.assertRaises(ValueError):
+                engine.separate(path, self.root)
+            o = kb.parser().parse_args(["--library", str(self.root), "--home", str(path), "check"])
+            with self.assertRaises(ValueError):
+                kb.config(o)
+        engine.separate(self.base, self.root)
+        custom = self.dir / "custom skills/better-personal-rag/SKILL.md"
+        origin = "prefix\r\n".encode()
+        for initial in (origin, setup.update_rule(origin)):
+            updated = setup.update_rule(initial, custom)
+            self.assertIn(custom.as_posix().encode(), updated)
+            self.assertTrue(updated.startswith(origin))
+            self.assertEqual(setup.update_rule(updated, custom), updated)
+            other = self.dir / "second loc/skills/better-personal-rag/SKILL.md"
+            moved = setup.update_rule(updated, other)
+            self.assertIn(other.as_posix().encode(), moved)
+            self.assertNotIn(custom.as_posix().encode(), moved)
+            self.assertEqual(setup.update_rule(moved), setup.update_rule(origin))
+
+    def test_local_index_damage_does_not_hide_vault_health(self):
+        self.commit(draft())
+        state = engine.state_dir(self.dir / "not-configured", self.root, self.uid)
+        state.mkdir(parents=True)
+        (state / "memory.db").write_bytes(b"broken SQLite file" * 17)
+        for name in ("status", "check"):
+            result = self.cli(name)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            status = json.loads(result.stdout)
+            self.assertEqual(status["check"], "ok")
+            self.assertFalse(status["index_current"])
+            self.assertTrue(status["index_error"])
+            self.assertEqual(status["index_dir"], str(state))
+        self.assertEqual((state / "memory.db").read_bytes(), b"broken SQLite file" * 17)
+
+    def test_move_preserves_examples_and_separates_indexes(self):
+        uid = self.commit(draft())["id"]
+        before = L.load(self.root)
+        moved = shutil.copytree(self.root, self.dir / "another position 新")
+        self.assertEqual(before, L.load(moved))
+        self.assertNotEqual(
+            engine.state_dir(self.base, moved, self.uid),
+            engine.state_dir(self.base, self.root, self.uid),
+        )
+        self.root = moved
+        hit = json.loads(self.cli("show", uid, "--evidence").stdout)
+        self.assertIn("RUN_077", hit["attachments"][1]["text"])
+        self.assertEqual(json.loads(self.cli("recall", "RUN_077").stdout)[0]["id"], uid)
+        self.assertEqual(before, L.load(moved))
+
+
+class AgentIntegration(TemporaryVault):
+    def test_cli_batch_utf8(self):
+        self.commit(draft())
+        batch = [["尾部空格"], ["--speaker", "用户"], ["--term", "RUN_077"]]
+        for cmd, stdin in [
+            (("batch", "-"), L.data(batch).encode()),
+            (("batch", "--json", L.data(batch)), None),
+        ]:
+            run = self.cli(*cmd, stdin=stdin)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            items = json.loads(run.stdout)["items"]
+            self.assertEqual([len(r["results"]) for r in items], [1, 0, 1])
+            self.assertEqual(items[2]["results"][0]["match"]["via"], "attachment")
+
+    def test_cli_read_only_without_model(self):
+        self.commit(draft())
+        run = self.cli("recall", "preserve trailing spaces")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("向量检索", run.stderr.decode())
+        self.assertEqual(len(json.loads(run.stdout)), 1)
+        self.assertNotEqual(self.cli("recall", "test", "--mode", "vector").returncode, 0)
+
+    def test_brief_output_and_verified_excerpts(self):
+        i = self.commit(draft())["id"]
+        large = self.cli("recall", "尾部空格")
+        small = self.cli("--brief", "recall", "尾部空格")
+        self.assertEqual(json.loads(large.stdout)[0]["id"], json.loads(small.stdout)[0]["id"])
+        self.assertLess(len(small.stdout), len(large.stdout))
+        self.assertNotIn("source", json.loads(small.stdout)[0])
+        self.assertEqual(json.loads(small.stdout)[0]["speaker"], "Agent")
+        self.assertNotIn("attachments", json.loads(self.cli("show", i).stdout))
+        extras = json.loads(self.cli("show", i, "--evidence").stdout)["attachments"]
+        self.assertEqual(len(extras), 2)
+        self.assertIn("RUN_077", extras[1]["text"])
+        res = self.cli(
+            "--brief", "batch", "--json", json.dumps([["RUN_077"], ["--speaker", "用户"]])
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        items = json.loads(res.stdout)["items"]
+        self.assertEqual(items[0]["results"][0]["id"], i)
+        self.assertEqual(items[1]["results"], [])
+        self.assertNotEqual(
+            self.cli(
+                "--brief", "save", "missing", "--token", "x", "--root", str(self.base)
+            ).returncode,
+            0,
+        )
+
+    def test_read_group_in_order_and_abort_on_missing_or_bad_attachment(self):
+        a = self.commit(draft())["id"]
+        b = self.commit(dict(draft(), topic="另一段示例"))["id"]
+        both = self.cli("show", b, a, "--evidence")
+        self.assertEqual(both.returncode, 0, both.stderr)
+        self.assertEqual(
+            json.loads(both.stdout),
+            [json.loads(self.cli("show", i, "--evidence").stdout) for i in (b, a)],
+        )
+        self.assertTrue(
+            all("attachments" not in x for x in json.loads(self.cli("show", a, b).stdout))
+        )
+        for requested in ((a, "missing"), (a, a), tuple("abcdefg")):
+            result = self.cli("show", *requested)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(result.stdout)
+        with self.assertRaises(ValueError):
+            kb.lookup_ids("chain", [a, b])
+        with self.assertRaises(ValueError):
+            kb.lookup_ids("show", [a, "../b"])
+        r = L.load(self.root)[1][a]
+        (self.root / r["examples"][0]).write_bytes(b"altered")
+        result = self.cli("show", b, a, "--evidence")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(result.stdout)
+
+    def test_explicit_excerpt_is_bounded_and_never_follows_a_revision(self):
+        first = self.commit(draft())["id"]
+        second = self.commit(
+            dict(
+                draft(),
+                expected_version=1,
+                supersedes=first,
+                limits="Change for another environment.",
+            )
+        )["id"]
+        m, ids = L.load(self.root)
+        target = ids[second]["examples"][0]
+        for content in [b"z" * 16385, b"\xffbinary", b"x\x00y"]:
+            (self.root / target).write_bytes(content)
+            m["files"][target] = L.sha(content)
+            out = engine.lookup(self.root, m, ids, "evidence", second)
+            self.assertEqual(len(out["attachments"]), 2)
+            self.assertNotIn("text", out["attachments"][1])
+            self.assertIn("skipped", out["attachments"][1])
+            self.assertFalse(any(first in v["file"] for v in out["attachments"]))
+        (self.root / target).write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            engine.lookup(self.root, m, ids, "evidence", second)
+
+    def test_brief_show_keeps_originals_scope_and_boundaries(self):
+        one = self.commit(draft())["id"]
+        x = dialogue("pick", "用户决定", "用户", "决定导出为 PDF。")
+        x["intent_quote"] = "决定导出为 PDF。"
+        two = self.commit(x, True)["id"]
+        full = self.cli("show", one, two, "--evidence")
+        brief = self.cli("--brief", "show", one, two, "--evidence")
+        self.assertEqual(brief.returncode, 0, brief.stderr)
+        self.assertLess(len(brief.stdout), len(full.stdout))
+        both = json.loads(brief.stdout)
+        self.assertEqual([r["id"] for r in both], [one, two])
+        for x, y in zip(json.loads(full.stdout), both, strict=True):
+            for k in (
+                "body",
+                "source",
+                "attachments",
+                "speaker",
+                "type",
+                "active",
+                "event_at",
+                "version",
+            ):
+                self.assertEqual(x[k], y[k])
+            self.assertNotIn("agent_summary", y)
+            self.assertNotIn("title", y)
+        self.assertEqual(both[1]["intent_quote"], "决定导出为 PDF。")
+        self.assertTrue(both[1]["verbatim"])
+        self.assertEqual(both[1], json.loads(self.cli("--brief", "show", two, "--evidence").stdout))
+        self.assertNotIn("attachments", json.loads(self.cli("--brief", "show", one).stdout))
+        result = self.cli("--brief", "show", two, "absent")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(result.stdout)
+
+    def test_offline_skill_hints(self):
+        lib = self.dir / "sample"
+        lib.mkdir()
+        setup.initialize(lib, True)
+        self.root = lib
+        q = [
+            ["Why is the first header of a UTF-8 CSV malformed?", "--term", "首列列名有隐藏字符"],
+            ["Sort exported frames by numeric suffix", "--term", "按序号排序", "--focus", "示范"],
+        ]
+        batch = self.cli("batch", "--json", json.dumps(q))
+        self.assertEqual(batch.returncode, 0, batch.stderr)
+        items = json.loads(batch.stdout)["items"]
+        self.assertEqual([x["results"][0]["id"] for x in items], ["demo-utf8", "demo-sort"])
+        self.assertTrue(all(x["results"][0]["match"]["review_required"] for x in items))
+        self.assertFalse(self.recall("--term", "按序号排序", "--speaker", "用户"))
+
+    def test_command_boundaries(self):
+        for field in ("project", "focus", "kind", "speaker", "on", "from", "to", "as-of"):
+            for v in ("", "  "):
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    kb.commands(None, [["--" + field, v]])
+        for bad in [
+            [],
+            [1],
+            [["x", "--limit", "0"]],
+            [["--exact"]],
+            [["--kind", "decsion"]],
+            [["a"]] * 513,
+            [["x" * 351]],
+            [["--mode", "fts"]],
+        ]:
+            with self.assertRaises(ValueError):
+                kb.commands(None, bad)
+        with self.assertRaises(ValueError):
+            L.loads('{"id":1,"id":2}')
+        with self.assertRaises(ValueError):
+            L.stamp("2025-01-01T12:00:00")
+
+    def test_setup_rule_preserves_surrounding_text(self):
+        old = ("other\r\n" + setup.BLOCK.replace("\n", "\r\n") + "\r\nend").encode()
+        self.assertEqual(setup.update_rule(old), old)
+        for bad in (
+            setup.START.encode(),
+            old.replace(b"Before handing", b"Customized before handing"),
+        ):
+            with self.assertRaises(ValueError):
+                setup.update_rule(bad)
+
+    def test_offline_save_and_recall(self):
+        self.put(draft())
+        paths = [str(self.draft), "--root", str(self.base)]
+        preview = json.loads(self.cli("preview", *paths).stdout)
+        out = self.cli("save", *paths, "--token", preview["token"])
+        self.assertEqual(out.returncode, 0, out.stderr)
+        info = json.loads(out.stdout)
+        self.assertEqual(info["state"], "saved_local")
+        self.assertTrue(info["index_pending"])
+        self.assertEqual(info["readback"]["id"], self.recall("RUN_077")[0]["id"])
+        self.assertEqual(info["readback"]["speaker"], "Agent")
+        self.assertEqual(info["readback"]["recorder"], "Agent")
+        self.assertEqual(self.recall("--speaker", "user"), [])
+
+    def test_bpr_public_cli(self):
+        lib = self.dir / "public demo"
+
+        def run(*args):
+            cmd = [
+                sys.executable,
+                "-I",
+                "-B",
+                str(setup.ROOT / "bpr.py"),
+                "--home",
+                str(self.dir / "runtime"),
+                *map(str, args),
+            ]
+            return subprocess.run(cmd, capture_output=True, timeout=30)
+
+        self.assertNotEqual(run("init").returncode, 0)
+        self.assertNotEqual(run("--library", setup.ROOT, "init").returncode, 0)
+        self.assertFalse(lib.exists())
+        result = run("--library", lib, "init", "--demo")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((lib / ".gitignore").read_text("utf8").splitlines()[-1], "*")
+        result = run(
+            "--library", lib, "--brief", "recall", "--speaker", "user", "--on", "2025-01-05"
+        )
+        self.assertEqual(json.loads(result.stdout)[0]["id"], "demo-v2")
+        self.assertNotEqual(run("--library", lib, "init").returncode, 0)
+
+    def test_offline_activation_preview_rebind_and_rollback(self):
+        profile = self.dir / "profile"
+        skills = self.dir / "custom add-ons"
+        home = self.dir / "engine-home"
+        profile.mkdir()
+        rule = profile / "AGENTS.md"
+        original = b"Local rules\r\n"
+        rule.write_bytes(original)
+
+        def run(*args):
+            cmd = [
+                sys.executable,
+                "-I",
+                "-B",
+                str(setup.ROOT / "bpr.py"),
+                "--library",
+                str(self.root),
+                "--home",
+                str(home),
+                *args,
+                "--codex-home",
+                str(profile),
+                "--skills-dir",
+                str(skills),
+            ]
+            return subprocess.run(cmd, capture_output=True, timeout=30)
+
+        preview = json.loads(run("activate").stdout)
+        self.assertEqual(preview["library_id"], self.uid)
+        self.assertEqual(Path(preview["library"]), self.root)
+        self.assertEqual(Path(preview["home"]), home)
+        entry = skills / "better-personal-rag/scripts/kb.py"
+        self.assertEqual(Path(preview["kb_script"]), entry)
+        self.assertEqual(rule.read_bytes(), original)
+        self.assertFalse(skills.exists())
+        applied = run("activate", "--apply")
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        receipt = applied.stdout.decode().split("rollback receipt: ")[1].splitlines()[0]
+        cfg = skills / "better-personal-rag/library.local.json"
+        self.assertEqual(L.read(cfg)["library_id"], self.uid)
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", str(entry), "status"], capture_output=True, timeout=30
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["library_id"], self.uid)
+        for guide in cfg.parent.rglob("*.md"):
+            self.assertNotIn('"$HOME/.agents/skills/', guide.read_text("utf8"))
+        self.assertTrue(rule.read_bytes().startswith(original))
+        self.assertIn((skills / "better-personal-rag/SKILL.md").as_posix(), rule.read_text("utf8"))
+        self.assertEqual(run("activate", "--apply").returncode, 0)
+        first = self.root
+        self.root = shutil.copytree(first, self.dir / "other mount")
+        moved = run("activate", "--apply")
+        self.assertEqual(moved.returncode, 0, moved.stderr)
+        rebind = moved.stdout.decode().split("rollback receipt: ")[1].splitlines()[0]
+        self.assertEqual(Path(L.read(cfg)["path"]), self.root)
+        wrong = self.dir / "different library"
+        wrong.mkdir()
+        setup.initialize(wrong)
+        self.root = wrong
+        self.assertNotEqual(run("activate", "--apply").returncode, 0)
+        self.assertEqual(L.read(cfg)["library_id"], self.uid)
+        self.root = first
+        self.assertEqual(run("rollback", rebind, "--apply").returncode, 0)
+        self.assertEqual(Path(L.read(cfg)["path"]), first)
+        self.assertEqual(run("rollback", receipt).returncode, 0)
+        self.assertTrue(cfg.exists())
+        modified = rule.read_bytes()
+        rule.write_bytes(modified + b"\nNew manual rule\n")
+        self.assertNotEqual(run("rollback", receipt, "--apply").returncode, 0)
+        self.assertTrue(cfg.exists())
+        rule.write_bytes(modified)
+        self.assertEqual(run("rollback", receipt, "--apply").returncode, 0)
+        self.assertEqual(rule.read_bytes(), original)
+        self.assertFalse(cfg.exists())
+
+    def test_skill_examples_and_role_mapping(self):
+        refs = setup.SKILL / "references"
+
+        def example(name):
+            text = (refs / (name + ".md")).read_text("utf8")
+            return json.loads(re.search(r"\x60{3}json\s*\n(.*?)\n\x60{3}", text, re.S)[1])
+
+        checks = self.base / "checks"
+        checks.mkdir()
+        (checks / "counts.txt").write_text(
+            "input 4: one match\ninput 5: one match\ninput 6: one match\n", "utf8"
+        )
+        (checks / "bins.py").write_text(
+            "bins = [(0,5),(5,10)]\nfor n in (4,5,6):\n    hits=sum(a<=n<b for a,b in bins)\n    assert hits==1\n",
+            "utf8",
+        )
+        for name, manual, kind in [("capture", False, "summary"), ("provenance", True, "question")]:
+            rec = self.commit(example(name), manual)
+            self.assertEqual(self.recall("--kind", kind)[0]["id"], rec["id"])
+        self.assertFalse(self.recall("--kind", "decision"))
+        english = dict(draft(), title=draft()["title_en"])
+        record = self.commit(english)
+        self.assertEqual(L.load(self.root)[1][record["id"]]["title"], english["title"])
+        self.assertEqual(set(L.KIND_ALIASES.values()), set(L.ROLES))
+        self.assertEqual({x["speaker"] for x in self.recall("--all")}, {"用户", "Agent"})
+
+
+class Retrieval(TemporaryVault):
+    def test_incremental_reuse(self):
+        self.commit(draft())
+        before = self.shelf.refresh()[1]
+        self.assertIs(self.shelf.refresh()[1], before)
+        self.assertEqual(self.shelf.changed, 0)
+        self.commit(dict(draft(), topic="另一个测试主题"))
+        self.assertEqual(len(self.shelf.refresh()[1]), 2)
+        self.assertEqual(len(before), 1)
+        self.assertEqual(self.shelf.changed, 3)
+        self.assertEqual(self.shelf.refresh(force=True), L.load(self.root))
+
+    def test_no_nearby_part_or_quantity(self):
+        self.commit(dict(draft(), aliases=["AA-21-B", "12 ms", "FW-21.3", "7.2毫秒", "A12"]))
+        for q in ("AA-21", "2 ms", "FW-21", "2毫秒", "A1"):
+            with self.subTest(q=q):
+                self.assertFalse(self.recall(q))
+                self.assertFalse(self.recall(q, "--mode", "literal"))
+                self.assertFalse(self.recall(q, "--term", "尾部空格"))
+        for q in ("AA-21-B", "12 ms", "FW-21.3", "7.2毫秒", "A12"):
+            self.assertEqual(len(self.recall(q)), 1)
+
+    def test_identifiers_and_quantities(self):
+        self.commit(dict(draft(), aliases=["CLOCK_861", "1200 KB", "12 ms timeout"]))
+        rows = L.load(self.root)[1]
+        i = next(iter(rows))
+        lex = retrieval.Lexicon(rows)
+        strong = {i: 0.93}
+        self.assertFalse(lex.rank("Why did CLOCK_86 fail?", [], strong, rows, 4))
+        self.assertFalse(lex.rank("What is the limit for 200 KB storage?", [], strong, rows, 4))
+        self.assertTrue(lex.rank("What is the 12ms timeout?", [], strong, rows, 4))
+        self.assertTrue(lex.rank("What is the delay?", ["12 毫秒"], strong, rows, 4))
+        self.assertFalse(self.recall("CLOCK_86"))
+        self.assertEqual([r["id"] for r in self.recall("CLOCK_861")], [i])
+
+    def test_conditional_lexical_candidate_has_no_invented_cosine(self):
+        self.commit(draft())
+        i = self.commit(
+            dict(
+                draft(),
+                topic="核对本地记录",
+                title="检查语言和编码",
+                title_en="Inspect character encoding",
+                summary_en="A character encoding mismatch may corrupt strings.",
+            )
+        )["id"]
+        rows = L.load(self.root)[1]
+        lex = retrieval.Lexicon(rows)
+        j = next(k for k in rows if k != i)
+        text = "Unexpected character encoding mismatch"
+        extras = ["语言和编码突然改变"]
+        out = lex.rank(text, extras, {j: 0.535}, rows, 4)
+        self.assertEqual(list(out), [i])
+        self.assertTrue(out[i]["review_required"])
+        self.assertEqual(out[i]["via"], "term-review")
+        self.assertNotIn("score", out[i])
+        self.assertFalse(lex.rank(text, extras, {j: 0.535}, {j: rows[j]}, 4))
+        self.assertFalse(lex.rank(text, ["CLOCK_80"], {j: 0.535}, rows, 4))
+
+    def test_near_topic_is_not_a_numeric_answer(self):
+        self.commit(draft())
+        rows = L.load(self.root)[1]
+        i = next(iter(rows))
+        lex = retrieval.Lexicon(rows)
+        self.assertFalse(lex.rank("What is the price of this text editor?", [], {i: 0.69}, rows, 4))
+        self.assertFalse(lex.rank("What version is this?", [], {}, rows, 4))
+
+    def test_passage_review_is_scoped_bounded_and_reuses_vectors(self):
+        rows = {
+            str(i): {
+                "id": str(i),
+                "title": "Thread pool helpers",
+                "body": "Wait for tasks to finish " + str(i),
+                "summary": "Wait for tasks to finish.",
+            }
+            for i in range(4)
+        }
+        lex = retrieval.Lexicon(rows)
+        raw = {str(i): 0.71 - i * 0.005 for i in range(4)}
+        batches = []
+
+        async def embed(texts):
+            batches.append(len(texts))
+            return [
+                [1.0, 0.0] if j == 0 or t.endswith("2") else [0.0, 1.0] for j, t in enumerate(texts)
+            ]
+
+        lex.embed = embed
+        for _ in range(2):
+            out = asyncio.run(lex.refine("How can I wait until tasks finish?", [], raw, rows, 4))
+            self.assertEqual(list(out), ["2"])
+            self.assertTrue(out["2"]["review_required"])
+            self.assertEqual(out["2"]["via"], "passage-review")
+        self.assertEqual(batches, [5, 1])
+        self.assertEqual(asyncio.run(lex.refine("CLOCK_999 failed", [], raw, rows, 4)), {})
+        self.assertEqual(batches, [5, 1])
+
+    def test_named_passage_qualification_and_reuse(self):
+        self.assertEqual(
+            retrieval.named_passage("pkg.ShortName.save_as / save as", "Save."),
+            "pkg Short Name save as. Save.",
+        )
+        self.assertIsNone(retrieval.named_passage("中文 / English", "Test."))
+        rows = {
+            str(i): {
+                "id": str(i),
+                "title": "pkg.Renderer.draw_" + str(i),
+                "summary": "Render lines.",
+                "body": "Render lines using current style " + str(i),
+            }
+            for i in range(6)
+        }
+        lex = retrieval.Lexicon(rows)
+        raw = {i: 0.7 for i in rows}
+        calls = []
+
+        async def embed(texts):
+            calls.append(len(texts))
+            return [[1.0, 0.0]] + [[0.67, 0.742] for v in texts[1:]]
+
+        lex.embed = embed
+        out = asyncio.run(lex.refine("Render lines using current style", [], raw, rows, 4))
+        self.assertTrue(out)
+        self.assertTrue(all(row["review_required"] for row in out.values()))
+        self.assertFalse(
+            asyncio.run(
+                lex.refine(
+                    "Render lines using current style with ABC unsupported glyphs", [], raw, rows, 4
+                )
+            )
+        )
+        self.assertEqual(calls, [11, 1])
+
+    def test_mixed_english_question_preserves_chinese_literal_search(self):
+        i = self.commit(draft())["id"]
+        query = "How do I preserve trailing spaces in a 文本 field?"
+        self.assertFalse(engine.chinese_terms_only(query))
+        self.assertTrue(engine.chinese_terms_only("CSV 的 UTF-8 末尾空格怎么处理"))
+        self.assertTrue(engine.chinese_terms_only("保留文字"))
+        m, ids = self.shelf.refresh()
+        lex = retrieval.Lexicon(ids)
+        client = mock.Mock()
+        hit = mock.Mock(file_path=i + ".md", score=0.87)
+        client.search = mock.AsyncMock(return_value=mock.Mock(results=[hit]))
+
+        def search(*q):
+            return asyncio.run(
+                engine.query(client, self.root, m, lex, args(*q), self.shelf.excerpts)
+            )
+
+        self.assertEqual(search("尾部空格")[0]["id"], i)
+        self.assertEqual(search("尾部空格", "--mode", "literal")[0]["id"], i)
+        self.assertFalse(search(query, "--exact"))
+        self.assertFalse(search(query, "--speaker", "用户"))
+        client.search.assert_not_awaited()
+        row = search(query)[0]
+        self.assertEqual(row["id"], i)
+        self.assertEqual(row["match"]["term"], query)
+        self.assertTrue(row["match"]["review_required"])
+        self.assertEqual(client.search.call_args.args[0]["text"], query)
+
+    def test_filters_before_and_after_search(self):
+        self.commit(draft())
+        self.assertEqual(len(self.recall("--on", "2025-03-02", "--speaker", "agent")), 1)
+        self.assertFalse(self.recall("--on", "2025-03-03"))
+        self.assertFalse(self.recall("RUN_077", "--speaker", "用户"))
+        self.assertFalse(self.recall("RUN_077", "--project", "其他项目"))
+        self.assertFalse(
+            self.recall("--from", "2025-03-02T09:00:00+08:00", "--to", "2025-03-02T10:00:00+08:00")
+        )
+        for words in [
+            ["--on", "2025-02-29"],
+            ["--history", "--as-of", "2025-03-02"],
+            ["--tz", "+15:00"],
+            ["--unknown", "--on", "2025-03-01"],
+        ]:
+            with self.assertRaises(ValueError):
+                self.recall(*words)
+
+    def test_attachment_identifier_cannot_be_masked_by_a_hint(self):
+        self.commit(draft())
+
+        self.assertFalse(self.recall("RUN_07", "--term", "尾部空格"))
+
+        how = self.recall("RUN_077", "--term", "尾部空格")[0]["match"]
+        self.assertEqual(how["via"], "attachment")
+        self.assertIn("示例/", how["matched_file"])
+        candidate = self.recall("Which CPU is required for RUN_998?", "--term", "尾部空格")
+
+        self.assertTrue(not candidate or candidate[0]["match"]["review_required"])
+
+    def test_exact_original_preserves_units_case_and_boundaries(self):
+        self.commit(dialogue("sample", "用户陈述", "用户", "AA-21-B uses 2 MW.  A  gap."), True)
+        for term in ["AA-21", "2 mW", "2 ＭＷ", "A gap", "aa-21-b"]:
+            self.assertFalse(self.recall(term, "--exact", "--speaker", "user"), term)
+        for term in ["AA-21-B", "2 MW", "A  gap"]:
+            self.assertEqual(
+                self.recall(term, "--exact", "--speaker", "user")[0]["match"]["via"], "original"
+            )
+
+    def test_warm_hint_matches_offline(self):
+        self.commit(draft())
+        m, rows = self.shelf.refresh()
+        q = args("nonsense", "--term", "空格尾部")
+        lex = retrieval.Lexicon(rows)
+
+        def find(client):
+            return asyncio.run(engine.query(client, self.root, m, lex, q, self.shelf.excerpts))
+
+        self.assertTrue(find(None))
+        self.assertEqual(find(None), find(object()))
+
+
+class Attribution(TemporaryVault):
+    def test_revision_expiry_and_history(self):
+        v1 = self.commit(draft())["id"]
+        x = dict(
+            draft(),
+            limits="修订后的限制。",
+            expected_version=1,
+            supersedes=v1,
+            valid_from="2025-03-04",
+            valid_until="2025-03-06",
+        )
+        v2 = self.commit(x)["id"]
+        self.assertEqual(self.recall("--as-of", "2025-03-03")[0]["id"], v1)
+        self.assertEqual(self.recall("--as-of", "2025-03-04")[0]["id"], v2)
+        self.assertEqual(kb.brief_row(self.recall("--as-of", "2025-03-04")[0])["supersedes"], v1)
+        self.assertNotIn("superseded_by", kb.brief_row(self.recall("--as-of", "2025-03-03")[0]))
+        self.assertFalse(self.recall("--as-of", "2025-03-06"))
+        self.assertEqual(len(self.recall("--history")), 2)
+        self.assertEqual(
+            [r["id"] for r in engine.lookup(self.root, *L.load(self.root), "chain", v1)], [v1, v2]
+        )
+
+        with self.assertRaises(ValueError):
+            self.preview(dict(x, limits="过时的写入。"))
+
+    def test_undated_is_not_backfilled(self):
+        self.commit(dict(draft(), event_at=None, time_basis="没有可核日期"))
+        self.assertEqual(len(self.recall("--unknown")), 1)
+        self.assertFalse(self.recall("--as-of", "2025-03-04"))
+
+        self.assertFalse(self.recall("--time", "recorded", "--as-of", "2025-03-04"))
+
+    def test_scope_clock_boundary_without_edit(self):
+        self.commit(dict(draft(), valid_until="2030-05-01T10:00:00Z"))
+        lex = retrieval.Lexicon(L.load(self.root)[1])
+        bound = L.stamp("2030-05-01T10:00:00Z")
+        opt = args()
+        with (
+            mock.patch.object(retrieval.time, "time", return_value=bound - 1),
+            mock.patch.object(retrieval, "view", return_value=["first"]) as call,
+        ):
+            self.assertEqual(lex.scope(opt), ["first"])
+            self.assertEqual(lex.scope(opt), ["first"])
+            self.assertEqual(call.call_count, 1)
+        with (
+            mock.patch.object(retrieval.time, "time", return_value=bound),
+            mock.patch.object(retrieval, "view", return_value=[]),
+        ):
+            self.assertEqual(lex.scope(opt), [])
+
+    def test_no_opposition_withdrawal_or_trial_as_approval(self):
+        self.commit(dialogue("idea", "Agent建议", "Agent", "建议采用双缓存。", "2025-03-01"), True)
+
+        def linked(quote, ident="proposed"):
+            x = dialogue(ident, "用户决定", "用户", quote, "2025-03-03")
+            x.update(intent_quote=quote, acceptance="双缓存", adopts=["idea"])
+            return x
+
+        for quote in (
+            "我反对采用双缓存。",
+            "撤销采用双缓存的决定。",
+            "作废采用双缓存的决定。",
+            "若测试通过，就采用双缓存。",
+            "同意双缓存试运行一周。",
+            "测试通过后再采用双缓存。",
+            "同意先等测试通过后再采用双缓存。",
+            "撤回我同意采用双缓存的决定。",
+            "同意采用双缓存，但仅限试点。",
+        ):
+            with self.subTest(quote=quote), self.assertRaises(ValueError):
+                self.preview(linked(quote), True)
+        self.commit(linked("我同意采用双缓存。", "yes"), True)
+        wrong = linked("撤销采用双缓存的决定。", "revoked")
+        wrong.update(supersedes="yes", expected_version=1)
+        with self.assertRaises(ValueError):
+            self.preview(wrong, True)
+        del wrong["adopts"], wrong["acceptance"]
+        wrong["message"]["event_at"] = None
+        self.commit(wrong, True)
+        self.assertEqual([r["id"] for r in self.recall("--unconfirmed")], ["idea"])
+        history = self.recall("--kind", "Agent建议", "--as-of", "2025-04-01")[0]
+        self.assertIn("timeline_warning", history)
+        self.assertIn("timeline_warning", kb.brief_row(history))
+        self.assertFalse(history["active_adoptions"])
+        ambiguous = self.recall("--unconfirmed", "--as-of", "2025-04-01")[0]
+        self.assertEqual(ambiguous["adopted_by"], ["yes"])
+        self.assertIn("timeline_warning", ambiguous)
+        self.assertEqual(
+            self.recall("--unconfirmed", "--as-of", "2099-01-01", "--time", "recorded")[0]["id"],
+            "idea",
+        )
+
+    def test_one_action_and_ordered_dates_before_linking(self):
+        s = dialogue("one", "Agent建议", "Agent", "建议采用示例甲。", "2025-01-05")
+        self.commit(dict(s, valid_until="2025-01-08"), True)
+
+        def link(q, when="2025-01-06"):
+            x = dialogue("approval", "用户决定", "用户", q, when)
+            return dict(x, adopts=["one"], intent_quote=q, acceptance="示例甲")
+
+        for q in (
+            "同意停止示例甲。",
+            "同意示例甲以外的全部方案。",
+            "同意示例乙，示例甲另议。",
+            "同意示例甲，需经老师审批。",
+            "同意删除示例甲。",
+        ):
+            with self.subTest(q=q), self.assertRaises(ValueError):
+                self.preview(link(q), True)
+        for at in ("2025-01-05T00:01:00+08:00", "2025-01-05", "2025-01-08"):
+            with self.subTest(at=at), self.assertRaises(ValueError):
+                self.preview(link("同意采用示例甲。", at), True)
+        self.assertEqual(self.preview(link("同意采用示例甲。"), True)["state"], "preview")
+        for n, text in enumerate(
+            (
+                "建议避免采用示例甲。",
+                "我建议移除示例甲。",
+                "建议推迟示例甲。",
+                "建议暂时考虑示例甲。",
+            )
+        ):
+            i = "other-" + str(n)
+            self.commit(dialogue(i, "Agent建议", "Agent", text, "2025-01-05"), True)
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.preview(dict(link("同意采用示例甲。"), adopts=[i]), True)
+        self.assertEqual(
+            len(self.recall("--unconfirmed", "--limit", "10", "--as-of", "2025-01-07")), 5
+        )
+        self.assertEqual(
+            len(self.recall("--unconfirmed", "--limit", "10", "--as-of", "2025-01-08")), 4
+        )
+
+    def test_no_retroactive_adoption(self):
+        self.commit(dialogue("idea", "Agent建议", "Agent", "建议采用双缓存。", "2025-03-01"), True)
+        x = dialogue("yes", "用户决定", "用户", "我同意采用双缓存。", "2025-03-03")
+        x.update(intent_quote="同意采用双缓存", acceptance="双缓存", adopts=["idea"])
+        for start in ("2025-02-10", "2025-03-02"):
+            with self.assertRaises(ValueError):
+                self.preview(dict(x, valid_from=start), True)
+        with self.assertRaises(ValueError):
+            self.preview(dict(x, message=dict(x["message"], event_at=None)), True)
+        self.commit(x, True)
+        rows = L.load(self.root)[1]
+        rows["yes"]["valid_from"] = "2025-02-10"
+        self.assertEqual(L.view(rows, args("--all", "--as-of", "2025-02-15")), [])
+        self.assertEqual(
+            [r["id"] for r in L.view(rows, args("--unconfirmed", "--as-of", "2025-03-02"))],
+            ["idea"],
+        )
+        self.assertEqual(L.view(rows, args("--unconfirmed", "--as-of", "2025-03-03")), [])
+
+    def test_preserve_case_sensitive_decisions(self):
+        self.commit(
+            dialogue("power", "Agent建议", "Agent", "建议把功率设为 2 MW。", "2025-03-01"), True
+        )
+        for suffix in ("mW", "mw", "ＭＷ", "MW"):
+            text = "同意把功率设为 2 " + suffix + "。"
+            x = dialogue("decision", "用户决定", "用户", text, "2025-03-02")
+            x.update(intent_quote=text, acceptance="把功率设为 2", adopts=["power"])
+            if suffix == "MW":
+                self.commit(x, True)
+            else:
+                with self.assertRaises(ValueError):
+                    self.preview(x, True)
+        for prefix in ("不再同意", "不同意", "不再批准", "取消授权"):
+            text = prefix + "把功率设为 2 MW。"
+            y = dialogue("new", "用户更正", "用户", text, "2025-03-03")
+            with self.assertRaisesRegex(ValueError, "chain"):
+                self.preview(dict(y, intent_quote=text), True)
+
+    def test_scoped_adoption_then_explicit_withdrawal(self):
+        self.commit(dialogue("pdf", "Agent建议", "Agent", "我建议把报表导出为 PDF。"), True)
+        self.commit(dialogue("cloud", "Agent建议", "Agent", "我建议同步到云端。"), True)
+        for quote, ideas in [
+            ("同意把报表导出为 PDF。", ["pdf", "cloud"]),
+            ("同意把报表导出为 PDF。", ["cloud"]),
+            ("只要团队完成校验，我就同意把报表导出为 PDF。", ["pdf"]),
+            ("同意把报表导出为 PDF，先试行一周。", ["pdf"]),
+        ]:
+            x = dialogue("bad", "用户决定", "用户", quote, "2025-03-04")
+            x.update(intent_quote="同意把报表导出为 PDF", acceptance="导出为 PDF", adopts=ideas)
+            with self.assertRaises(ValueError):
+                self.preview(x, True)
+        x = dialogue("yes", "用户决定", "用户", "同意把报表导出为 PDF。", "2025-03-04")
+        x.update(intent_quote="同意把报表导出为 PDF", acceptance="导出为 PDF", adopts=["pdf"])
+        self.commit(x, True)
+        x = dialogue("reverse", "用户更正", "用户", "撤回导出为 PDF 的决定。", "2025-03-05")
+        x.update(intent_quote="撤回导出为 PDF 的决定")
+        with self.assertRaises(ValueError):
+            self.preview(x, True)
+        x.update(expected_version=1, supersedes="yes", type="用户决定")
+        self.commit(x, True)
+
+        def pending(at):
+            return {r["id"] for r in self.recall("--unconfirmed", "--as-of", at)}
+
+        self.assertEqual(pending("2025-03-04"), {"cloud"})
+        self.assertEqual(pending("2025-03-05"), {"cloud", "pdf"})
+
+    def test_adoption_and_roles(self):
+        self.commit(dialogue("idea", "Agent建议", "Agent", "建议明天导出。"), True)
+        self.commit(dialogue("ask", "用户提问", "用户", "能导出吗？"), True)
+        self.assertEqual(self.recall(), [])
+        self.assertEqual(self.recall("--unconfirmed")[0]["id"], "idea")
+        self.assertEqual(
+            self.recall("--speaker", "用户", "--on", "2025-03-02", "--tz=-05:00")[0]["id"], "ask"
+        )
+        x = dialogue("yes", "用户决定", "用户", "我同意明天导出。", "2025-03-04")
+        x.update(intent_quote="同意明天导出", acceptance="明天导出", adopts=["idea"])
+        self.commit(x, True)
+        self.assertFalse(self.recall("--unconfirmed"))
+        self.assertEqual(self.recall("--as-of", "2025-03-03", "--unconfirmed")[0]["id"], "idea")
+        r = self.recall("--kind", "Agent建议")[0]
+        self.assertEqual((r["speaker"], r["active_adoptions"]), ("Agent", ["yes"]))
+
+    def test_qualified_instructions_and_plain_assembly_notes(self):
+        for text in ("请检查文件是否完整。", "请验证导出的报表能否在旧版软件中打开。"):
+            x = dialogue("check", "用户要求", "用户", text)
+            self.assertEqual(self.preview(dict(x, intent_quote=text), True)["state"], "preview")
+        for text in ("仅限组装测试", "仅供组件开发使用"):
+            self.proof.write_text(text, "utf8")
+            self.assertEqual(self.preview(draft())["state"], "preview")
+        question = "请问是否可以检查文件。"
+        with self.assertRaises(ValueError):
+            self.preview(
+                dict(dialogue("ask", "用户要求", "用户", question), intent_quote=question), True
+            )
+
+    def test_no_assumed_acceptance(self):
+        for q in (
+            "能否启用自动归档",
+            "要不要把报表导出为 PDF",
+            "我在想要不要选 PDF。",
+            "Should we use this",
+        ):
+            x = dialogue("ask", "用户决定", "用户", q)
+            with self.assertRaisesRegex(ValueError, "用户提问"):
+                self.preview(dict(x, intent_quote=q), True)
+            self.assertEqual(self.preview(dict(x, type="用户提问"), True)["state"], "preview")
+        self.commit(dialogue("idea", "Agent建议", "Agent", "建议明天导出。"), True)
+        for quote in ("我同意明天导出吗？", "我没有同意明天导出。", "如果时间允许就同意明天导出。"):
+            x = dialogue("no", "用户决定", "用户", quote)
+            x.update(intent_quote="同意明天导出", acceptance="明天导出", adopts=["idea"])
+            with self.assertRaises(ValueError):
+                self.preview(x, True)
+        with self.assertRaises(ValueError):
+            self.preview(dialogue("wrong", "Agent建议", "用户", "这是一句提问吗？"), True)
+
+    def test_immutable_original_quotation(self):
+        self.commit(dialogue("question", "用户提问", "用户", "是这个吗？"), True)
+        m, ids = L.load(self.root)
+        r = copy.deepcopy(ids["question"])
+        r["body"] = "换一句话"
+        raw = {
+            ref["file"]: L.transcript((self.root / ref["file"]).read_bytes()) for ref in r["source"]
+        }
+        with self.assertRaises(ValueError):
+            L.verify_voice(r, raw)
+
+    def test_demo_permissions_and_time(self):
+        lib = self.dir / "story"
+        lib.mkdir()
+        setup.initialize(lib, True)
+        self.root = lib
+        self.shelf = L.Shelf(lib, L.load(lib)[0]["library_id"])
+        self.assertEqual(self.recall("--speaker", "user")[0]["id"], "demo-v2")
+        self.assertEqual(
+            {x["id"] for x in self.recall("--speaker", "source")}, {"demo-sort", "demo-utf8"}
+        )
+        self.assertEqual(self.recall("--kind", "suggestion")[0]["speaker"], "Agent")
+        self.assertEqual(
+            self.recall("--as-of", "2025-01-03", "--kind", "decision")[0]["id"], "demo-v1"
+        )
+        self.assertEqual(self.recall("--as-of", "2025-01-03", "--unconfirmed"), [])
+        self.assertEqual(self.recall("--kind", "suggestion")[0]["active_adoptions"], [])
+        self.assertEqual(self.recall("--unconfirmed")[0]["id"], "demo-proposal")
+
+    def test_backdated_withdrawal_and_undated_proposal(self):
+        self.commit(
+            dialogue("idea", "Agent建议", "Agent", "I suggest exporting PNG.", "2025-05-01"), True
+        )
+        x = dialogue("yes", "用户决定", "用户", "I approve exporting PNG.", "2025-05-02")
+        x.update(
+            intent_quote="I approve exporting PNG.", adopts=["idea"], acceptance="exporting PNG"
+        )
+        self.commit(x, True)
+        y = dialogue("no", "用户决定", "用户", "I withdraw the previous approval.", "2025-05-10")
+        y.update(
+            intent_quote="I withdraw the previous approval.",
+            expected_version=1,
+            supersedes="yes",
+            valid_from="2025-05-01",
+        )
+        self.commit(y, True)
+        self.assertFalse(self.recall("--as-of", "2025-05-03", "--unconfirmed"))
+        self.assertEqual(self.recall("--as-of", "2025-05-11", "--unconfirmed")[0]["id"], "idea")
+        z = dialogue("changed", "Agent建议", "Agent", "I suggest exporting JPEG.", None)
+        z.update(expected_version=1, supersedes="idea")
+        self.commit(z, True)
+        result = self.recall("--as-of", "2025-05-03", "--unconfirmed")[0]
+        self.assertTrue(result["timeline_warning"])
+        self.assertFalse(result["active_adoptions"])
+
+
+class CaptureSafety(TemporaryVault):
+    def test_preview_read_only_and_save_idempotent(self):
+        x = draft()
+        old = engine.fingerprint(self.root)
+        info = self.preview(x)
+        self.assertEqual(old, engine.fingerprint(self.root))
+        self.assertEqual(info["version"], 1)
+        saved = self.commit(x)
+        self.assertEqual(saved["id"], info["id"])
+        self.assertEqual(self.preview(x)["state"], "unchanged")
+        self.assertEqual(len(self.recall()), 1)
+        self.assertEqual(self.recall()[0]["type"], "Agent归纳")
+
+    def test_token_bound_to_proof_and_root(self):
+        info = self.preview(draft())
+        b = self.proof.read_bytes()
+        self.proof.write_bytes(b"!" + b)
+        with self.assertRaises(ValueError):
+            intake.persist(self.root, self.base, self.draft, False, self.uid, info["token"])
+        self.proof.write_bytes(b)
+        other = self.dir / "copy"
+        other.mkdir()
+        uid = setup.initialize(other)["library_id"]
+        with self.assertRaises(ValueError):
+            intake.persist(other, self.base, self.draft, False, uid, info["token"])
+        self.assertEqual(self.recall(), [])
+
+    def test_commit_refuses_names_changed_on_disk(self):
+        with mock.patch.object(intake, "inventory", return_value={"unexpected": None}):
+            with self.assertRaisesRegex(ValueError, "实际文件名"):
+                self.commit(draft())
+        self.assertEqual(L.load(self.root)[0]["files"], {})
+
+    def test_rollback_on_interrupted_commit(self):
+        info = self.preview(draft())
+        with mock.patch.object(intake, "atomic", side_effect=OSError("simulated interruption")):
+            with self.assertRaises(OSError):
+                intake.persist(self.root, self.base, self.draft, False, self.uid, info["token"])
+        self.assertEqual(L.load(self.root)[0]["files"], {})
+        self.assertFalse((self.root / ".v4-write.lock").exists())
+
+    def test_hard_link_refused(self):
+        self.commit(draft())
+        f = next((self.root / "notes").glob("*.md"))
+        try:
+            os.link(f, self.base / "second.md")
+        except OSError:
+            self.skipTest("hardlinks unavailable")
+        with self.assertRaises(ValueError):
+            L.load(self.root)
+
+    def test_busy_and_stale_lease(self):
+        self.shelf.refresh()
+        with engine.exclusive(self.root / ".v4-write.lock"):
+            with self.assertRaises(ValueError):
+                self.shelf.refresh()
+            with self.assertRaises(ValueError):
+                self.commit(draft())
+        path = self.dir / "session.lock"
+        with warm.lease(path) as acquired:
+            self.assertTrue(acquired)
+            with warm.lease(path) as other:
+                self.assertFalse(other)
+        with warm.lease(path) as again:
+            self.assertTrue(again)
+
+    def test_forged_mtime_returned_page_proof_and_example(self):
+        self.commit(draft())
+        m, rows = self.shelf.refresh()
+        r = next(iter(rows.values()))
+        for f in m["files"]:
+            p = self.root / f
+            original = p.read_bytes()
+            st = p.stat()
+            try:
+                p.write_bytes(original[:-1] + b"!")
+                os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
+                with self.assertRaises(ValueError):
+                    engine.ensure_evidence(self.root, m, r, rows)
+                with self.assertRaises(ValueError):
+                    L.load(self.root)
+            finally:
+                p.write_bytes(original)
+            self.assertEqual(len(self.recall()), 1)
+
+    def test_sensitive_markings_and_attribution(self):
+        for text in (
+            "仅供内部使用",
+            "请勿外传",
+            "仅供组内使用",
+            "INTERNAL USE ONLY",
+            "Do not distribute",
+        ):
+            self.proof.write_text("ordinary information\n" + text + "\n", "utf-8")
+            with self.assertRaises(ValueError):
+                self.preview(draft())
+        self.proof.write_text("User: Can we ship?\nAssistant: Wait.", "utf-8")
+        with self.assertRaises(ValueError):
+            self.preview(draft())
+        self.proof.write_text("https://example.invalid/docs", "utf-8")
+        self.assertEqual(self.preview(draft())["state"], "preview")
+        for fields in [
+            {"steps": ["用户已最终确定该方案"]},
+            {"steps": ["用户说采用双缓存"]},
+            {"summary_en": "The user has chosen to retain only this approach."},
+        ]:
+            with self.assertRaises(ValueError):
+                self.preview(dict(draft(), **fields))
+
+    def test_fullwidth_secret_fields_and_internal_markers(self):
+        for text in (
+            "密码：FAKE_ONLY_123",
+            "密钥：FAKE_DEMO",
+            "ｐａｓｓｗｏｒｄ＝test",
+            "令牌：模拟内容",
+        ):
+            self.proof.write_text(text, "utf-8")
+            with self.assertRaises(ValueError):
+                self.preview(draft())
+        for text in ("内部资料", "禁止转发", "请勿转发"):
+            self.proof.write_text("safe line\n" + text, "utf-8")
+            with self.assertRaises(ValueError):
+                self.preview(draft())
+        self.proof.write_text("ＵＴＦ－８：全角文字", "utf-8")
+        saved = self.preview(draft())
+        self.assertIn("ＵＴＦ－８：全角文字\n", saved["files"].values())
+
+    @unittest.skipUnless(os.name == "nt", "Windows hidden attributes")
+    def test_windows_hidden_proof_file_and_folder(self):
+        import ctypes
+
+        change = ctypes.windll.kernel32.SetFileAttributesW
+        folder = self.base / "sample"
+        folder.mkdir()
+        report = folder / "report.txt"
+        report.write_bytes(self.proof.read_bytes())
+        x = dict(draft(), proof=[dict(file="sample/report.txt", first=1, last=1)])
+        for p in (report, folder):
+            prior = p.lstat().st_file_attributes
+            self.assertTrue(change(str(p), prior | 2))
+            try:
+                with self.assertRaisesRegex(ValueError, "隐藏"):
+                    self.preview(x)
+            finally:
+                self.assertTrue(change(str(p), prior))
+        self.assertEqual(self.preview(x)["state"], "preview")
+
+    def test_plain_token_or_structured_dialogue(self):
+        for x in (
+            "> 用户说：同意。",
+            "> 用户：同意启用。",
+            "**User:** approve testing",
+            "## **助手**：测试",
+            "本测试仅供本组成员查看",
+            "以下材料仅限本组查看",
+            "[用户] 把模板改成蓝色。",
+            "【助手】 上一版已修复。",
+            "token=FAKE_SAMPLE_1234567890123456",
+            "https://demo.invalid/path?token=DUMMY_PLAIN_TEXT",
+            "session_id=DUMMY_123456",
+            "未公开资料，不得分享。",
+            "仅供实验室成员查阅",
+            '{"role":"user","content":"答复模板改成蓝色。"}',
+        ):
+            self.proof.write_text(x, "utf8")
+            with self.subTest(x=x), self.assertRaises(ValueError):
+                self.preview(draft())
+
+    def test_auto_capture_boundaries(self):
+        for patch in [
+            dict(speaker="用户"),
+            dict(adopts=["idea"]),
+            dict(observed="用户决定采用本方法"),
+            dict(project="../outside"),
+            dict(title="example@example.invalid"),
+            dict(observed="仅限组内"),
+            dict(proof=[dict(file="../outside.txt", first=1, last=2)]),
+            dict(revision="file:///test"),
+            dict(event_at="2099-12-31"),
+            dict(steps=[]),
+            dict(expected_version=1, supersedes="absent"),
+        ]:
+            with self.subTest(patch=patch):
+                with self.assertRaises((ValueError, OSError)):
+                    self.preview(dict(draft(), **patch))
+        self.assertEqual(self.recall(), [])
+
+    def test_restricted_source_file(self):
+        for content in ["仅限组内\n", "user: a quotation\n", "\x00binary\n"]:
+            self.proof.write_text(content, "utf8")
+            with self.assertRaises(ValueError):
+                self.preview(draft())
+
+    def test_short_write_does_not_leave_corrupt_vault(self):
+        details = self.preview(draft())
+        actual_open = Path.open
+
+        def partial(path, *args, **kwargs):
+            stream = actual_open(path, *args, **kwargs)
+            if args and args[0] == "xb" and path.suffix == ".md":
+                raw = stream.write
+
+                def fail(b):
+                    raw(b[:10])
+                    raise OSError("out of space")
+
+                stream.write = fail
+            return stream
+
+        with mock.patch.object(Path, "open", partial):
+            with self.assertRaisesRegex(OSError, "out of space"):
+                intake.persist(self.root, self.base, self.draft, False, self.uid, details["token"])
+        self.assertEqual(L.load(self.root)[0]["files"], {})
+        self.assertFalse((self.root / ".v4-write.lock").exists())
+        self.commit(draft())
+
+
+if __name__ == "__main__":
+    unittest.main()

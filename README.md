@@ -1,0 +1,265 @@
+# Better Personal RAG
+
+**[简体中文](README.zh-CN.md)**  ·  [Try it](#try-it-with-just-python)  ·  [Save a finding](#save-a-finding)  ·  [Scores](#retrieval-scorecard)  ·  [Codex](#connect-codex)  ·  [CLI & JSON](#search-and-extend)  ·  [Privacy](#privacy-and-limits)
+
+**Portable Markdown memory for AI coding agents.** Keep project decisions, verified fixes and small working examples in a folder you can take to your next machine. Search by meaning, identifier, speaker or date. Follow an answer back to its source, including the version that was in force at the time.
+
+Use it as a local knowledge base for personal retrieval-augmented generation (RAG). The Python CLI handles capture and lookup. For semantic search, add [Basic Memory](https://pypi.org/project/basic-memory/1.1.0/) and a small CPU embedding model. A [Codex skill](skills/better-personal-rag/SKILL.md) teaches the agent when to look up prior work and how to save a reusable finding before handoff. Your agent writes the answer.
+
+| Project scenarios · Top 3 | Python API docs · Top 3 | All labeled queries · Top 3 | Warm CLI median |
+| ---: | ---: | ---: | ---: |
+| **93.6%** · 206/220 | **61.1%** · 88/144 | **80.8%** · 294/364 | **275 ms** |
+
+**Retrieval with the optional semantic engine** on 4,096 notes. Queries used prewritten English wording and the original Chinese question. On the same 364 labeled questions, BPR found 32 more targets at rank 1 and 13 more in the top 3 than the vector-only baseline. **62/62** offline tests passed on Windows. [Scores and limits](#retrieval-scorecard) · [Raw results](bench/results.json)
+
+## Try it with just Python
+
+Choose **Code → Download ZIP** and extract it, or clone this repository. Open a terminal in the directory containing `bpr.py`. Use Python 3.11 or newer. Substitute `python3` if needed. No account, package install, model download or profile change is needed for this demo.
+
+```sh
+python -I -B bpr.py --library ../bpr-demo init --demo
+python -I -B bpr.py --library ../bpr-demo --brief recall --speaker user --kind decision
+python -I -B bpr.py --library ../bpr-demo --brief recall --speaker user --as-of 2025-01-03
+```
+
+**Should the CSV export include a byte order mark?** The first lookup finds `demo-v2`, which says to omit it for the API client. The second goes back to January 3 and finds `demo-v1`, when it was still required. Here is the fictional history behind both results.
+
+![January 1 agent proposal for a BOM, January 2 user acceptance, January 5 user revision to omit the BOM for the API](docs/decision.svg)
+
+```sh
+python -I -B bpr.py --library ../bpr-demo chain demo-v2
+python -I -B bpr.py --library ../bpr-demo --brief recall --kind suggestion --unconfirmed
+python -I -B bpr.py --library ../bpr-demo show demo-utf8 --evidence
+```
+
+The proposal keeps its agent attribution. Its old approval is no longer current. The last command opens the registered source and a small Python example for reading UTF-8. It never executes the example.
+
+> Start real work in a separate, empty folder. Keep the checkout, your private library and the machine-local runtime separate. Replace the example paths throughout these instructions with your own.
+
+## Save a finding
+
+Try an entire write and readback without installing a skill. This [self-contained example](examples/capture.py) tests a filename sorter, records its observed output and code, checks the preview, saves an **agent summary** and retrieves both attachments. It creates a temporary library and removes it on exit.
+
+```sh
+python -I -B examples/capture.py
+```
+
+Look for `saved_local` and `speaker: Agent`. For a real project, [create your library](#create-your-library) and follow the [draft format](skills/better-personal-rag/references/capture.md). If you have no installed skill, replace the whole `python -I -B -X utf8 "<BPR_KB_PATH>"` prefix in any reference with `python -I -B -X utf8 bpr.py --library ../my-library`. Keep drafts outside the repository.
+
+## Why use it across projects?
+
+| Need | What you can do | Offline tests |
+| --- | --- | ---: |
+| [Move between machines](#move-your-library) | Carry one library folder. Rebuild the index locally. A bound skill refuses a mismatched library ID. | 9/9 |
+| [Integrate another agent](#search-and-extend) | Send JSON batches, read evidence and build your own client. Preview and undo the Codex integration. | 13/13 |
+| [Find the right part or unit](#search-and-extend) | Check identifiers, values and units alongside text. Exact matching distinguishes `mW` from `MW`. | 12/12 |
+| [Trace a decision](skills/better-personal-rag/references/provenance.md) | Separate a proposal from the user's approval and see which revision applied on a given date. | 14/14 |
+| [Control what gets saved](skills/better-personal-rag/references/capture.md) | Inspect a preview. Changed evidence invalidates it. Automatic saves can only create agent summaries. | 14/14 |
+
+These are pass counts for the [regression suite](tests/test_local.py). All 62 checks passed on Windows with each of Python 3.11, 3.12 and 3.14. See the [retrieval scorecard](#retrieval-scorecard) for ranking quality.
+
+## Choose how much to install
+
+| You want | What runs locally | What it costs |
+| --- | --- | --- |
+| **Portable lookup and capture** | Python standard library, Markdown, JSON and text excerpts | No extra packages or resident process. Exact text, metadata, identifiers and Chinese term matching. |
+| **Semantic search** | Basic Memory 1.1.0, FastEmbed 0.10.0, quantized BGE-small-en-v1.5 and SQLite | Initial network download. About 349 MiB for the observed virtual environment and model files, before Python itself, installer caches and indexes. |
+| **Faster repeated queries** | The same semantic engine, kept warm on demand | About 438.4 MiB of worker memory when ready in the reported run. Stop it whenever you need the memory. |
+| **Agent workflow** | An optional Codex skill plus a marked section in your profile | Works with either search mode. Your chosen agent may have separate costs and data policies. |
+
+### Create your library
+
+```sh
+python -I -B bpr.py --library ../my-library init
+python -I -B bpr.py --library ../my-library check
+```
+
+`init` accepts a new or empty directory outside this checkout. `check` verifies the ledger and files. An empty library is valid. For a populated first search, keep using `../bpr-demo` until you capture something of your own.
+
+### Add local semantic search
+
+Use **Python 3.12** for the simplest setup, or install [uv](https://docs.astral.sh/uv/) alongside your Python. With uv, the installer requests Python 3.12 automatically. Without uv, it uses Python 3.12 or 3.13 with `venv` and `pip`. No Docker, GPU, model API key or separate database server is required.
+
+```sh
+python -I -B bpr.py --library ../bpr-demo prepare
+python -I -B bpr.py --library ../bpr-demo --brief recall "How do I sort filenames by a numeric suffix?"
+```
+
+The second command should return `demo-sort`. Check `match.via` to see how it was found. Run `prepare` for **each** library to build its local index. The same runtime and model can serve multiple libraries. To create and prepare a fresh library in one step use `init --prepare`. If a download fails after creation, retry `prepare` without repeating `init`.
+
+If you created your own library above, prepare it too.
+
+```sh
+python -I -B bpr.py --library ../my-library prepare
+```
+
+### Keep it warm only while working
+
+On Windows, double-click **Start-BPR.cmd** and select the directory containing `vault.json`. Minimize to keep it warm. Use **Stop and free memory** or close the window to end the worker. The panel requires Python with Tk and follows the display language. Set `BPR_LANG` to `en` or `zh` to override it. If you prepared a custom `--home`, set `BPR_HOME` to the same path for the panel or use the terminal with the original `--home`.
+
+A terminal works without Tk. Run the following in one terminal, query the same library from another, then press **Ctrl+C** in the first.
+
+```sh
+python -I -B bpr.py --library ../bpr-demo warm
+```
+
+The CLI finds a matching local worker automatically. The worker exchanges short-lived files in the runtime directory. It opens no HTTP service. Closing it leaves your notes and index in place. A later semantic request can still start a one-shot process.
+
+## Connect Codex
+
+Use a trusted checkout. If the local engine is installed, run `prepare` for the intended library first. Preview the changes, review the destinations, then apply.
+
+```sh
+python -I -B bpr.py --library ../my-library activate
+python -I -B bpr.py --library ../my-library activate --apply
+```
+
+This installs `~/.agents/skills/better-personal-rag/` and adds a marked block to `AGENTS.md` under `CODEX_HOME` or `~/.codex`. It can affect future projects in that profile. Keep the printed rollback receipt private. Start a new Codex session to pick up the instructions.
+
+- **At project start** the skill asks focused questions, batches independent lookups and checks evidence before reusing examples.
+- **At handoff** it looks for an authorized, transferable result. It checks for duplicates, previews the note and minimal evidence, saves an agent summary, then searches again to verify the record.
+- **For your words** use the deliberate [quotation and decision workflow](skills/better-personal-rag/references/provenance.md). Automatic capture cannot create a user decision. A user question, a suggestion and a verified test have different meanings.
+
+With the demo library bound, try asking “Did I want a BOM in the CSV on January 3? What about today? Separate my decisions from proposals and cite the records.”
+
+The workflow depends on the agent loading and following the skill. There is no conversation recorder, background project crawler or automatic Git hook.
+
+<details>
+<summary>Custom profiles, switching libraries and rolling back</summary>
+
+Use `--skills-dir PATH` and `--codex-home PATH` after `activate` for a custom installation. Repeat `--codex-home` for multiple profiles. A custom skills folder must be discoverable by your client. Replace `<BPR_KB_PATH>` in the skill examples with the `kb_script` path from the preview. If several skills are installed, use only the script next to the intended skill to avoid opening a different library. To intentionally switch to a different library ID add `--change-library` to the preview and apply commands.
+
+```sh
+python -I -B bpr.py rollback RECEIPT
+python -I -B bpr.py rollback RECEIPT --apply
+```
+
+Repeat the original directory options and runtime location. Replace `RECEIPT` with the printed identifier. Roll back successive installations in reverse order. Rollback preserves the library and runtime and refuses to overwrite files edited since installation. To update an installed skill, roll it back with the previous checkout before activating the new one.
+
+</details>
+
+## Search and extend
+
+The default view covers current source notes and agent summaries. Add a speaker or type when looking for decisions. Use `--all` for all types and `--history` for inactive revisions. Put global options such as `--brief` **before** the command.
+
+| Question | Arguments after `python -I -B bpr.py --library ../bpr-demo` |
+| --- | --- |
+| What did the user decide that day? | `recall --speaker user --kind decision --on 2025-01-02 --history --tz=Z` |
+| What was effective at a past instant? | `recall --speaker user --as-of 2025-01-03T12:00:00Z` |
+| Which proposals lack current approval? | `recall --kind suggestion --unconfirmed` |
+| Which current records have no event date? | `recall --unknown` |
+| Which body contains these exact words? | `recall "without a BOM" --speaker user --exact` |
+| Which example can I inspect? | `show demo-sort --evidence` |
+
+Dates default to `+08:00`. Use `--tz=Z` for UTC or an explicit offset. `--time recorded` uses capture time. `--exact` preserves case and spacing in the body. Always verify the original before quoting it.
+
+**Bring another agent or editor.** Search and read commands return JSON. Use `batch -` to supply an array of queries on standard input. Here is a complete standard-library integration from the repository root.
+
+```python
+import json
+import subprocess
+import sys
+
+queries = [["--speaker", "user", "--kind", "decision"], ["numeric suffix", "--mode", "literal"]]
+cmd = [sys.executable, "-I", "-B", "bpr.py", "--library", "../bpr-demo", "--brief", "batch", "-"]
+result = subprocess.run(cmd, input=json.dumps(queries).encode(), capture_output=True, check=True)
+if result.stderr:
+    print(result.stderr.decode("utf-8", errors="replace"), file=sys.stderr, end="")
+print([[hit["id"] for hit in item["results"]] for item in json.loads(result.stdout)["items"]])
+```
+
+Expected IDs are `demo-v2` and `demo-sort`. Read stderr as well as stdout. Without the model, automatic search can fall back to text matching and emit a warning. A paraphrase can then return an empty list with exit code zero. Use [the search reference](skills/better-personal-rag/references/retrieval.md) to add filters, [the draft example](skills/better-personal-rag/references/capture.md) to implement a writer, and [the schema guide](skills/better-personal-rag/references/provenance.md) to preserve speaker and revision semantics. Run `preview` before `save`. A changed draft, source, library or version invalidates the preview token. The portable schema retains Chinese role labels and folder names. English filter aliases work at the CLI.
+
+**Language strategy.** Keep evidence in its original language. The agent writes a short English summary for the English embedding model. For a Chinese question, use an English question plus `--term` with distinctive original words. Raw Chinese uses local character matching. The CLI does not translate queries on its own.
+
+```sh
+python -I -B bpr.py --library ../bpr-demo --brief recall "Sort files by numeric suffix" --term "文件名中的序号"
+```
+
+## Retrieval scorecard
+
+**What the tests measure.** The same 4,096 notes were searched with 510 distinct questions. Each of 364 questions has one designated target. Another 146 have no labeled answer. A hit means the target ID appeared in the first one or three candidates. MRR@4 rewards higher placement. Those 364 questions point to 316 distinct targets. For MRR@4, a missing target scores zero. A question with no labeled target may still have related evidence in the mixed library. We track empty responses on these questions separately. A plausible alternative can still miss the designated ID.
+
+| Query strategy | Top 1 | Top 3 | MRR@4 | Empty on unlabeled |
+| --- | ---: | ---: | ---: | ---: |
+| **BPR · English + Chinese hint** | 70.1% (255/364) | 80.8% (294/364) | 0.7521 | 58.9% (86/146) |
+| BPR · English only | 69.8% (254/364) | 80.8% (294/364) | 0.7518 | 45.2% (66/146) |
+| Basic Memory · vector only | 61.3% (223/364) | 77.2% (281/364) | 0.6905 | 11.0% (16/146) |
+| BPR · raw Chinese | 37.9% (138/364) | 40.4% (147/364) | 0.3922 | 54.1% (79/146) |
+
+The checked-in questions use `en` for project notes and `agent_en` for API lookups. The first row also passes the full original `zh` question as `--term`. BPR automatic mode usually starts with 12 vector candidates at a 0.52 floor, then checks textual support and reranks. The vector baseline sends the same English wording to Basic Memory at 0.65. The comparison measures both candidate selection and ranking. No live agent or generated answer was scored.
+
+| BPR with original hints | Questions with targets | Top 1 | Top 3 | Empty on unlabeled |
+| --- | ---: | ---: | ---: | ---: |
+| Project experience | 220 | 85.0% (187/220) | 93.6% (206/220) | 63.3% (62/98) |
+| Python API lookup | 144 | 47.2% (68/144) | 61.1% (88/144) | 50.0% (24/48) |
+
+**What the extra hint changed.** Overall Top 3 tied English-only. The hint produced 20 more empty responses on unlabeled questions. Raw Chinese matching found 147/220 project targets in the top three and 0/144 English API targets. Prefer an English rewrite for English sources.
+
+This is a project-run regression benchmark. Some fixtures informed development. Similar problems can have several useful notes, and some questions share a target. The corpus mixes 172 fictional project notes, 1,812 local CPython reference entries and 2,112 local dependency docstrings. Short API descriptions are a harder match. Read the source before acting, especially for candidates marked `review_required`.
+
+| Time or storage | Measured result |
+| --- | --- |
+| Warm CLI, 60 separate calls | Median **275 ms** · p95 402 ms |
+| Warm CLI, 20 batches of 9 | Median **930 ms per batch** · p95 1341 ms |
+| One-shot CLI, 3 calls with an existing index | Median 10.99 s |
+| Warm worker startup | 9.55 s |
+| Worker and children, estimated resident memory | 438.4 MiB ready · 424.4 MiB after the workload |
+| Local index | 5,968 vectors · about 58.0 MiB SQLite main file |
+
+Windows 11 x64, local SSD, CPU embeddings with three threads, Python 3.12.13. Each timed call launches the engine environment’s `kb.py` client, checks the library and returns JSON. Warm trials repeat sampled questions after all four full passes. They exclude agent work and the initial index build (11.6 minutes). A NAS, removable disk, different CPU or larger documents can change the result materially.
+
+<details>
+<summary>Reproduce the measurements and check the scores</summary>
+
+Run the offline tests with `python -I -B -X utf8 tests/test_local.py`. To run just the portability and agent integration groups of the [test suite](tests/test_local.py), use `python -I -B -X utf8 tests/test_local.py Portability AgentIntegration`.
+
+For the full benchmark, prepare a dedicated runtime and use **its** Python to extract documentation locally. The following commands use Windows PowerShell. On a POSIX system, use `../bpr-runtime/engine/bin/python` for the last two commands.
+
+```powershell
+python -I -B bpr.py --home ../bpr-runtime --library ../bpr-seed init --prepare
+../bpr-runtime/engine/Scripts/python.exe -I -B -X utf8 bench/corpus.py ../bpr-bench --mixed --pages 4096
+../bpr-runtime/engine/Scripts/python.exe -I -B -X utf8 bench/measure.py ../bpr-bench --home ../bpr-runtime --suite --ablation --cold 3 --runs 60 --batches 20 --out ../bpr-result.json
+```
+
+Use fresh paths for the corpus and output. The benchmark starts and stops its own worker. Compare `files_sha256` and the fixture digests in [the recorded run](bench/results.json). Platform and package versions can change the available docs and scores. The report includes ranks, timing samples and checks that input files stayed unchanged, repeated rankings matched and the worker shut down. The generated corpus stays on your machine.
+
+To check the hit rate without downloading a model, read `results.queries.skill.ranks` in fixture order. Values `1` through `4` give the target rank. A `0` means the target fell outside the first four. For unlabeled questions, `null` means no candidates and `-1` means at least one candidate. Divide the count of ranks 1–3 by the number of nonnegative integers to reproduce Top 3.
+
+</details>
+
+## Move your library
+
+| Take with you | Keep on the host |
+| --- | --- |
+| The entire library folder with `vault.json`, `notes/`, `资料/` and its Git guard | The runtime, model, SQLite indexes, local skill binding and rollback receipts |
+
+1. Stop the warm session, finish writes, run `check` and back up the library. Copy the entire folder. Keep the old copy until you verify the new location.
+2. Run `python -I -B bpr.py --library NEW_PATH check`. Compare the library ID and record counts. Inspect a known note and example with `show ID --evidence`.
+3. Run `prepare` at the new path if you use semantic search. Indexes are keyed by library ID **and** path. Re-run `activate` and `activate --apply` to update an installed skill. The installed skill stops if its bound drive is missing or the ID has changed. An explicit `--library` opens the path you name. Verify its ID yourself.
+
+On Windows the runtime defaults to `%LOCALAPPDATA%\Better Personal RAG`. Elsewhere it uses `$XDG_DATA_HOME/better-personal-rag` or `~/.local/share/better-personal-rag`. Override with `BPR_HOME` or `--home PATH`. The cache is local and rebuildable. The backup receipts in the runtime are needed for rollback.
+
+## Privacy and limits
+
+- Keep private files outside code repositories and publicly synced folders. New libraries include a Git ignore rule. Review what you stage. A forced add, a zip tool or a sync app can still copy private data.
+- The CLI uses local files. `prepare` downloads packages and a [pinned model snapshot](https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/tree/aa8f8b060edb00e03bfdd08813a2949946c8ba55). A cloud agent may receive whatever you let it read. Review the agent provider and workspace policy before connecting sensitive material.
+- Notes, index contents, bindings, backup receipts and terminal output can contain private information. They are **not encrypted by BPR**. Use access controls and appropriate disk encryption. Never paste raw `status`, `preview`, `show` or logs into a public issue. Keep custom profiles and runtime folders private. `library.local.json` contains paths and an ID. `backups/*/restore.json` can restore prior profile text from Base64. For sensitive searches use `batch -` via stdin to avoid putting questions in shell history.
+- This is a managed Markdown library. Register evidence through the capture workflow. Editing registered files in place breaks integrity checks. The manifest detects mismatches but cannot prove who authored a statement. A library must come from a trusted source.
+- Designed for one writer. No multi-user permission system, sync service, OCR or built-in chat model. Only Windows was exercised for this release. Directory migration was tested on one host. Physical removable drives, NAS locking, Linux and macOS have not been validated.
+
+### Troubleshooting
+
+| Symptom | Action |
+| --- | --- |
+| Empty results | Check the speaker, type, date and active version. Try a distinctive literal term. Use `--all --history` deliberately. |
+| Model download interrupted | Verify network access, Python or uv, then retry `prepare`. Literal lookup remains available without the model. |
+| `check` succeeds but `index_current` is false | Run `prepare` for a new location. For a stale prepared index, stop the worker and run `index --full`. |
+| A write was interrupted | Preserve the folder, stop other writers and run `check`. Inspect the reported files and backup before recovery. Never delete a lock blindly. |
+| `committed_index_pending` | The record is already on disk. Check it with `show ID`, repair the local index and search again. Do not write a duplicate. |
+
+## License and credits
+
+Better Personal RAG is licensed under [AGPL-3.0-or-later](LICENSE), version 3 of the GNU Affero General Public License or, at your option, any later version. The license covers the software. Using it does not require publishing your own notes.
+
+The optional search layer uses [Basic Memory](https://github.com/basicmachines-co/basic-memory) for indexing and search, [FastEmbed](https://github.com/qdrant/fastembed) for local embeddings and the [BGE small English model](https://huggingface.co/BAAI/bge-small-en-v1.5). Dependencies and weights are downloaded separately and retain their respective licenses.

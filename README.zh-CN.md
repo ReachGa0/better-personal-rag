@@ -1,0 +1,265 @@
+# Better Personal RAG
+
+**[English](README.md)**  ·  [快速试用](#只用-python-试一次)  ·  [试一次入库](#试一次入库)  ·  [实测评分](#检索成绩单)  ·  [接入 Codex](#接入-codex)  ·  [CLI 与 JSON](#检索与扩展)  ·  [隐私与限制](#隐私与限制)
+
+**给 AI 编程助手用的随身 Markdown 知识库。** 把项目里的决策、验证过的解决办法和能复用的小段代码留在一个文件夹里。换电脑后，Agent 可以按语义、型号、说话人或日期检索，还能查到原始依据和当时有效的版本。
+
+只装 Python 就能写入和查询。这套个人 RAG（检索增强生成）工具负责检索和提供证据。需要语义检索时，再加上 [Basic Memory](https://pypi.org/project/basic-memory/1.1.0/) 和一个用 CPU 跑的英文小模型。[配套 Codex Skill](skills/better-personal-rag/SKILL.md) 负责指导 Agent 在开工时查旧项目、交付时保存经验。回答由你接入的 Agent 生成。
+
+| 模拟项目题 Top 3 | Python 接口题 Top 3 | 全部正例 Top 3 | 预热后单查中位数 |
+| ---: | ---: | ---: | ---: |
+| **93.6%** · 206/220 | **61.1%** · 88/144 | **80.8%** · 294/364 | **275 毫秒** |
+
+以上是启用可选语义引擎后的**目标页检索成绩**。4,096 页混合库，预写英文问句搭配完整中文原问。对比同库的纯向量基线，364 道有目标的题里，首条命中多 32 道，前三命中多 13 道。Windows 离线测试通过 **62/62** 项。[评分依据和限制](#检索成绩单) · [实测数据](bench/results.json)
+
+## 只用 Python 试一次
+
+在 GitHub 上选 **Code → Download ZIP** 并解压，或者克隆仓库。进入含 `bpr.py` 的目录，打开终端。使用 Python 3.11 或更新版本，如果系统命令是 `python3`，把下文的 `python` 换成 `python3`。演示无需账号、安装依赖或下载模型，也不会修改 Agent 配置。
+
+```sh
+python -I -B bpr.py --library ../bpr-demo init --demo
+python -I -B bpr.py --library ../bpr-demo --brief recall --speaker user --kind decision
+python -I -B bpr.py --library ../bpr-demo --brief recall --speaker user --as-of 2025-01-03
+```
+
+**导出的 CSV 究竟要不要带字节序标记（BOM）？** 第一次查询返回 `demo-v2`，现在给 API 的文件不带 BOM。第二次把时间拨回 1 月 3 日，返回 `demo-v1`，当时用户同意保留 BOM。下面是这段虚构的决策历史。
+
+![1 月 1 日 Agent 建议保留 BOM，1 月 2 日用户采纳，1 月 5 日用户改为 API 导出不带 BOM](docs/decision.svg)
+
+```sh
+python -I -B bpr.py --library ../bpr-demo chain demo-v2
+python -I -B bpr.py --library ../bpr-demo --brief recall --kind suggestion --unconfirmed
+python -I -B bpr.py --library ../bpr-demo show demo-utf8 --evidence
+```
+
+原建议的说话人始终是 Agent。曾经的采纳记录仍可查到，但已经失效。最后一条命令会展示读取 UTF-8 的原始依据和最小 Python 示例，不会执行示例代码。
+
+> 正式使用时，请另建空库。程序、个人资料和本机运行环境分开放置。下文的示例目录都可以换成自己的路径。
+
+## 试一次入库
+
+不用先安装 Skill。这个[可运行示例](examples/capture.py)会测试一段文件名排序代码，把实测输出和代码作为证据，检查预览后存为 **Agent 归纳**，再读回两个附件。临时库会在程序退出时清理。
+
+```sh
+python -I -B examples/capture.py
+```
+
+预期看到 `saved_local` 和 `speaker: Agent`。保存自己的经验前，先[创建个人库](#创建个人库)，再按[草稿格式](skills/better-personal-rag/references/capture.md)准备证据。未安装 Skill 时，把参考文档里的 `python -I -B -X utf8 "<BPR_KB_PATH>"` 整段换成 `python -I -B -X utf8 bpr.py --library ../my-library` 即可。草稿要放在仓库外。
+
+## 为什么适合跨项目复用
+
+| 需求 | 实际行为 | 离线测试 |
+| --- | --- | ---: |
+| [换电脑继续用](#换电脑或移动硬盘) | 整个库放在一个目录里。索引可重建，绑定的库 ID 不符时停止查询。 | 9/9 |
+| [接入其他 Agent](#检索与扩展) | 命令行返回 JSON，支持批量查询和读取证据。Codex 可以预览配置变更和回退。 | 13/13 |
+| [搜准型号和单位](#检索与扩展) | 同时核对文字、编号、数值和单位。逐字查找时区分 `mW` 和 `MW`。 | 12/12 |
+| [追溯当时的决定](skills/better-personal-rag/references/provenance.md) | 区分用户原话、Agent 建议与实际采纳，按日期查看当时生效的版本。 | 14/14 |
+| [控制写入内容](skills/better-personal-rag/references/capture.md) | 先预览后保存。证据发生变化时旧预览失效，自动归档只能写 Agent 归纳。 | 14/14 |
+
+各项数字是[回归测试](tests/test_local.py)的通过数和用例数。在 Windows 上，Python 3.11、3.12、3.14 分别通过了这 62 项测试。检索命中率另见[检索成绩单](#检索成绩单)。
+
+## 需要装多少东西
+
+| 使用方式 | 本机运行什么 | 开销 |
+| --- | --- | --- |
+| **便携查询和归档** | Python 标准库、Markdown、JSON、文本证据 | 零额外依赖，无常驻进程。支持原文、元数据、标识符和中文词组检索。 |
+| **语义检索** | Basic Memory 1.1.0、FastEmbed 0.10.0、量化 BGE-small-en-v1.5、SQLite | 首次需要联网。实测虚拟环境和模型文件合计约 349 MiB，另计 Python、下载缓存和各库索引。 |
+| **连续工作时预热** | 手动让同一套引擎留在内存里 | 本次实测就绪工作集约 438.4 MiB。需要腾出内存时可以随时停止。 |
+| **Agent 自动复用** | 可选的 Codex Skill 和一小段带标记的配置 | 两种检索模式都能用。接入的 Agent 有自己的费用和数据处理方式。 |
+
+### 创建个人库
+
+```sh
+python -I -B bpr.py --library ../my-library init
+python -I -B bpr.py --library ../my-library check
+```
+
+`init` 只接受本仓库以外的新目录或空目录。`check` 核对清单和文件。空库通过检查是正常的。想马上看到命中效果，可以先用 `../bpr-demo` 试搜。
+
+### 加上本地语义检索
+
+最省事的方式是使用 **Python 3.12**，也可以在现有 Python 之外安装 [uv](https://docs.astral.sh/uv/)。检测到 uv 时，安装程序会自动请求 Python 3.12。没有 uv 时，使用带 `venv` 和 `pip` 的 Python 3.12 或 3.13。无需 Docker、独立数据库服务、GPU 或模型 API 密钥。
+
+```sh
+python -I -B bpr.py --library ../bpr-demo prepare
+python -I -B bpr.py --library ../bpr-demo --brief recall "How do I sort filenames by a numeric suffix?"
+```
+
+第二条应命中 `demo-sort`，`match.via` 会标出检索途径。中文提问时，可以要求 Agent 用英文查语义，并用 `--term` 带上中文原词。原文照常保留，程序不会自动翻译。**每个库**首次使用语义检索都要执行一次 `prepare`，各库分别建索引，运行环境和模型可以共用。新建正式库时可以用 `init --prepare` 一次做完。如果库已建好但下载中断，只需重试 `prepare`。
+
+已按上文创建个人库的读者，再为它执行一次准备命令。
+
+```sh
+python -I -B bpr.py --library ../my-library prepare
+```
+
+### 工作时预热，空闲时关闭
+
+Windows 下双击 **Start-BPR.cmd**，选择含 `vault.json` 的目录。最小化后继续工作，点击**停止并释放内存**或关闭窗口即可停止进程。面板依赖 Python 自带的 Tk，默认跟随显示语言，也可以设置 `BPR_LANG=zh` 或 `BPR_LANG=en`。若准备模型时指定了 `--home`，请让面板的 `BPR_HOME` 指向同一目录，或在终端中沿用原来的 `--home`。
+
+没有 Tk 时可直接在终端里运行下面这条命令。在另一个终端查询同一个库，结束时回到第一个终端按 **Ctrl+C**。
+
+```sh
+python -I -B bpr.py --library ../bpr-demo warm
+```
+
+命令行自动连接同一份库的预热进程。进程通过本机运行目录里的临时文件交换请求，不开放 HTTP 服务。关闭后，笔记和索引都还在。后续语义检索可以按需单次加载模型。
+
+## 接入 Codex
+
+使用自己信任的程序副本。如果本机已经装了语义引擎，先对要绑定的库执行 `prepare`。先预览写入位置，确认后再执行第二条。
+
+```sh
+python -I -B bpr.py --library ../my-library activate
+python -I -B bpr.py --library ../my-library activate --apply
+```
+
+程序会安装到 `~/.agents/skills/better-personal-rag/`，并在 `CODEX_HOME` 或默认的 `~/.codex` 下给 `AGENTS.md` 加一段带标记的规则。它会影响该配置下后续的项目。请私下保存输出的回退编号，在新的 Codex 会话里使用。
+
+- **开工时**，Skill 指导 Agent 合并查询多个独立问题，核对适用范围和证据后再复用示例。
+- **阶段交付时**，有获准保存的新经验才入库。先查重，预览最小证据和笔记，保存为 Agent 归纳，再换个说法检索回查。
+- **需要记录原话时**，走单独的[原话与决策登记流程](skills/better-personal-rag/references/provenance.md)。自动归档不能创建用户决定。用户提问、Agent 建议、软件验证通过分别表达不同的事实。
+
+例如，给已经绑定演示库的 Agent 提问，“1 月 3 日导出 CSV 要带 BOM 吗？现在呢？请区分我的决定和当时的建议，附上依据。”
+
+这些动作依赖 Agent 加载并遵循 Skill。程序没有后台扫描项目，也不录制聊天或安装自动提交钩子。
+
+<details>
+<summary>自定义安装位置、换库、回退和更新</summary>
+
+可以在 `activate` 后指定 `--skills-dir PATH` 和 `--codex-home PATH`。多个配置目录可以重复传 `--codex-home`，自定义技能目录须能被客户端发现。Skill 示例里的 `<BPR_KB_PATH>` 对应预览返回的 `kb_script`。有多份安装时，始终使用当前 Skill 目录下的脚本，避免查错库。确实要改绑另一份不同 ID 的库时，在预览和应用命令中都添加 `--change-library`。
+
+```sh
+python -I -B bpr.py rollback RECEIPT
+python -I -B bpr.py rollback RECEIPT --apply
+```
+
+把 `RECEIPT` 换成当时输出的编号。沿用原先的目录参数及运行环境，多次安装按相反顺序回退。回退会保留个人库和运行环境，遇到安装后被手工改动的文件会停下。更新已安装的 Skill 时，先用旧程序回退，再用新程序激活。
+
+</details>
+
+## 检索与扩展
+
+默认只查当前有效的资料摘记和 Agent 归纳。找决策时要指定说话人或类型。`--all` 扩展记录类型，`--history` 包括非当前版本。`--brief` 等全局参数须放在子命令**之前**。
+
+| 想查什么 | 接在 `python -I -B bpr.py --library ../bpr-demo` 后的参数 |
+| --- | --- |
+| 用户在某天做过什么决定 | `recall --speaker user --kind decision --on 2025-01-02 --history --tz=Z` |
+| 某一时刻生效的是哪一版 | `recall --speaker user --as-of 2025-01-03T12:00:00Z` |
+| 哪些建议目前没有有效采纳记录 | `recall --kind suggestion --unconfirmed` |
+| 哪些当前记录不知道事件日期 | `recall --unknown` |
+| 哪段正文含有逐字匹配的短语 | `recall "without a BOM" --speaker user --exact` |
+| 哪个示例可以拿来核对 | `show demo-sort --evidence` |
+
+日期默认按 `+08:00` 解释，可用 `--tz=Z` 指定 UTC 或传入其他时区偏移。`--time recorded` 改查入库时间。`--exact` 区分正文中的大小写和空格。需要引用时仍应回看原文。
+
+**接入其他 Agent 或编辑器。** 查询和读取命令返回 JSON。用 `batch -` 从标准输入传入多组查询。在仓库根目录运行下面的 Python 代码即可完成一次调用，无需额外库。
+
+```python
+import json
+import subprocess
+import sys
+
+queries = [["--speaker", "user", "--kind", "decision"], ["numeric suffix", "--mode", "literal"]]
+cmd = [sys.executable, "-I", "-B", "bpr.py", "--library", "../bpr-demo", "--brief", "batch", "-"]
+result = subprocess.run(cmd, input=json.dumps(queries).encode(), capture_output=True, check=True)
+if result.stderr:
+    print(result.stderr.decode("utf-8", errors="replace"), file=sys.stderr, end="")
+print([[hit["id"] for hit in item["results"]] for item in json.loads(result.stdout)["items"]])
+```
+
+预期分别返回 `demo-v2` 和 `demo-sort`。集成时请同时读标准错误输出。缺少模型时，自动检索可能只做文字匹配并给出警告。退出码为零且结果为空，仍可能是同义改写没有匹配到原词。可以按[检索参考](skills/better-personal-rag/references/retrieval.md)增加筛选条件，照[归档草稿](skills/better-personal-rag/references/capture.md)接入写入流程，用[记录规则](skills/better-personal-rag/references/provenance.md)保留说话人与版本关系。写入前先 `preview` 再 `save`。草稿、源文件、库或版本变化后，旧的预检指纹失效。存储格式保留了中文角色名和目录，命令行也支持英文筛选别名。
+
+**中文怎么查。** 证据保留原语言，Agent 写简短的英文摘要，方便默认英文小模型检索。中文提问时，让 Agent 用英文主问题配合 `--term` 保留关键原词。直接输入纯中文时走本地词组匹配，命令行本身不翻译。
+
+```sh
+python -I -B bpr.py --library ../bpr-demo --brief recall "Sort files by numeric suffix" --term "文件名中的序号"
+```
+
+## 检索成绩单
+
+**分数怎么算。** 在同一份 4,096 页的库里检索 510 道不同的问题。364 道各有一个指定目标，另有 146 道没有标注答案。首条和前三命中按目标页 ID 计算。MRR@4 是前四名内目标排名倒数的均值，越高表示目标越靠前。364 道正例对应 316 个不同目标，目标未进前四则倒数计零。没有标注目标的题，在混合库中仍可能有相关材料，单独统计返回空结果的比例。即使找到了另一篇有用资料，也可能不命中指定 ID。
+
+| 查询方式 | 首条命中 | 前三命中 | MRR@4 | 无指定目标时留空 |
+| --- | ---: | ---: | ---: | ---: |
+| **英文主问句 + 中文原词** | 70.1% (255/364) | 80.8% (294/364) | 0.7521 | 58.9% (86/146) |
+| BPR 仅英文 | 69.8% (254/364) | 80.8% (294/364) | 0.7518 | 45.2% (66/146) |
+| Basic Memory 纯向量 | 61.3% (223/364) | 77.2% (281/364) | 0.6905 | 11.0% (16/146) |
+| 直接输入中文 | 37.9% (138/364) | 40.4% (147/364) | 0.3922 | 54.1% (79/146) |
+
+项目经验题用固定题集的 `en`，接口题用 `agent_en`。首行还通过 `--term` 传入完整中文原问 `zh`。自动模式通常按 0.52 的初筛下限取 12 个向量候选，再做文本核对和重排。纯向量基线把同一英文问句交给 Basic Memory，最低相似度设为 0.65。比较的是整套检索策略，不能把差异全归给重排。没有调用在线 Agent，也未给生成答案打分。
+
+| 英文主问句配中文原词 | 有目标的问题 | 首条命中 | 前三命中 | 无指定目标时留空 |
+| --- | ---: | ---: | ---: | ---: |
+| 项目经验题 | 220 | 85.0% (187/220) | 93.6% (206/220) | 63.3% (62/98) |
+| Python 接口题 | 144 | 47.2% (68/144) | 61.1% (88/144) | 50.0% (24/48) |
+
+**加中文原词有什么用。** 和仅用英文相比，整体前三命中持平，未标注目标的题多留空 20 道。直接输入中文时，项目题有 147/220 进入前三，英文接口题为 0/144。查英文资料时，建议先让 Agent 改写成英文。
+
+这是项目自测，部分题集参与过开发。相近问题可能有多篇可用资料，有些问题也共享目标。语料包括 172 篇虚构项目经验、1,812 条本机 CPython 接口说明和 2,112 条本机依赖包文档。较短的 API 说明更难检索。实际使用时请核对原文，特别是带 `review_required` 的候选。
+
+| 速度与资源 | 实测 |
+| --- | --- |
+| 预热后 60 次独立查询 | 中位数 **275 毫秒**，P95 为 402 毫秒 |
+| 预热后 20 批，每批 9 题 | **整批**中位数 930 毫秒，P95 为 1341 毫秒 |
+| 已有索引、不预热，单独启动 3 次 | 中位数 10.99 秒 |
+| 预热进程启动 | 9.55 秒 |
+| 工作进程及子进程的内存估算 | 就绪 438.4 MiB，跑完测试 424.4 MiB |
+| 本机索引 | 5,968 个向量，SQLite 主文件约 58.0 MiB |
+
+测试系统为 Windows 11 x64、内置固态盘、Python 3.12.13，CPU 嵌入使用 3 个线程。单次计时包含启动引擎环境里的 `kb.py` 客户端、检查库、传递请求和返回 JSON。预热后的计时在四种策略都跑完全套题后重复抽样。首次建索引耗时 11.6 分钟，和 Agent 的处理时间一样，不计入查询时间。移动硬盘、NAS、不同的 CPU 和较长文档都可能显著改变结果。
+
+<details>
+<summary>复现基准和核对分数</summary>
+
+运行 `python -I -B -X utf8 tests/test_local.py` 即可执行[离线测试](tests/test_local.py)。也可以通过 `python -I -B -X utf8 tests/test_local.py Portability AgentIntegration` 单独复查迁移和 Agent 接入。
+
+完整测试请准备独立运行环境，用**该环境里的 Python** 在本机提取文档。以下是 Windows PowerShell 命令。在 POSIX 系统中，最后两条命令的解释器路径换成 `../bpr-runtime/engine/bin/python`。
+
+```powershell
+python -I -B bpr.py --home ../bpr-runtime --library ../bpr-seed init --prepare
+../bpr-runtime/engine/Scripts/python.exe -I -B -X utf8 bench/corpus.py ../bpr-bench --mixed --pages 4096
+../bpr-runtime/engine/Scripts/python.exe -I -B -X utf8 bench/measure.py ../bpr-bench --home ../bpr-runtime --suite --ablation --cold 3 --runs 60 --batches 20 --out ../bpr-result.json
+```
+
+语料和结果文件都要使用新路径。测试会自动启动、停止自己的预热进程。请对照[公开实测原始数据](bench/results.json)中的 `files_sha256` 和题集摘要。操作系统、依赖版本可能改变本机可提取的文档和最终得分。报告记录目标名次和耗时样本，脚本也会检查输入是否改变、重复检索排序是否一致、工作进程能否正常退出。生成的测试库留在本机。
+
+不下载模型也能核对命中率。读取 `results.queries.skill.ranks`，按题集顺序查看结果。`1` 至 `4` 代表目标名次，`0` 代表目标没进前四。无指定目标时，`null` 表示没有返回候选，`-1` 表示返回了候选。只取非负整数作为分母，数出其中值为 1、2、3 的项，即可复算前三命中率。
+
+</details>
+
+## 换电脑或移动硬盘
+
+| 随资料一起带走 | 留在本机 |
+| --- | --- |
+| 整个个人库，含 `vault.json`、`notes/`、`资料/` 以及防误提交的 Git 忽略文件 | 运行环境、模型、SQLite 索引、Skill 的本机绑定和回退收据 |
+
+1. 停止预热，等写入完成，运行 `check` 并做好备份。完整复制库目录，验证新位置之前保留旧副本。
+2. 执行 `python -I -B bpr.py --library NEW_PATH check`，比较库 ID 和记录数量。用 `show ID --evidence` 检查一份熟悉的笔记和示例。
+3. 使用语义检索时，对新位置运行 `prepare`。索引由**库 ID 和所在路径**共同区分。已安装 Skill 时，重新执行 `activate` 和 `activate --apply` 更新绑定。按 Skill 绑定查询时，盘不在线或 ID 不符会停止。显式传入 `--library` 时，程序以指定目录为准，请自行核对库 ID。
+
+Windows 默认把运行环境放在 `%LOCALAPPDATA%\Better Personal RAG`。其他系统使用 `$XDG_DATA_HOME/better-personal-rag` 或 `~/.local/share/better-personal-rag`。可用 `BPR_HOME` 或 `--home PATH` 指定位置。本机缓存可以重建，运行目录里的回退收据要保留到完成卸载或回退。
+
+## 隐私与限制
+
+- 私人资料放在代码仓库和公开同步目录以外。新库带有 Git 忽略规则，仍需检查提交清单。强制添加、压缩工具和同步软件都可能把资料一起带走。
+- 命令行读取本地文件。`prepare` 需要联网下载依赖和[固定版本的模型](https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/tree/aa8f8b060edb00e03bfdd08813a2949946c8ba55)。云端 Agent 可能收到你允许它读到的内容。接入敏感资料前，请核对服务商和工作区的数据规则。
+- 笔记、索引、绑定、回退收据和终端输出都可能含有私人信息。**本工具不负责加密这些内容**。请使用合适的磁盘加密与访问控制。不要把未经脱敏的 `status`、`preview`、`show` 或日志发到公开 Issue。自定义配置和运行目录也要私下保存。`library.local.json` 含本机路径和 ID，`backups/*/restore.json` 中的 Base64 可还原旧配置。敏感查询建议用 `batch -` 从标准输入传入，减少命令历史留痕。
+- 这是有清单校验的 Markdown 库。请走归档流程登记证据，直接改动已登记文件会导致校验失败。清单可以发现内容不一致，无法证明发言者的真实身份。只打开可信来源的库。
+- 按单写入者设计。没有多用户权限系统、同步服务、OCR 或内置聊天大模型。此次只在 Windows 实测，在同一台电脑上完成了换路径测试。尚未实测物理移动硬盘、NAS 文件锁、Linux 和 macOS。
+
+### 常见问题
+
+| 现象 | 处理方式 |
+| --- | --- |
+| 搜不到 | 核对说话人、记录类型、日期和生效版本。换成有辨识度的原词，必要时用 `--all --history`。 |
+| 模型下载中断 | 核对网络、Python 或 uv，重试 `prepare`。没装好模型时仍能使用字面检索。 |
+| `check` 通过但 `index_current` 为假 | 新位置先跑 `prepare`。已准备的索引过期时，停止预热后跑 `index --full`。 |
+| 写入时中断 | 保留现场，停止其他写入者，执行 `check`。核实出错文件和备份后再恢复，不要直接删除锁文件。 |
+| `committed_index_pending` | 记录已经落盘。先用 `show ID` 核对，修复本机索引后重新检索，避免重复写入。 |
+
+## 许可与致谢
+
+Better Personal RAG 使用 [AGPL-3.0-or-later](LICENSE)，即 GNU Affero 通用公共许可证第 3 版或由使用者选择的后续版本。软件许可不会因为你使用本工具就要求公开自己的笔记。
+
+可选语义检索层采用 [Basic Memory](https://github.com/basicmachines-co/basic-memory) 建立索引和检索，通过 [FastEmbed](https://github.com/qdrant/fastembed) 在本地运行 [BGE 英文小模型](https://huggingface.co/BAAI/bge-small-en-v1.5)。第三方依赖和模型权重单独下载，各自遵循原许可证。

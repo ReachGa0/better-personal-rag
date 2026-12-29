@@ -1,0 +1,437 @@
+{
+  "source": "cpython",
+  "queries": [
+    {
+      "symbol": null,
+      "zh": "OpenCV 中怎么从二值图里提取外层轮廓，跳过内部的孔洞？",
+      "en": "How can OpenCV extract only the outer contours from a binary image and ignore holes?",
+      "agent_en": "How can I extract only the outer contours of a binary image in OpenCV, ignoring holes?"
+    },
+    {
+      "symbol": "statistics.median_low",
+      "zh": "样本个数为偶数时，我想取排好序后中间两个数里较小的那个作为中位数，该用什么？",
+      "en": "How can I take the smaller of the two middle values as the median of an even-sized sample?",
+      "agent_en": "For an even number of observations, how can I use the smaller of the two middle values after sorting as the median?"
+    },
+    {
+      "symbol": "queue.Queue.task_done",
+      "zh": "工作线程处理完一条从同步队列取出的任务后，怎么通知队列这条任务已经办完？",
+      "en": "How does a worker tell a synchronized queue that it finished processing one retrieved item?",
+      "agent_en": "How can a worker thread tell a synchronized queue it has finished processing an item it took from the queue?"
+    },
+    {
+      "symbol": "itertools.batched",
+      "zh": "怎么把一个很长的迭代器每 20 项分为一个元组，最后不够 20 项也保留？",
+      "en": "How do I group an iterator into tuples of 20 and keep a shorter final group?",
+      "agent_en": "How can I group a long iterator into tuples of 20 items, keeping the last tuple even if it has fewer than 20?"
+    },
+    {
+      "symbol": "bisect.insort_left",
+      "zh": "怎么把一条新记录直接插进有序列表，在排序键相同时放到已有记录前面？",
+      "en": "How do I insert a record in place into a sorted list before existing records with the same key?",
+      "agent_en": "How can I insert a new record directly into a sorted list before any existing records with the same sort key?"
+    },
+    {
+      "symbol": "difflib.get_close_matches",
+      "zh": "用户输入的命令可能拼错了，怎样从合法命令列表中挑出最相似的几个作为建议？",
+      "en": "How can I suggest the nearest valid commands for a possible typo from a list of allowed commands?",
+      "agent_en": "How can I suggest a few of the closest matches from a list of valid commands when a user mistypes a command?"
+    },
+    {
+      "symbol": null,
+      "zh": "在 Matplotlib 里怎么给一个子图加一个共用横轴、刻度独立的右侧纵轴？",
+      "en": "How do I add an independent right-hand vertical axis sharing the horizontal axis of a Matplotlib subplot?",
+      "agent_en": "How can I add a right-hand y-axis with independent ticks to a Matplotlib subplot while sharing its x-axis?"
+    },
+    {
+      "symbol": "csv.Sniffer.sniff",
+      "zh": "拿到一小段CSV 文本，不清楚分隔符和引号规则，怎么从样本推断这些设置？",
+      "en": "How can I infer the delimiter and quoting rules from a sample of CSV text?",
+      "agent_en": "How can I infer the delimiter and quoting rules from a short sample of CSV text?"
+    },
+    {
+      "symbol": "threading.Thread.join",
+      "zh": "主线程想等某个指定的子线程结束，最多等五秒，应该调用该线程的哪个方法？",
+      "en": "Which method lets the main thread wait up to five seconds for a particular worker thread to terminate?",
+      "agent_en": "Which method on a specific child thread lets the main thread wait up to five seconds for it to finish?"
+    },
+    {
+      "symbol": "pathlib.Path.resolve",
+      "zh": "用路径对象怎么得到实际的绝对路径，既跟随符号链接又消掉上级目录标记？",
+      "en": "How can a path object produce an absolute path that follows symlinks and removes .. components?",
+      "agent_en": "How can I get the actual absolute path from a path object, following symbolic links and eliminating parent directory references?"
+    },
+    {
+      "symbol": "itertools.pairwise",
+      "zh": "一串测量值想每次看相邻的两个，比如先看第一和第二个，再看第二和第三个，怎么迭代？",
+      "en": "How do I iterate over consecutive overlapping pairs of readings?",
+      "agent_en": "How can I iterate over overlapping pairs of measurements, taking items 1 and 2, then 2 and 3, and so on?"
+    },
+    {
+      "symbol": "functools.partial",
+      "zh": "想把普通函数的前两个参数先固定住，得到一个以后只要传剩余参数就能调用的对象。",
+      "en": "How can I bind the first two arguments of a function now and call it with the rest later?",
+      "agent_en": "How can I fix the first two arguments of a function to get a callable that takes only the remaining arguments?"
+    },
+    {
+      "symbol": "json.loads",
+      "zh": "接口给我的是一段 JSON 字符串，怎么直接转成 Python 对象？",
+      "en": "How do I turn a JSON response string into a Python object?",
+      "agent_en": "How can I convert a JSON string from an API directly into a Python object?"
+    },
+    {
+      "symbol": "re.Match.groupdict",
+      "zh": "正则已经匹配成功，怎么从匹配结果中把所有命名捕获的名字和对应内容取成字典？",
+      "en": "How can I get a dictionary of named captures and their values from a successful regex result?",
+      "agent_en": "How can I get a dictionary of all named captures and their matched text from a successful regular expression match?"
+    },
+    {
+      "symbol": null,
+      "zh": "如何用 Python 直接读取 Parquet 文件的列式元数据，只了解各列的类型而不加载表中数据？",
+      "en": "How can I inspect Parquet column types in Python from file metadata without loading the table data?",
+      "agent_en": "How can I read column types directly from a Parquet file's metadata in Python without loading the table data?"
+    },
+    {
+      "symbol": "random.Random.sample",
+      "zh": "想从不重复的用户名列表里随机抽十个不同的人，原列表保持不变，怎么抽？",
+      "en": "How can I pick ten distinct names at random without modifying the original list of unique names?",
+      "agent_en": "How can I randomly choose ten distinct users from a list of unique usernames without changing the list?"
+    },
+    {
+      "symbol": "datetime.datetime.strptime",
+      "zh": "给一段像 31/12/2025 23:15 这样的时间文本，怎么按自定义格式解析成同时包含日期和时间的对象？",
+      "en": "How do I parse a string like 31/12/2025 23:15 with a custom format into a combined date and time object?",
+      "agent_en": "How can I parse text like 31/12/2025 23:15 using a custom format into an object containing both the date and time?"
+    },
+    {
+      "symbol": null,
+      "zh": "Kubernetes 里怎么把一次失败的应用部署回滚到上一个修订版本？",
+      "en": "How do I roll a failed Kubernetes deployment back to its previous revision?",
+      "agent_en": "How can I roll back a failed application deployment in Kubernetes to the previous revision?"
+    },
+    {
+      "symbol": "shlex.split",
+      "zh": "有一行带引号和转义符的 Unix 命令，想按 shell 规则拆成参数列表，不执行它，怎么拆？",
+      "en": "How can I tokenize a Unix command line into arguments respecting shell quotes and escapes without executing it?",
+      "agent_en": "How can I split a Unix command line with quotes and escapes into arguments using shell rules without running it?"
+    },
+    {
+      "symbol": "collections.deque.rotate",
+      "zh": "双端队列里，怎么一次把末尾三个元素循环移到最前面，保持这三个元素的相对顺序？",
+      "en": "How can I shift a double-ended queue so its last three items move to the front in order?",
+      "agent_en": "How can I move the last three items of a double-ended queue to the front in one rotation while preserving their order?"
+    },
+    {
+      "symbol": "contextlib.suppress",
+      "zh": "在一个 with 代码块里只忽略我指定的几种异常，其余异常照常抛出，该用什么？",
+      "en": "How can I ignore only selected exceptions inside a with block and let others propagate?",
+      "agent_en": "How can I ignore only specified exceptions in a with block and let all others propagate?"
+    },
+    {
+      "symbol": "heapq.merge",
+      "zh": "几份日志都已经按时间排好了，怎么边读边把它们合成一个有序迭代器？",
+      "en": "How can I combine several time-sorted log streams into one sorted iterator as I read them?",
+      "agent_en": "How can I merge several chronologically sorted logs into one sorted iterator as I read them?"
+    },
+    {
+      "symbol": "ipaddress.summarize_address_range",
+      "zh": "知道起止两个 IPv4 地址，如何用尽量少的 CIDR 网段精确覆盖这段连续地址？",
+      "en": "How can I represent a contiguous range between two IPv4 addresses with the fewest exact CIDR blocks?",
+      "agent_en": "Given the first and last IPv4 addresses, how can I cover exactly that continuous range with the fewest CIDR blocks?"
+    },
+    {
+      "symbol": null,
+      "zh": "Django 查询一批文章时，怎么让数据库一次联表带出每篇文章外键关联的作者，避免逐篇查询？",
+      "en": "How can Django fetch articles and their foreign-key authors in a single joined query?",
+      "agent_en": "How can a Django query fetch articles and their authors linked by a foreign key in one database join, avoiding a query per article?"
+    },
+    {
+      "symbol": "tempfile.TemporaryDirectory",
+      "zh": "测试时想临时建个目录，离开上下文之后连同里面生成的文件一起自动清掉，怎么做？",
+      "en": "How do I create a temporary test directory whose contents are cleaned up when the context ends?",
+      "agent_en": "How can I create a temporary directory for a test and automatically remove it and its contents when the context ends?"
+    },
+    {
+      "symbol": null,
+      "zh": "怎么在 Git 里把最近两次本地提交合并成一次，并重新编辑提交说明？",
+      "en": "How can I combine my two latest local Git commits into one and edit its message?",
+      "agent_en": "How can I combine my last two local Git commits into one and edit the commit message?"
+    },
+    {
+      "symbol": "dataclasses.replace",
+      "zh": "已有一个冻结的数据类实例，想改其中一个字段得到同类型的新实例，保留原对象，怎么做？",
+      "en": "How do I create a new instance of a frozen data class with just one field changed?",
+      "agent_en": "How can I change one field of a frozen data class instance by creating a new instance of the same type, leaving the original intact?"
+    },
+    {
+      "symbol": "math.isclose",
+      "zh": "两个实数有浮点误差，怎么同时指定相对和绝对容差，判断它们能不能算相等？",
+      "en": "How do I compare two real numbers for approximate equality using both relative and absolute tolerances?",
+      "agent_en": "How can I compare two real numbers for equality using both relative and absolute tolerances to allow for floating-point error?"
+    },
+    {
+      "symbol": "functools.lru_cache",
+      "zh": "想给函数加个装饰器，只保留 128 组参数对应的结果，满了就淘汰最久没用的，怎么做？",
+      "en": "How can I decorate a function to cache 128 results and evict the least recently used ones?",
+      "agent_en": "How can I decorate a function to cache results for up to 128 argument combinations and evict the least recently used entry when full?"
+    },
+    {
+      "symbol": "collections.Counter.most_common",
+      "zh": "已经统计好每个词的出现次数，怎么从计数器里直接拿到频率最高的十个词和对应次数？",
+      "en": "How do I get the ten most frequent words and their counts from an existing frequency tally?",
+      "agent_en": "How can I get the ten most frequent words and their counts directly from a counter of word occurrences?"
+    },
+    {
+      "symbol": "json.dump",
+      "zh": "我已经打开了要写的文本文件，怎么把字典按 JSON 格式直接写进去？",
+      "en": "How do I write a dictionary as JSON directly to an open text file?",
+      "agent_en": "How can I write a dictionary as JSON directly to a text file I already have open for writing?"
+    },
+    {
+      "symbol": "math.isqrt",
+      "zh": "一个很大的非负整数，怎么精确求它的平方根向下取整的结果，全程避开浮点误差？",
+      "en": "How do I get the exact floor of the square root of a large nonnegative integer without floating-point error?",
+      "agent_en": "How can I compute the exact floor of the square root of a large nonnegative integer without any floating-point error?"
+    },
+    {
+      "symbol": "datetime.date.isoweekday",
+      "zh": "手里的纯日期对象怎么取星期几？我需要周一是 1，周日是 7。",
+      "en": "How can I get a weekday number from a date object with Monday as 1 and Sunday as 7?",
+      "agent_en": "How can I get the weekday from a date-only object with Monday numbered 1 and Sunday 7?"
+    },
+    {
+      "symbol": "zipfile.ZipFile.namelist",
+      "zh": "已经打开了一个 ZIP 压缩包，怎么只取里面所有条目的名称列表，不解压？",
+      "en": "How do I list just the entry names in an open ZIP archive without extracting it?",
+      "agent_en": "How can I list just the names of all entries in an open ZIP archive without extracting them?"
+    },
+    {
+      "symbol": null,
+      "zh": "Python 里用哪个第三方库的接口能读出多页 PDF 中每页的可选中文字？",
+      "en": "Which third-party Python library API extracts selectable text page by page from a PDF?",
+      "agent_en": "Which third-party Python library API can extract selectable text from each page of a multipage PDF?"
+    },
+    {
+      "symbol": "calendar.monthrange",
+      "zh": "给定年份和月份，怎么一次得到这个月第一天是星期几、这个月有多少天？",
+      "en": "How can I get both the weekday of the first day and the number of days for a given year and month?",
+      "agent_en": "Given a year and month, how can I get both the weekday of the first day and the number of days in that month at once?"
+    },
+    {
+      "symbol": "sqlite3.Cursor.fetchmany",
+      "zh": "SQLite 查询结果太多，想让游标每次取接下来最多 100 行，返回一个列表，怎么做？",
+      "en": "How do I get the next batch of up to 100 rows as a list from a SQLite cursor?",
+      "agent_en": "How can I get a SQLite cursor to return the next 100 rows or fewer as a list each time?"
+    },
+    {
+      "symbol": "glob.iglob",
+      "zh": "我有个带通配符的路径字符串，怎么逐个生成匹配的路径字符串，避免把所有结果装进列表？",
+      "en": "How do I yield matching path strings from a wildcard pattern without building a list?",
+      "agent_en": "How can I generate matching path strings one at a time from a path string with wildcards without collecting them all in a list?"
+    },
+    {
+      "symbol": null,
+      "zh": "React 组件怎么在卸载时取消之前注册的浏览器窗口大小变化监听器？",
+      "en": "How do I remove a window resize listener when a React component unmounts?",
+      "agent_en": "How can a React component remove a previously registered browser window resize listener when it unmounts?"
+    },
+    {
+      "symbol": null,
+      "zh": "在 VS Code 里怎么设置成只在保存 Python 文件时让 Black 自动格式化？",
+      "en": "How can I configure VS Code to format only Python files with Black on save?",
+      "agent_en": "How can I configure VS Code to run Black automatically only when saving Python files?"
+    },
+    {
+      "symbol": null,
+      "zh": "我用 Pillow 打开了相机照片，怎么根据 EXIF 方向标记自动纠正图片朝向？",
+      "en": "How can Pillow correct a photo’s orientation automatically from its EXIF metadata?",
+      "agent_en": "How can I automatically correct the orientation of a camera photo opened in Pillow using its EXIF orientation tag?"
+    },
+    {
+      "symbol": "urllib.parse.parse_qsl",
+      "zh": "网址里问号后面的参数串怎么解析成按原顺序排列的键值对列表，还要保留重复的键？",
+      "en": "How do I parse a URL query string into an ordered list of key-value pairs that keeps repeated keys?",
+      "agent_en": "How can I parse the query string after the question mark in a URL into a list of key-value pairs, preserving order and duplicate keys?"
+    },
+    {
+      "symbol": "re.subn",
+      "zh": "我直接传正则表达式字符串做替换，想同时拿到替换后的文本和实际替换次数，怎么写？",
+      "en": "How do I pass a regex pattern string and get both the replaced text and the number of replacements?",
+      "agent_en": "How can I pass a regular expression directly as a string and get both the modified text and the number of replacements?"
+    },
+    {
+      "symbol": "os.scandir",
+      "zh": "遍历一个目录时，想直接拿到带文件名和文件属性信息的条目迭代器，怎么做？",
+      "en": "How do I iterate through directory entries with file names and attribute information?",
+      "agent_en": "How can I iterate over directory entries that include both file names and file attributes?"
+    },
+    {
+      "symbol": "bisect.bisect_left",
+      "zh": "递增列表里可能有重复值，想找到排在所有相等元素前面的插入下标，不改列表，怎么找？",
+      "en": "How do I find the insertion index before all equal values in a sorted list without changing it?",
+      "agent_en": "How can I find the insertion index before all equal values in an ascending list without modifying it?"
+    },
+    {
+      "symbol": null,
+      "zh": "在 PostgreSQL 里怎么给 JSONB 列建一个支持包含关系查询的倒排索引？",
+      "en": "How do I create an inverted index for containment queries on a PostgreSQL JSONB column?",
+      "agent_en": "How can I create an inverted index on a PostgreSQL JSONB column to support containment queries?"
+    },
+    {
+      "symbol": "base64.urlsafe_b64encode",
+      "zh": "怎么把二进制数据转为适合放进网址的 Base64，让结果用横杠和下划线代替加号和斜杠？",
+      "en": "How can I encode binary data as URL-safe Base64 with a dash and underscore instead of plus and slash?",
+      "agent_en": "How can I encode binary data as URL-safe Base64 using hyphens and underscores instead of plus signs and slashes?"
+    },
+    {
+      "symbol": null,
+      "zh": "在 Linux 上，systemd 的服务单元要怎么设置，才能只在进程异常退出时隔五秒自动重启？",
+      "en": "How can I configure a Linux systemd service to restart after five seconds only on failure?",
+      "agent_en": "How can I configure a systemd service unit on Linux to restart automatically after five seconds only if the process exits abnormally?"
+    },
+    {
+      "symbol": null,
+      "zh": "在 pandas 里怎么按用户编号分组，对每组计算最近七天的滚动销售额？",
+      "en": "In pandas, how can I calculate rolling seven-day sales separately for each user ID?",
+      "agent_en": "How can I group sales by user ID in pandas and calculate a rolling seven-day sales total for each group?"
+    },
+    {
+      "symbol": null,
+      "zh": "Docker 构建镜像时怎么在一个阶段编译程序，再只把最终二进制文件放进运行镜像？",
+      "en": "How can I compile in one Docker build stage and copy only the binary into the runtime image?",
+      "agent_en": "How can I compile a program in one Docker build stage and include only the final binary in the runtime image?"
+    },
+    {
+      "symbol": "textwrap.dedent",
+      "zh": "三引号里的多行文本因为代码缩进都多了空格，怎么统一去掉公共缩进又保留相对层级？",
+      "en": "How can I remove common leading whitespace from a multiline string while preserving relative indentation?",
+      "agent_en": "How can I remove common indentation from a triple-quoted multiline string while preserving relative indentation?"
+    },
+    {
+      "symbol": "datetime.timedelta.total_seconds",
+      "zh": "两个时间相减得到的时间差跨了好几天，怎么把天数和小数秒都算进去，得到总共多少秒？",
+      "en": "How can I convert a time difference to seconds including whole days and fractions of a second?",
+      "agent_en": "How can I get the total seconds in a time difference spanning several days, including whole days and fractional seconds?"
+    },
+    {
+      "symbol": "concurrent.futures.as_completed",
+      "zh": "在线程池提交了一批任务，怎么按实际完成的先后依次迭代这些任务对象？",
+      "en": "How can I iterate over submitted thread pool futures in the order they finish?",
+      "agent_en": "How can I iterate over task objects submitted to a thread pool in the order the tasks actually finish?"
+    },
+    {
+      "symbol": "urllib.parse.urljoin",
+      "zh": "抓网页时拿到了当前页面的完整网址和一个相对链接，怎么拼出这个链接实际指向的完整网址？",
+      "en": "How do I resolve a relative link against the current page address to get the full URL?",
+      "agent_en": "How can I get the full destination URL of a relative link given the current page's full URL?"
+    },
+    {
+      "symbol": "pathlib.PurePath.suffixes",
+      "zh": "多重扩展名怎么拆开取？比如想从 archive.tar.gz 得到两个带点的扩展名组成的列表。",
+      "en": "How do I get all extensions of archive.tar.gz as a list with leading dots?",
+      "agent_en": "How can I get multiple file extensions, such as the two in archive.tar.gz, as a list with each leading dot intact?"
+    },
+    {
+      "symbol": "pathlib.Path.read_text",
+      "zh": "我手里有个表示文件路径的对象，想用它的方法按 UTF-8 一次读完整个文件，直接拿到字符串。",
+      "en": "How can a file path object read a whole UTF-8 file into a string in one call?",
+      "agent_en": "Which method on a file path object reads the entire file as a UTF-8 string in one go?"
+    },
+    {
+      "symbol": "os.getenv",
+      "zh": "如何按名字读取环境变量，缺失时直接用我给的默认字符串？",
+      "en": "How do I read an environment variable by name with a fallback string if missing?",
+      "agent_en": "How can I read an environment variable by name and use my default string if it is missing?"
+    },
+    {
+      "symbol": "itertools.zip_longest",
+      "zh": "两个序列长度不同，怎么并排迭代到较长的那个结束，缺的地方补指定值？",
+      "en": "How can I iterate over unequal sequences side by side and fill gaps until the longer one ends?",
+      "agent_en": "How can I iterate over two unequal-length sequences side by side until the longer one ends, filling gaps with a specified value?"
+    },
+    {
+      "symbol": null,
+      "zh": "PyTorch 训练时怎么把一组参数的梯度按总范数上限原地裁剪？",
+      "en": "How do I clip gradients in place by the total norm of a parameter group during PyTorch training?",
+      "agent_en": "How can I clip the gradients of a group of parameters in place during PyTorch training to limit their total norm?"
+    },
+    {
+      "symbol": "time.process_time",
+      "zh": "想统计当前进程用掉的用户态和系统态 CPU 时间，按秒返回，不算休眠，应该读哪个时钟？",
+      "en": "Which clock gives the current process’s user and system CPU time in seconds excluding sleep?",
+      "agent_en": "Which clock gives the current process's combined user and system CPU time in seconds, excluding sleep?"
+    },
+    {
+      "symbol": "statistics.multimode",
+      "zh": "统计一组数据时，出现次数最多的值可能有好几个，怎么一次拿到所有并列第一的值？",
+      "en": "How do I get all values tied for the highest frequency in a dataset?",
+      "agent_en": "How can I get all the values tied for the highest frequency in a dataset at once?"
+    },
+    {
+      "symbol": null,
+      "zh": "在 Excel 里怎么用一个公式取出一列中的不重复值，让结果自动向下展开？",
+      "en": "Which Excel formula returns the distinct values of a column and spills them into the rows below?",
+      "agent_en": "How can I use one Excel formula to get distinct values from a column and have the results expand downward automatically?"
+    },
+    {
+      "symbol": null,
+      "zh": "在 NumPy 里怎么沿二维数组的每一列做一维快速傅里叶变换？",
+      "en": "How do I run a one-dimensional fast Fourier transform down each column of a NumPy array?",
+      "agent_en": "How can I apply a one-dimensional fast Fourier transform to each column of a two-dimensional array in NumPy?"
+    },
+    {
+      "symbol": null,
+      "zh": "在 pytest 里如何让同一个测试函数按一张输入和预期输出的表自动跑多轮？",
+      "en": "How can pytest run one test function repeatedly from a table of inputs and expected results?",
+      "agent_en": "How can I make pytest automatically run the same test function for each row in a table of inputs and expected outputs?"
+    },
+    {
+      "symbol": "uuid.uuid4",
+      "zh": "想用随机数生成一个版本号为 4 的通用唯一标识符，怎么做？",
+      "en": "How can I generate a random version 4 universally unique identifier?",
+      "agent_en": "How can I generate a version 4 universally unique identifier using random numbers?"
+    },
+    {
+      "symbol": "shutil.which",
+      "zh": "只知道一个命令的名字，怎么按系统的可执行文件搜索路径查出实际会运行哪个文件？",
+      "en": "How can I find the executable that would run for a given command name on the system search path?",
+      "agent_en": "Given only a command name, how can I find which file would run using the system's executable search path?"
+    },
+    {
+      "symbol": "zipfile.ZipFile.writestr",
+      "zh": "内存里生成了一段文本，怎么直接作为一个有名字的文件加进已打开的 ZIP 包，不落盘？",
+      "en": "How can I add in-memory text as a named entry to an open ZIP archive without a disk file?",
+      "agent_en": "How can I add text generated in memory as a named file to an open ZIP archive without writing it to disk first?"
+    },
+    {
+      "symbol": "struct.calcsize",
+      "zh": "解析二进制报文前，怎么只根据格式串算出一条记录占多少字节？",
+      "en": "How do I determine the byte size of a binary record from its format string alone?",
+      "agent_en": "How can I determine a record's size in bytes from its format string alone before parsing a binary message?"
+    },
+    {
+      "symbol": "html.unescape",
+      "zh": "网页文本里还留着 &amp; 和数字字符引用，怎么把它们还原成对应的 Unicode 字符？",
+      "en": "How can I convert named and numeric HTML character references back to Unicode characters?",
+      "agent_en": "How can I convert &amp; and numeric character references in web page text to their corresponding Unicode characters?"
+    },
+    {
+      "symbol": "shutil.disk_usage",
+      "zh": "怎么一次拿到某个文件夹所在磁盘的总容量、已用和剩余字节数？",
+      "en": "How can I get total, used and free bytes for the disk containing a directory?",
+      "agent_en": "How can I get the total, used, and free space in bytes at once for the disk containing a given folder?"
+    },
+    {
+      "symbol": "copy.deepcopy",
+      "zh": "嵌套的列表和字典复制后，修改里面的列表竟然会影响原数据，怎么把内部对象也递归复制？",
+      "en": "How can I recursively duplicate nested lists and dictionaries so changes do not affect the original?",
+      "agent_en": "How can I recursively copy nested lists and dictionaries so that changing an inner list in the copy leaves the original unchanged?"
+    },
+    {
+      "symbol": "sqlite3.Connection.backup",
+      "zh": "如何从当前的 SQLite 连接把整个数据库在线复制到另一个已经打开的连接？",
+      "en": "How do I copy a live SQLite database from one open connection to another?",
+      "agent_en": "How can I make an online copy of the entire database from my current SQLite connection to another open connection?"
+    }
+  ]
+}

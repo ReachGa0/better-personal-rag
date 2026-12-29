@@ -1,0 +1,365 @@
+{
+  "source": "cpython",
+  "queries": [
+    {
+      "symbol": "builtins.str.casefold",
+      "zh": "检索商品名时，德语的 Straße 和 STRASSE 应该命中同一个词。普通转小写仍然对不上，两个字符串各自应该先做什么处理？",
+      "en": "A product search should treat the German words Straße and STRASSE as equivalent. Lowercasing still leaves them different. What operation should I apply to each string before comparing them?",
+      "agent_en": "How should I process both product names so German Straße and STRASSE match in searches when ordinary lowercasing fails?"
+    },
+    {
+      "symbol": "collections.ChainMap",
+      "zh": "命令行选项、本地配置和默认值各有一份字典。我想按这个优先级查配置，原字典的更新也要立即可见，写入只改第一层。用什么容器合适？",
+      "en": "I have separate dictionaries for command-line options, local settings and defaults. I need lookups in that order, live updates from the originals and writes confined to the first dictionary. Which container fits?",
+      "agent_en": "Which container looks up command-line options, local settings and defaults in that order, reflects changes to the original dictionaries immediately and writes only to the first?"
+    },
+    {
+      "symbol": null,
+      "zh": "上游给的配置用了 JSON5，键可以不加引号，还带行尾注释和末尾逗号。有没有现成解析器能直接把这种文件读成 Python 对象？",
+      "en": "An upstream configuration file uses JSON5 with unquoted keys, end-of-line comments and trailing commas. Which parser can read that format directly into Python objects?",
+      "agent_en": "Which parser reads JSON5 with unquoted keys, end-of-line comments and trailing commas directly into Python objects?"
+    },
+    {
+      "symbol": "math.log1p",
+      "zh": "计算微小相对变化的自然对数时，x 约为 1e-18，先算 1+x 再取对数总得到零。哪个浮点函数能更准确地算出 ln(1+x)？",
+      "en": "For a relative change x around 1e-18, adding it to 1 before taking the natural logarithm gives zero. Which floating-point function evaluates ln(1+x) accurately near zero?",
+      "agent_en": "Which floating-point function computes ln(1+x) accurately for x near 1e-18 when taking the log after adding 1 always returns zero?"
+    },
+    {
+      "symbol": "pathlib.PurePath.with_suffix",
+      "zh": "构建工具拿到一个路径对象，想从 assets/map.v2.svg 得到同目录的 assets/map.v2.png。只替换最后的扩展名，不访问磁盘，应该调用哪个方法？",
+      "en": "A build tool has a path object for assets/map.v2.svg and needs another one for assets/map.v2.png in the same directory. Which method replaces only the final extension without touching the filesystem?",
+      "agent_en": "Which path object method changes assets/map.v2.svg to assets/map.v2.png by replacing only the last extension without accessing the disk?"
+    },
+    {
+      "symbol": "datetime.date.fromisocalendar",
+      "zh": "排班表存的是 ISO 周年、周序号和星期几。比如 2020 年第 53 周的星期五实际落在 2021 年，怎么直接构造对应的公历日期对象，不要时分秒？",
+      "en": "Our rota stores an ISO week-year, week number and weekday. Friday of week 53 in 2020 actually falls in 2021. How can I construct the corresponding Gregorian date object directly, without a time component?",
+      "agent_en": "How do I construct a Gregorian date object without a time from an ISO week year, week number and weekday, like Friday of week 53 of 2020 falling in 2021?"
+    },
+    {
+      "symbol": null,
+      "zh": "给定任意年份和月份，排班系统需要按中国内地当年公布的放假和调休安排列出工作日，包括调成工作日的周末。哪个日历接口自带这些逐年数据？",
+      "en": "For a given year and month, a scheduling tool needs working days under mainland China's official holiday schedule, including weekends reassigned as workdays. Which calendar API includes those year-specific schedules?",
+      "agent_en": "Which calendar API includes mainland China's official holiday and adjusted work schedules by year to list working days for any month, including weekends designated as workdays?"
+    },
+    {
+      "symbol": "contextlib.redirect_stdout",
+      "zh": "单线程测试里有个旧函数只会用 print 输出结果。我已有一个内存文本流，怎样让这段调用期间的标准输出临时写入它，退出代码块时自动恢复？",
+      "en": "A legacy function in a single-threaded test prints its results. I already have an in-memory text stream. How can I route standard output there for the duration of a block and restore it automatically on exit?",
+      "agent_en": "In a single-threaded test, how do I temporarily direct a legacy function's print output to an existing in-memory text stream and automatically restore standard output when the block ends?"
+    },
+    {
+      "symbol": "csv.Sniffer",
+      "zh": "供应商的表格文本有时用分号，有时用制表符，引用字符也会变。哪个工具能从一小段样本推断分隔符和引用规则，交给后续的逐行读取器？",
+      "en": "Suppliers send delimited text with either semicolons or tabs and varying quote characters. Which utility infers the delimiter and quoting dialect from a short sample for a row reader to use?",
+      "agent_en": "Which tool infers the delimiter and quoting rules from a short sample for a row reader when supplier data varies between semicolons and tabs and uses different quote characters?"
+    },
+    {
+      "symbol": "fractions.Fraction.limit_denominator",
+      "zh": "缩放比例已经是一个有理数对象，但它的分母太大，设备只接受分母不超过 1000 的比例。怎么在这个对象上求满足上限的最接近分数？",
+      "en": "A scale factor is already a rational number object, but its denominator is too large for a device that allows at most 1000. Which method returns the closest fraction within that bound?",
+      "agent_en": "How do I use a rational scale factor object with an oversized denominator to get the closest fraction with a denominator no greater than the device limit of 1000?"
+    },
+    {
+      "symbol": null,
+      "zh": "商品标签纠错需要精确的 Damerau–Levenshtein 距离，插入、删除、替换和相邻字符互换都计一次。哪个函数能直接给出最少编辑次数？",
+      "en": "Label correction needs the exact Damerau–Levenshtein distance, charging one for each insertion, deletion, substitution or adjacent transposition. Which function directly returns the minimum edit count?",
+      "agent_en": "Which function computes the exact Damerau–Levenshtein distance for product labels, counting each insertion, deletion, substitution or adjacent character swap as one edit?"
+    },
+    {
+      "symbol": "itertools.chain.from_iterable",
+      "zh": "分页接口返回一个生成器，每次产出一页记录。我想把这个外层生成器作为单个参数传进去，按页序逐条取记录，不能提前取完所有页。哪个迭代工具适合？",
+      "en": "A paginated feed is a generator yielding one page of records at a time. Which iterator utility takes that outer generator as a single argument and yields individual records in page order without fetching all pages up front?",
+      "agent_en": "Which iteration tool takes a generator of pages as one argument and yields records in page order without fetching all pages up front?"
+    },
+    {
+      "symbol": "concurrent.futures.wait",
+      "zh": "线程池已经提交了一批任务。我想最多等两秒，全部完成可提前返回，然后一次拿到已完成和未完成的两组任务句柄。该用哪个函数？",
+      "en": "I have submitted a batch of jobs to a thread pool. Which function blocks for up to two seconds, returns early if all finish, and gives me separate sets of completed and pending job handles in one call?",
+      "agent_en": "Which function waits up to two seconds for submitted thread pool tasks, returns early if all finish and gives both completed and unfinished sets of task handles?"
+    },
+    {
+      "symbol": "logging.Logger.isEnabledFor",
+      "zh": "调试日志里的状态快照生成起来很慢。手头有一个日志记录器实例，怎么在生成快照前判断它当前是否允许 DEBUG 级别，连继承的级别设置也算上？",
+      "en": "Computing a snapshot for a debug message is expensive. Which method on my logger instance checks whether DEBUG is currently enabled, accounting for inherited levels, before I compute it?",
+      "agent_en": "How can I check whether a logger instance allows DEBUG, including inherited levels, before creating an expensive state snapshot?"
+    },
+    {
+      "symbol": null,
+      "zh": "两个评审给出的排序里都有并列名次。我需要直接计算带并列修正的 Kendall τ-b 系数，哪个统计函数能返回这个值？",
+      "en": "Both reviewers' rankings contain ties. Which statistics function directly computes Kendall's tau-b coefficient with the tie correction?",
+      "agent_en": "Which statistical function computes Kendall τ-b with tie correction when both reviewers' rankings contain ties?"
+    },
+    {
+      "symbol": "decimal.Decimal.quantize",
+      "zh": "仪表读数已经是十进制数对象，我要按另一个十进制数 0.01 的指数把它舍入到两位小数，正好在中间时取偶数。该用读数对象的哪个方法？",
+      "en": "An instrument reading is already a decimal number object. Which method on it rounds to the exponent of another decimal value, 0.01, using ties-to-even for halfway cases?",
+      "agent_en": "Which method on a decimal reading object rounds it to two decimal places using the exponent of another decimal, 0.01, with ties rounded to even?"
+    },
+    {
+      "symbol": "json.JSONDecoder.raw_decode",
+      "zh": "一段文本开头有一个完整的 JSON 值，后面紧跟别的数据。解码器的哪个方法能只读第一个值，并同时返回它结束后的字符下标？",
+      "en": "A text buffer begins with a complete JSON value followed by other data. Which decoder method reads only that first value and also returns the character index immediately after it?",
+      "agent_en": "Which JSON decoder method reads only the first value at the start of text followed by more data and returns both the value and the character index immediately after it?"
+    },
+    {
+      "symbol": "statistics.median_high",
+      "zh": "我在给一组离散档位选中间值。样本数为偶数时要取排序后中间两个里较大的那个，结果必须是原样本里的档位。哪个统计函数符合？",
+      "en": "I need a middle value for discrete settings. With an even sample size I want the larger of the two central observations in sorted order, so the result is always an observed setting. Which statistic does that?",
+      "agent_en": "Which statistical function selects the higher of the two middle values in a sorted even-sized sample of discrete levels, returning an actual sample value?"
+    },
+    {
+      "symbol": null,
+      "zh": "桌面程序想在 SQLite 每行被修改前收到回调，直接读取旧行和新行的各列值。哪个连接方法能注册原生的逐行更新前钩子，不用建触发器？",
+      "en": "A desktop app needs a callback just before each row changes in SQLite, with access to the old and new column values. Which connection method exposes the native per-row pre-update hook without creating triggers?",
+      "agent_en": "Which SQLite connection method registers a native hook before each row change so a desktop app can read old and new column values without creating triggers?"
+    },
+    {
+      "symbol": "sqlite3.Connection.executemany",
+      "zh": "我已经连上 SQLite，要把生成器逐条给出的参数元组套进同一条带占位符的 INSERT 语句。怎样直接在连接上批量执行，不手动创建游标？",
+      "en": "I have an open SQLite connection and a generator of parameter tuples for the same INSERT statement with placeholders. Which connection method runs the statement for the entire batch without my creating a cursor?",
+      "agent_en": "How can I batch an INSERT with placeholders for tuples from a generator directly on an existing SQLite connection without manually creating a cursor?"
+    },
+    {
+      "symbol": "re.Pattern.subn",
+      "zh": "文本清理规则已经编译成正则对象。要在一次调用里同时拿到全部替换后的字符串和实际替换次数，应调用这个对象的哪个方法？",
+      "en": "Our cleanup rule is already a compiled regular expression. Which method on that object returns both the resulting string and the number of replacements made in one call?",
+      "agent_en": "Which compiled regular expression method returns the string after all replacements and the actual replacement count in one call?"
+    },
+    {
+      "symbol": null,
+      "zh": "我们要从已有 ZIP 包中原地删除指定名称的一个成员，其他成员保留，也不把整个包重写到新文件。哪个归档方法直接支持删除单个成员？",
+      "en": "We need to delete one named member in place from an existing ZIP archive, keeping all other members without rewriting the whole archive to a new file. Which archive method directly supports that deletion?",
+      "agent_en": "Which archive method removes a single named member from an existing ZIP in place, keeping other members without rewriting the archive to a new file?"
+    },
+    {
+      "symbol": "heapq.nlargest",
+      "zh": "一大批评分记录只能遍历一次，我只需要分数最高的 10 条原记录，按分数从高到低返回，并且能传入取分函数。哪个工具能避免把所有记录都排好序？",
+      "en": "I can scan a large stream of scored records only once. Which utility returns the top 10 original records in descending score order, accepts a scoring function and avoids sorting the entire stream?",
+      "agent_en": "Which tool takes a scoring function and returns the 10 highest-scoring original records in descending order from a single pass without sorting all records?"
+    },
+    {
+      "symbol": "tempfile.SpooledTemporaryFile",
+      "zh": "导出模块需要一个能反复定位读写的临时文件。小结果留在内存里，超过 8 MiB 再自动转到磁盘，怎么直接创建这种文件对象？",
+      "en": "An export routine needs a seekable temporary file for both reading and writing. Small results should stay in memory and automatically spill to disk above 8 MiB. How do I create that kind of file object?",
+      "agent_en": "How do I create a temporary file for repeated seeking, reading and writing that stays in memory and automatically moves to disk only when it exceeds 8 MiB?"
+    },
+    {
+      "symbol": "textwrap.shorten",
+      "zh": "列表摘要要把多余空白合并，按完整单词截掉末尾内容，截断时加上省略标记，连标记一起最多 60 个字符。哪个函数能一次处理？",
+      "en": "For a list preview I need to collapse whitespace, drop whole trailing words if necessary and add a placeholder when truncated. Which function does that within a 60-character budget including the placeholder?",
+      "agent_en": "Which function collapses whitespace and truncates a summary at word boundaries, adding an omission marker if needed within a total limit of 60 characters?"
+    },
+    {
+      "symbol": null,
+      "zh": "终端里一行只能占 40 个显示列。怎样直接按终端列宽折行，让汉字算两列、ANSI 颜色控制序列不占列，且不在组合字符中间断开？",
+      "en": "A terminal line has room for 40 display columns. What line-breaking function counts wide Chinese characters as two columns, ignores ANSI color sequences and keeps combining sequences intact?",
+      "agent_en": "How can I wrap terminal text at 40 display columns, counting Chinese characters as two columns and ANSI color sequences as zero without splitting combining character sequences?"
+    },
+    {
+      "symbol": "urllib.parse.parse_qs",
+      "zh": "网页筛选条件串里同一个键可以出现多次，比如 tag=red&tag=blue&note=。怎么把它解成键到值列表的字典，同时保留空白值？",
+      "en": "A web filter query string can repeat keys, as in tag=red&tag=blue&note=. How can I decode it into a dictionary mapping each key to a list of values while retaining blank values?",
+      "agent_en": "How do I parse a web query string like tag=red&tag=blue&note= into a dictionary of value lists per key, keeping repeated keys and blank values?"
+    },
+    {
+      "symbol": "difflib.unified_diff",
+      "zh": "配置审查工具拿到了新旧两份文本的行列表。怎样生成带 ---、+++ 文件头和 @@ 行号区块的统一格式补丁，并能指定上下文行数？",
+      "en": "A configuration review tool has old and new lists of text lines. How can it produce a unified patch with --- and +++ file headers, @@ hunk ranges and a configurable number of context lines?",
+      "agent_en": "How can I generate a unified patch from old and new lists of text lines with --- and +++ file headers, @@ line ranges and a configurable number of context lines?"
+    },
+    {
+      "symbol": null,
+      "zh": "生产排程中各工位之间有带耗时的有向边，耗时均非负。给定起点和终点，哪一个图算法接口可以直接返回最短耗时路径所经过的节点序列？",
+      "en": "A scheduling graph has directed edges with nonnegative travel times. Given a source and destination, which graph algorithm API directly returns the sequence of nodes on the minimum-time path?",
+      "agent_en": "Which graph API returns the node sequence of the fastest path between two stations in a production schedule with directed edges and nonnegative durations?"
+    },
+    {
+      "symbol": "threading.Barrier",
+      "zh": "四个工作线程要分轮计算，每轮都必须等四个线程全部到达同一点才能一起进入下一轮。哪个同步对象能反复用来做这种集合等待？",
+      "en": "Four worker threads compute in rounds. All four must reach the same checkpoint in every round before any can start the next round. Which reusable synchronization object supports this rendezvous?",
+      "agent_en": "Which reusable synchronization object lets four worker threads start the next round together only after all four reach the same point in each round?"
+    },
+    {
+      "symbol": "time.process_time_ns",
+      "zh": "做性能分析时，我想对同一进程所有线程消耗的用户态和内核态 CPU 时间求总计，排除睡眠，并以整数纳秒读数做差。该读取哪个时钟？",
+      "en": "For profiling, I need integer nanosecond readings of total user and system CPU time across all threads in the current process, excluding sleep. Which clock should I sample twice and subtract?",
+      "agent_en": "Which clock gives integer nanosecond readings I can subtract to measure total user and kernel CPU time across all threads of one process, excluding sleep?"
+    },
+    {
+      "symbol": "struct.iter_unpack",
+      "zh": "二进制缓冲区由连续的定长记录组成，长度恰是记录大小的整数倍。给一个格式字符串和缓冲区，哪个模块级函数能直接逐条迭代出字段元组，无需先创建格式对象？",
+      "en": "A binary buffer contains fixed-size records and its length is an exact multiple of their size. Which module-level function takes a format string and a buffer and yields tuples of fields one record at a time without first constructing a format object?",
+      "agent_en": "Which module-level function takes a format string and a binary buffer containing an exact multiple of the fixed record size and iterates over field tuples without first creating a format object?"
+    },
+    {
+      "symbol": "dataclasses.asdict",
+      "zh": "导出配置前，我要把带类型标注的数据类实例变成字段名到值的字典，列表里的嵌套数据类也要递归转成字典。现成的转换函数是哪一个？",
+      "en": "Before exporting settings, I need a data class instance turned into a dictionary keyed by field names. Nested data classes inside lists should be converted recursively as well. Which conversion function handles this?",
+      "agent_en": "Which function converts a type-annotated data class instance to a dictionary of field names and values, recursively converting nested data classes in lists too?"
+    },
+    {
+      "symbol": null,
+      "zh": "仪器把记录写成 CBOR 二进制，其中有语义标签和不定长数组。哪个解码器能直接读这种格式并保留标签信息？",
+      "en": "An instrument writes binary CBOR records containing semantic tags and indefinite-length arrays. Which decoder reads this format directly and preserves tag information?",
+      "agent_en": "Which decoder reads binary CBOR instrument records with semantic tags and indefinite-length arrays while preserving tag information?"
+    },
+    {
+      "symbol": "functools.cmp_to_key",
+      "zh": "旧排序逻辑接收两条记录，按先后返回负数、零或正数。新的排序接口只收单参数的键函数，怎么复用原来的比较器而不重写规则？",
+      "en": "A legacy comparator takes two records and returns a negative number, zero or a positive number. The sorting API expects a one-argument key function. How can I adapt the existing comparator without rewriting the rules?",
+      "agent_en": "How do I reuse a two-record comparator returning a negative number, zero or a positive number with a sort interface that takes a single-argument key function, without rewriting the rules?"
+    },
+    {
+      "symbol": "enum.unique",
+      "zh": "状态码枚举里有人不小心给两个成员填了同一个值，结果后一个成了别名。哪个专用类装饰器可以在定义时直接拒绝任何这种别名？",
+      "en": "Two members of a status code enumeration accidentally received the same value, turning the second into an alias. Which dedicated class decorator rejects all such aliases at definition time?",
+      "agent_en": "Which dedicated class decorator rejects aliases at definition time when two status code enumeration members have the same value?"
+    },
+    {
+      "symbol": "zipfile.ZipFile.testzip",
+      "zh": "我已经打开一个 ZIP 压缩包，想逐个读取成员核对文件头和 CRC，返回第一个出错的文件名，全部正常就返回 None。压缩包对象有哪个方法？",
+      "en": "I already have a ZIP archive open. Which method reads each member to check its header and CRC, returning the first bad filename or None if all members pass?",
+      "agent_en": "Which method on an open ZIP archive reads each member to check headers and CRCs, returning the first bad filename or None if all pass?"
+    },
+    {
+      "symbol": null,
+      "zh": "调度器接收五字段的 Unix cron 表达式，比如每周一到周五早上八点半。给定一个起始时刻，哪个解析器能直接算出后面五个触发时刻？",
+      "en": "A scheduler accepts five-field Unix cron expressions, such as 8:30 each weekday morning. Given a starting timestamp, which parser can directly compute the next five firing times?",
+      "agent_en": "Which parser calculates the next five trigger times after a given start time for a five-field Unix cron expression such as 8:30 AM Monday through Friday?"
+    },
+    {
+      "symbol": "weakref.WeakValueDictionary",
+      "zh": "对象缓存用字符串作为键。我希望缓存本身不延长对象寿命，外部最后一个强引用消失、对象被回收后，对应条目也自动消失。应该用哪种映射？",
+      "en": "An object cache uses string keys. The cache should keep no strong reference to its values, and an entry should disappear when the corresponding object is collected after its last external strong reference goes away. Which mapping fits?",
+      "agent_en": "Which string-keyed cache mapping avoids extending object lifetimes and automatically removes entries when objects are collected after the last external strong reference is gone?"
+    },
+    {
+      "symbol": "queue.Queue.join",
+      "zh": "多线程任务队列里，工人拿走任务后还要处理一段时间，完成一项就调用 task_done()。主线程应该调用队列的哪个方法，才能等到每一项都处理完才继续？",
+      "en": "Workers take jobs off a thread-safe queue and spend some time processing each one before calling task_done(). Which method on the queue should the main thread call to block until every job has actually been processed?",
+      "agent_en": "Which queue method lets the main thread wait until every item is processed when worker threads call task_done() after finishing each item they fetch?"
+    },
+    {
+      "symbol": null,
+      "zh": "项目要把一份嵌套字典连同表数组直接序列化为符合 TOML 1.0 的配置文本。哪个写入接口能生成这种格式？",
+      "en": "Our project needs to serialize a nested dictionary, including arrays of tables, directly to TOML 1.0 configuration text. Which writer can generate that format?",
+      "agent_en": "Which writer directly serializes a nested dictionary including arrays of tables into TOML 1.0 configuration text?"
+    },
+    {
+      "symbol": "os.walk",
+      "zh": "我有一个字符串形式的根目录，要自顶向下遍历整棵目录树，每层返回目录路径字符串、子目录名列表和文件名列表，还能原地删去不想进入的子目录名。哪个函数合适？",
+      "en": "Given a root directory as a string, I need top-down traversal returning a directory path string, subdirectory names and filenames at each step. Which function lets me prune traversal by editing the subdirectory list in place?",
+      "agent_en": "Which function walks a directory tree top down from a root path string, yielding directory path strings and lists of subdirectory names and filenames while allowing in-place pruning of subdirectories?"
+    },
+    {
+      "symbol": "platform.python_implementation",
+      "zh": "兼容性报告要记录当前运行的是 CPython 还是 PyPy，要求直接得到这种大小写的解释器实现名称，不需要版本号。哪个函数能返回它？",
+      "en": "A compatibility report needs the interpreter implementation name exactly as CPython or PyPy, with that capitalization and no version number. Which function returns it directly?",
+      "agent_en": "Which function returns the current interpreter implementation name with capitalization like CPython or PyPy and no version number?"
+    },
+    {
+      "symbol": "operator.attrgetter",
+      "zh": "表格排序要按对象的 owner.name 和 priority 两个属性取键。给出这两个属性名字符串，怎样生成一个可重复调用的取值函数，支持点号访问嵌套属性并返回元组？",
+      "en": "A table sorts objects by owner.name and priority. Given those two attribute names as strings, how can I build a reusable callable that follows dotted attributes and returns a tuple of the values?",
+      "agent_en": "How can I create a reusable sort key function from the strings owner.name and priority that follows dotted attribute paths and returns both values as a tuple?"
+    },
+    {
+      "symbol": "cmath.polar",
+      "zh": "交流信号分析里，一个复数表示相量。我想一次得到它的模和以弧度表示的相角，按这个顺序组成二元组。用哪个函数？",
+      "en": "In AC signal analysis, a complex number represents a phasor. Which function returns its magnitude and phase angle in radians as a pair, in that order?",
+      "agent_en": "Which function returns a complex AC phasor's magnitude and phase angle in radians as a two-element tuple in that order?"
+    },
+    {
+      "symbol": null,
+      "zh": "文档预览需要直接把 GitHub 风格的 Markdown 文本转成 HTML，表格、任务列表和删除线都要保留。哪个渲染器原生支持这些语法？",
+      "en": "A documentation preview must render GitHub-flavored Markdown to HTML while preserving tables, task lists and strikethrough. Which renderer supports that syntax natively?",
+      "agent_en": "Which renderer natively converts GitHub-flavored Markdown to HTML while preserving tables, task lists and strikethrough?"
+    },
+    {
+      "symbol": "zlib.decompressobj",
+      "zh": "接收端每次拿到同一条原始 DEFLATE 压缩流的一小块字节，前后块共享压缩状态。应该用哪个工厂函数创建一个可持续喂入数据的解压器？",
+      "en": "A receiver gets small byte chunks from a single raw DEFLATE stream, with compression state shared across chunks. Which factory creates an incremental decompressor that retains state between calls?",
+      "agent_en": "Which factory function creates a decompressor I can feed successive small byte chunks from the same raw DEFLATE stream while preserving state across chunks?"
+    },
+    {
+      "symbol": "shutil.copytree",
+      "zh": "发布脚本要把整个资源目录连同子目录复制到一个新位置，复制时希望能传入回调，逐层排除缓存文件。哪个高级文件操作函数能完成？",
+      "en": "A release script needs to copy an entire asset directory, including subdirectories, to a new location. Which high-level file operation accepts a callback to exclude cache files at each level?",
+      "agent_en": "Which high-level file operation copies an entire resource directory and its subdirectories to a new location with a callback to exclude cache files at each level?"
+    },
+    {
+      "symbol": "calendar.Calendar.monthdatescalendar",
+      "zh": "月视图已配置每周从周日开始。我需要在这个日历对象上拿到一个按周分组的二维列表，每周恰好七个日期对象，月初月末用相邻月份的真实日期补齐。哪个方法合适？",
+      "en": "My calendar object is configured to start weeks on Sunday. Which method returns a month as a list of week lists with exactly seven date objects each, filling the edges with actual dates from adjacent months?",
+      "agent_en": "Which method on a Sunday-first calendar object returns a month as a list of weeks of seven date objects each, filling both ends with actual dates from adjacent months?"
+    },
+    {
+      "symbol": null,
+      "zh": "给我一个城市中心点的经纬度，怎样直接用内置的时区边界数据查出这个位置所属的 IANA 时区名称，比如 Asia/Tokyo？",
+      "en": "Given the latitude and longitude of a city center, how can I use built-in time-zone boundary data to look up its IANA zone name, such as Asia/Tokyo?",
+      "agent_en": "How do I use built-in time zone boundary data to find the IANA time zone name such as Asia/Tokyo from a city center's latitude and longitude?"
+    },
+    {
+      "symbol": "io.StringIO.getvalue",
+      "zh": "报表已经写进一个内存文本流，光标停在末尾。该调用流的哪个方法直接取出全部内容作为字符串，同时不改变当前光标位置？",
+      "en": "A report has been written to an in-memory text stream with the cursor at the end. Which method returns its entire contents as a string without moving the cursor?",
+      "agent_en": "Which method returns the entire contents of an in-memory text stream as a string without moving its cursor from the end of the report?"
+    },
+    {
+      "symbol": "random.Random.choices",
+      "zh": "仿真程序已经有一个独立的伪随机生成器实例。怎样按各类别的相对权重一次有放回地抽取 200 个类别，返回允许重复的列表？",
+      "en": "My simulation already has an independent pseudorandom generator instance. Which method draws 200 categories with replacement based on relative weights in one call and returns a list that may contain repeats?",
+      "agent_en": "How can an independent pseudorandom generator instance sample 200 categories with replacement by relative weight in one call and return a list allowing duplicates?"
+    },
+    {
+      "symbol": "builtins.int.bit_count",
+      "zh": "设备把开关状态编码成非负整数掩码，比如 0b101100 代表三个开关处于开启状态。整数本身的哪个方法能直接返回置为 1 的位数？",
+      "en": "A device encodes switches as a nonnegative integer mask, so 0b101100 means three switches are on. Which method of the integer directly returns the number of set bits?",
+      "agent_en": "Which integer method counts the bits set to 1 in a nonnegative switch mask such as 0b101100 with three switches on?"
+    },
+    {
+      "symbol": null,
+      "zh": "编辑器要按 Unicode UAX #29 的扩展字素簇拆分字符串，让家庭表情和带组合重音的字母各算一个可见字符。哪个分段函数直接实现了这套规则？",
+      "en": "An editor needs to segment a string into extended grapheme clusters according to Unicode UAX #29, treating a family emoji or a letter with a combining accent as one visible character. Which segmentation function implements those rules directly?",
+      "agent_en": "Which segmentation function splits strings into extended grapheme clusters under Unicode UAX #29 so a family emoji or a letter with a combining accent counts as one visible character?"
+    },
+    {
+      "symbol": "itertools.groupby",
+      "zh": "传感器状态依次为开、开、关、开。我要按相邻的相同状态分成三段，逐段拿到状态和对应的记录迭代器，后面再次出现的开要单独成段。哪个工具能做到？",
+      "en": "A sensor reports on, on, off, on. I need three consecutive runs, each yielding the state and an iterator over its records, with the final on kept separate from the first run. Which tool does this?",
+      "agent_en": "Which tool yields each sensor state and an iterator over its consecutive records, grouping \"on, on, off, on\" into three runs with the last \"on\" separate?"
+    },
+    {
+      "symbol": "xml.etree.ElementTree.iterparse",
+      "zh": "有一个很大的本地 XML 文件，给定文件名后想一边读一边迭代结束事件及对应的元素，处理完一条就能清理它。哪个函数可以直接提供这样的事件迭代器？",
+      "en": "I have a large local XML file. Given its filename, which function incrementally yields end events and their corresponding elements so I can process and clear each finished record?",
+      "agent_en": "Which function takes the filename of a large local XML file and streams end events with their elements so I can clear each record after processing it?"
+    },
+    {
+      "symbol": "html.escape",
+      "zh": "模板拼接时，我要把普通文本里的 &、<、> 和两种引号都替换为 HTML 字符引用，方便放进带引号的属性值。哪个函数能直接转换？",
+      "en": "While assembling a template, I need to convert ampersands, angle brackets and both kinds of quotes in plain text to HTML character references for a quoted attribute value. Which function directly performs that conversion?",
+      "agent_en": "Which function converts &, <, > and both types of quotes in plain text to HTML character references for quoted attribute values in templates?"
+    },
+    {
+      "symbol": null,
+      "zh": "采集软件收到的是 LZ4 Frame 格式的数据，里面有多个压缩块和帧头。哪个解压接口能直接解出这个格式的原始字节？",
+      "en": "Acquisition software receives data in the LZ4 Frame format with a frame header and several compressed blocks. Which decompression API directly recovers the original bytes from this format?",
+      "agent_en": "Which decompression API returns the original bytes directly from LZ4 Frame data with a frame header and multiple compressed blocks?"
+    },
+    {
+      "symbol": "math.dist",
+      "zh": "轨迹分析里有两个相同维数的坐标元组。我想把这两个点直接作为两个参数传入，得到它们之间的欧氏直线距离，不手工逐维相减。用哪个函数？",
+      "en": "I have two coordinate tuples of equal dimension for a trajectory. Which function accepts the two points as separate arguments and returns their Euclidean distance without requiring me to subtract the coordinates first?",
+      "agent_en": "Which function takes two coordinate tuples of equal dimension as separate arguments and returns the Euclidean distance between the points without manual coordinate subtraction?"
+    },
+    {
+      "symbol": "collections.deque",
+      "zh": "日志面板只想保留最近 500 条消息。希望容器支持两端快速插入和取出，设好容量后从右侧追加新消息时自动丢掉最左侧的旧消息。用什么容器？",
+      "en": "A log panel should retain only the latest 500 messages. Which container supports fast insertion and removal at both ends and automatically drops the oldest item on the left when a new one is appended on the right at capacity?",
+      "agent_en": "Which container keeps the latest 500 log messages, supports fast insertion and removal at both ends and automatically drops the leftmost message when appending on the right at capacity?"
+    }
+  ]
+}

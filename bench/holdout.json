@@ -1,0 +1,934 @@
+{
+  "notes": [
+    {
+      "id": "u001",
+      "title": "按一下却翻了两页",
+      "title_en": "One press turns two pages",
+      "summary": "Debouncing both press and release stopped a handheld page controller from skipping slides during a single tap.",
+      "body": "自制翻页器偶尔一次跳过两张图。把按键电平和翻页事件画在同一条时间线上，发现手指按下和松开时各有一簇短跳变。改为连续采样，读值稳定后才承认状态变化，确认松开才允许下一次翻页。重放原始采样记录后，每次完整按压只翻一页。需要连续滚动时另设长按重复逻辑，不能把触点跳变当作重复输入。"
+    },
+    {
+      "id": "u002",
+      "title": "旋钮慢转时光标倒退",
+      "title_en": "Backward steps on a slow dial",
+      "summary": "A panel encoder briefly reversed direction near each detent. Reading the two channels as a pair and accumulating valid transitions gave one reliable cursor move per click on the test dial.",
+      "body": "菜单旋钮匀速顺转，光标却会偶尔退一格。采样记录里，两路信号在卡位附近来回切换，单看一路的上升沿会误判方向。将上一次和当前的双路电平组合查表，合法的正反步互相抵消，积满实测一个卡位的步数再移动光标。慢转一圈后格数吻合。高速转动出现跨状态跳跃时，要先检查采样是否跟得上。"
+    },
+    {
+      "id": "u003",
+      "title": "长按保存后误触退出",
+      "title_en": "A long press also exits",
+      "summary": "The recorder saves on a hold and exits on a tap. Its event trace showed that a successful save left the tap handler active. Marking the gesture as consumed at the hold threshold kept the release from closing the recording screen.",
+      "body": "录音小盒用同一键短按退出、长按保存。事件日志显示保存已经完成，松手时仍进入短按分支。按下时建立一次手势记录，长按动作一经触发就标为已处理，释放时只对尚未处理的手势执行短按。用刚好跨过长按界线的两组输入回放，两种动作不再同时发生。保存是否成功要单独反馈，失败时也不应自动退出。"
+    },
+    {
+      "id": "u004",
+      "title": "三键和弦冒出第四个音",
+      "title_en": "A phantom note in a chord",
+      "summary": "Three pressed corners in a switch matrix produced a fourth note. A per-switch diode isolated the unwanted return path in a small keyboard prototype.",
+      "body": "小键盘单独按每个键都正常，按住某个矩形的三个角时却多响一个音。逐行记录扫描结果，虚报的位置总在空着的第四角。先做两行两列的小样，让每个开关串接方向与扫描方式一致的二极管，再逐一试遍三键组合，空角不再导通。已有电路若不能改，屏蔽有歧义的组合会牺牲部分真实和弦。"
+    },
+    {
+      "id": "u005",
+      "title": "折线跨过了断采区",
+      "title_en": "Charts that bridge missing readings",
+      "summary": "The logger went offline but its chart showed a smooth slope through the outage. Insert a break when the interval exceeds the expected sampling gap, keeping genuine zero readings visible.",
+      "body": "桌面光照记录器拔掉数据线后停采了一段时间，日报却画出一条平缓斜线。原始记录中断点两侧都有读数，中间没有样本。按时间排序后，根据正常采样间隔和允许抖动识别异常长的空档，在绘图序列里插入空值并关闭跨空值连线。拿遮住探头得到的零值作对照，零值仍落在横轴上。采样频率主动变化时要分段设定判据。"
+    },
+    {
+      "id": "u006",
+      "title": "不等间隔读数的小时均值",
+      "title_en": "Hourly means with irregular sampling",
+      "summary": "An ambient display logged frequently during changes and rarely while steady. Weighting each held reading by its duration removed the bias toward busy minutes. The check used a hand-timed sequence with a known average.",
+      "body": "环境显示器在变化快时频繁上报，平稳时很少上报，直接求算术平均会放大变化时段的影响。用手工记录的两段恒定亮度做对照，把每个读数乘以它在这一小时内实际保持的时长，累加后除以有效总时长，结果与手算一致。做法假定读数持续到下一次上报。离线期间不沿用旧值，另列数据覆盖率。"
+    },
+    {
+      "id": "u007",
+      "title": "两台记录器越录越不同步",
+      "title_en": "Clock drift between two loggers",
+      "summary": "Two independent light loggers agreed at the first flash but diverged by the last. Matching marker pairs at both ends corrected the relative clock rate as well as the start offset.",
+      "body": "两台独立采样盒同时记录一盏提示灯。把开场的闪光对齐后，末尾同一次闪光仍相差好几个采样点。用首尾两对标记求出时间轴的比例和偏移，只换算副本中的时间戳。中间预留的闪光在换算后对齐，说明这段记录可用线性校正。若设备中途重启或变速，应沿断点分段处理，保留各自的原始时间。"
+    },
+    {
+      "id": "u008",
+      "title": "断线重传导致样本翻倍",
+      "title_en": "Duplicate samples after reconnecting",
+      "summary": "A reconnect replayed the last sensor batch. Device, boot and sequence identifiers together distinguished retries from genuine samples.",
+      "body": "采集端恢复连接后会重送最后一批数据。对比两批记录，重叠部分具有相同的启动标记和递增序号。入库时为设备代号、启动标记和序号建立联合唯一约束，再次导入同一批后总行数不变，重启后从头编号的样本也能保留。遇到同一个键对应不同读数时单独报冲突。按读数大小去重会丢掉稳定时段。"
+    },
+    {
+      "id": "u009",
+      "title": "插槽只在底面卡住",
+      "title_en": "Slots bind only at the build plate",
+      "summary": "A sliding insert caught at the bottom edge of a printed slot. A small relief along the first layer cleared the lip without adding play higher up.",
+      "body": "抽屉式小盒从槽口上端能顺利滑入，到了贴打印平台的一侧就卡住。量了试件底边和中部，只有压在平台上的几层向槽内鼓出。先校正首层挤压，再给底边加局部退让，重打短槽后滑块可以走完全程，中段间隙保持原样。若整条槽都偏窄，应重新用配合试片估算尺寸补偿。"
+    },
+    {
+      "id": "u010",
+      "title": "给成排圆孔定补偿量",
+      "title_en": "Sizing a row of printed holes",
+      "summary": "Vertical holes in an organizer printed consistently undersize even though its outer width was accurate. A hole ladder printed in the production orientation supplied a local correction for the CAD sketch.",
+      "body": "收纳架外宽符合图纸，同一排竖直小孔却普遍偏紧。先在相同材料、朝向和切片条件下打印一排直径递增的试孔，逐孔用实际圆杆试插，选出能顺畅拔插的最小尺寸。把差值只加到草图里的孔径，回印后外宽和孔的配合均满足样件要求。更换喷嘴、材料或孔径范围后应重新做试片。"
+    },
+    {
+      "id": "u011",
+      "title": "横向孔顶下垂",
+      "title_en": "Sagging roofs in sideways bores",
+      "summary": "Horizontal pin holes printed flat across the top. A peaked roof above the circular clearance stopped sagging.",
+      "body": "横放打印的销孔左右宽度合适，销子总在孔顶被挡住。剖开试件可见圆弧最高处有下垂的线。保留销子需要的圆形净空，把上方轮廓改成逐层可承托的尖顶，再按原方向打印，圆销顺利通过。该孔只负责让销子穿过。需要整圈接触的轴承座不能直接照搬这种截面。"
+    },
+    {
+      "id": "u012",
+      "title": "滑轨侧面有一列凸点",
+      "title_en": "A ridge on a printed rail",
+      "summary": "A slider snagged at the same lateral position on every pass. Moving layer starts into a recessed channel kept the seam off the rail's contact face.",
+      "body": "滑块往复时每次都在轨道同一个位置发涩。侧光下能看到竖直一列凸点，切片预览中的每层起点正好叠在那里。把接缝引到背面的凹槽里，保持滑轨尺寸不变重印，原来的摩擦点消失。外表各面都承担配合时，先看回抽和出料恢复，随机分散接缝可能让整面都变粗。"
+    },
+    {
+      "id": "u013",
+      "title": "图标内孔导出后被填实",
+      "title_en": "Filled counters in an exported icon",
+      "summary": "A ring icon lost its center in a vector export. Joining the contours into a compound path and testing the fill rule restored the hole in both viewers.",
+      "body": "环形图标在画布上能透出背景，导出后中间却成了实心。检查路径发现内外轮廓各自带填充，内圈只是盖了一块白色。把它们合成复合路径，明确采用奇偶填充规则，在两款查看器里分别换深浅背景，中心都能透出来。接收方若只认非零环绕规则，应检查并调整内外轮廓方向。"
+    },
+    {
+      "id": "u014",
+      "title": "缩小标志后线条太粗",
+      "title_en": "Strokes overpower a reduced logo",
+      "summary": "A badge outline stayed the same width when the emblem shrank. Scaling strokes with the artwork preserved the proportions in the small print proof.",
+      "body": "把徽章缩到标签大小后，轮廓几乎吞掉了字里的空隙。对比缩放前后的描边数值，发现只缩了路径坐标。启用描边随图形缩放，从原稿重新生成小尺寸版本并按实际大小试印，细缝重新可辨。若输出设备会丢掉特别细的线，需单独画适合小尺寸的版本。界面图标若要求各尺寸线宽统一，则应保留固定描边。"
+    },
+    {
+      "id": "u015",
+      "title": "网页图标周围多出一圈空白",
+      "title_en": "Extra padding around a web icon",
+      "summary": "All buttons in the toolbar used equal layout boxes, yet one icon looked smaller. Its SVG still contained a large empty artboard. Refitting the viewBox to the painted bounds and adding the standard margin brought its apparent size in line with the others.",
+      "body": "工具栏给每个图标分配的宽高相同，只有一个图标看着小一圈。给外框和图形分别描出边界后，发现旧画板留下大量空白。以包含描边的可见边界重新设置 SVG 的 viewBox，再加与同组图标相同的留白，替换后图形大小一致。带阴影或滤镜的图标要把效果范围一起算入，贴着路径裁切会截掉边缘。"
+    },
+    {
+      "id": "u016",
+      "title": "路径动画在原地描了两次",
+      "title_en": "A line animation traces twice",
+      "summary": "A pen animation retraced one segment even though the still drawing looked correct. Revealing paths one at a time exposed two coincident strokes left by a merge.",
+      "body": "单线标志做逐笔动画时，笔尖沿同一段折线走了两遍，静态预览看不出重影。按路径顺序逐条隐藏，发现合并图层时保留了两条完全重合的线。核对端点和控制点后只留一条，再按实际路径长度分配时长，回放时笔尖连续走过一次。仅局部相交的线段可能代表不同笔画，不能按边界框一样就删除。"
+    },
+    {
+      "id": "u017",
+      "title": "倒角让装配孔失去定位",
+      "title_en": "Chamfers break hole references",
+      "summary": "A hole pattern lost its locating edge after a chamfer edit. Referencing the master sketch and a datum plane made subsequent edge changes harmless in the trial assembly.",
+      "body": "外壳边缘加倒角后，端盖的孔阵列报出“找不到参考边”。回看建模顺序，孔中心距绑在一条被切掉的短边上。改用主草图的中心线和基准面确定孔位，再分别改变倒角宽度和壳体长度，端盖与壳体的孔仍然重合。若孔位本来要跟随后加工表面移动，应明确那道工序形成的定位基准。"
+    },
+    {
+      "id": "u018",
+      "title": "导入零件后转轴绕远点转",
+      "title_en": "A hinge rotates around a distant point",
+      "summary": "Defining a local assembly frame at the hinge bore kept the imported lid from orbiting a distant origin.",
+      "body": "导入的铰链看起来装在正确位置，一拖动盖板，整个铰链却绕远处的大圆运动。显示局部坐标后，原点落在旧总装的中心。在本级装配里以销孔轴线和端面交点建立连接坐标，绕该轴建立转动关系。往返拖动时销孔中心保持不动。该处理保留原零件坐标，适合后续仍要替换来源模型的装配。"
+    },
+    {
+      "id": "u019",
+      "title": "镜像支架保留了同一旋向",
+      "title_en": "Handed features in mirrored brackets",
+      "summary": "Mirroring a finished bracket reversed a modeled thread. Mirroring the blank first and applying the same thread specification to each side kept both mounts compatible with one fastener.",
+      "body": "成对支架试装时，同一枚螺钉只能旋进一边。将两个孔的螺旋线从同一端观察，发现整件镜像连实体牙型也翻了方向。把对称操作提前到毛坯完成后，在两边分别加同一规格的右旋螺纹，再用同一螺钉试装，两边都能旋入。若图纸本就需要左右旋配对，应分别标注，不能直接沿用这个做法。"
+    },
+    {
+      "id": "u020",
+      "title": "盖板只在半开时碰到框",
+      "title_en": "A lid collides halfway open",
+      "summary": "Both end positions of a virtual lid cleared the frame. Sampling intermediate angles located a corner collision that a static fit check missed.",
+      "body": "装配模型中盖板全开、合上都留有间隙，拖到中间却穿过外框。先按角度分段检查干涉，在首次接触的区间缩小步长，记录碰到的凸角和对应姿态。给该角让位后，沿原路径重复检查，已采样的姿态均无交叠。离散检查可能漏过窄小的接触区，关键配合还要查扫掠包络并预留实际装配误差。"
+    },
+    {
+      "id": "u021",
+      "title": "定格画面忽冷忽暖",
+      "title_en": "Color shifts in stop motion",
+      "summary": "A red prop changed the color of a gray backdrop between stop motion frames. A fixed white balance from a reference card kept the background neutral as the prop moved.",
+      "body": "拍定格短片时，红色道具靠近镜头，灰背景就发青。连续两帧曝光记录相同，白平衡读数却变了。先在正式灯光下用中性灰卡取样，锁定白平衡后移走灰卡，再重拍同一组动作，背景取样点的色彩基本一致。拍摄中若更换光源，应重新拍参考帧。这个办法对亮度周期波动没有补偿作用。"
+    },
+    {
+      "id": "u022",
+      "title": "产品照片的亮度隔帧跳动",
+      "title_en": "Brightness pulses across product shots",
+      "summary": "With exposure locked, a burst of product photos still alternated between light and dark. A shutter test under the actual lamp identified an exposure duration that averaged its brightness cycle.",
+      "body": "转台拍摄时曝光和白平衡都已锁定，连拍的白纸仍然一明一暗。只换一盏常亮灯后现象消失，说明原灯的亮度随时间变化。回到原灯下，用同一构图分组试拍不同曝光时长，比较白纸亮度的帧间波动，选波动小且没有拖影的一组。换灯或调光后需重测，不能把某个快门值当作通用设置。"
+    },
+    {
+      "id": "u023",
+      "title": "微距合成的边缘出现双线",
+      "title_en": "Double edges in a focus stack",
+      "summary": "Focus changes altered magnification in a tabletop macro series. Registering the frames for scale and translation before blending eliminated the doubled rim on a stationary sample.",
+      "body": "微距拍摄手作模型时，堆栈合成后外缘多出第二条线。叠看最近和最远的两张，桌面标记间的像素距离有轻微变化。先用固定标记估算缩放和平移，对齐所有图片并裁掉共同区域之外的空边，再做清晰区域融合，外缘恢复单线。若拍摄位置变化导致前后景视差明显，整幅缩放无法同时对齐不同深度。"
+    },
+    {
+      "id": "u024",
+      "title": "转台序列的首尾重复一帧",
+      "title_en": "A repeated frame at the turntable loop",
+      "summary": "A full rotation paused briefly at the loop point. Comparing the opening and closing photographs revealed two captures of the same orientation. Exporting a half-open range restored uniform motion.",
+      "body": "转台动图每转一圈都像停顿了一下。把首尾两张产品照设成差值混合，两张几乎相消，而其他相邻帧都有位移。拍摄清单同时列出了起始位置和转满一圈的位置。导出时保留起始帧，去掉重复的终点帧，连续播放三圈后节奏稳定。需要在终点停留的展示片应单独设置停留时间，保留原片便于重新剪辑。"
+    },
+    {
+      "id": "u025",
+      "title": "立体声合成单声道后变薄",
+      "title_en": "Thin sound after a mono fold-down",
+      "summary": "Two tracks from one microphone sounded clear separately but nearly disappeared when combined. The same transient peaked in opposite directions at the same instant. Reversing one track’s polarity restored the mono mix. Recordings from spaced microphones may also require a timing check.",
+      "body": "同一支话筒经两条录音通道保存，分别听都清楚，混成单声道后声音明显变薄。放大同一瞬态，两路到达时间一致，峰谷却正好相反。保留原始轨道，在副本上反转一路极性再等量相加，主体声音恢复。两支分开放置的话筒若存在时间差，简单反相往往只改善部分频段，应另外检查时差。"
+    },
+    {
+      "id": "u026",
+      "title": "环境声循环处有轻响",
+      "title_en": "A tick at the ambience loop",
+      "summary": "A looping room recording clicked despite a quiet edit point. Overlapping matched stretches of background sound and crossfading them removed the waveform discontinuity without repeating a distinct event.",
+      "body": "录下的室内底噪单独播放很平稳，接成循环时总有一下轻响。放大接点后可见两端波形突然跳变。选两段听感接近且没有脚步声的底噪，让尾段与首段重叠并交叉淡化，按新的循环区间连续试听，接点不再突出。接缝处若有明显节奏或音高变化，应先重新找素材段落，淡化不能消除重复事件。"
+    },
+    {
+      "id": "u027",
+      "title": "剪辑代理音轨总是慢半拍",
+      "title_en": "A fixed delay in proxy audio",
+      "summary": "Three claps showed the same delay throughout a camera proxy. Shifting its guide track by the measured offset aligned the whole clip without stretching the original recording.",
+      "body": "相机代理片里的参考声和独立录音对不上。对照开头、中段、结尾的三次拍手，波峰都相差同样的时间。把代理参考音轨整体平移这一差值，再抽查口型与敲桌动作，三处都能对上。保持独立录音的速度和采样内容不变。若误差在片尾越来越大，需要另外检查采样时钟或素材帧率。"
+    },
+    {
+      "id": "u028",
+      "title": "自动降噪切掉句尾",
+      "title_en": "Noise gating cuts off quiet endings",
+      "summary": "Soft consonants vanished only on the processed narration track. Comparing it with the raw take guided a lower gate threshold and a longer release while keeping pauses unobtrusive.",
+      "body": "录旁白时，导出稿里几句轻声的尾音像被突然剪断。原始轨道中这些尾音完整，关掉噪声门后也能听清。取最轻的一句和一段安静停顿反复试听，把门限放在两者之间，并延长关闭过程，使尾音平缓结束。重新导出后字尾完整。若环境噪声已经盖住尾音，继续压低门限无法分离两者。"
+    },
+    {
+      "id": "u029",
+      "title": "逐句换算帧长造成字幕漂移",
+      "title_en": "Subtitle drift from rounded cue durations",
+      "summary": "Rounding each cue duration to frames and accumulating the results moved later captions. Converting absolute source timestamps independently kept the final cue within one frame.",
+      "body": "把逐字稿导进剪辑时间线后，越往后字幕越早。导入脚本先把每句话的时长取整到帧，再逐项累加，零碎误差都传给了下一句。改用原稿中每个起止时刻独立换算帧号，按目标时间线的实际帧率计算。对照末句拍板声，误差回到一帧以内。源稿只有相对时长时，先保留精度累加再统一取整。"
+    },
+    {
+      "id": "u030",
+      "title": "双语字幕把数字和单位拆开",
+      "title_en": "Keeping quantities together in bilingual captions",
+      "summary": "A narrow player wrapped the unit onto a separate subtitle line. Grouping each number with its unit before measuring candidate breaks preserved readability across both preview widths.",
+      "body": "双语演示片缩到手机宽度后，上一行末尾只剩数字，单位落到下一行。先把数字、小数点和随后的单位视为同一个词组，按实际字体测量可用行宽，再从词组之间选择断行位置。用宽屏和竖屏分别预览，量值都能完整读出。若单个词组本身超过行宽，要缩写或重排字幕，强行禁止换行会导致裁切。"
+    },
+    {
+      "id": "u031",
+      "title": "字幕里的换行符直接露出来",
+      "title_en": "Literal line breaks in subtitle text",
+      "summary": "A caption exporter showed a backslash and the letter n on screen. Decoding the source string once and writing native line breaks for the destination format fixed the display.",
+      "body": "字幕文件在播放器里把换行显示成了反斜杠和字母 n。逐步查看中间文本，发现从结构化数据取出字符串后又做了一遍转义。让解析器只解码一次，再按目标字幕格式写入真正的换行。用含双行字幕和文件路径的样例复测，前者正确分行，后者保留了原有反斜杠。全局替换会破坏需要原样显示的代码片段。"
+    },
+    {
+      "id": "u032",
+      "title": "修订译文后时间码串行",
+      "title_en": "Cue times shift after translation edits",
+      "summary": "Stable cue identifiers kept bilingual subtitle times aligned after an editor deleted one sentence from the translation.",
+      "body": "译稿删去一句重复说明后，后面的字幕全都提前套用了上一句的时间码。对比原稿和译稿，错位从行数首次不同的位置开始。给源字幕分配固定编号，译文按编号回填，未匹配的项留空并单列复核。删去中间一条再试，后续时间码保持不变。拆句和并句需要显式记录对应关系，不能只按编号强行一一匹配。"
+    },
+    {
+      "id": "u033",
+      "title": "换电脑后手册里的符号变成方框",
+      "title_en": "Missing symbols on another computer",
+      "summary": "A handbook looked correct on its editing machine but showed boxes on a second viewer. Embedding a permitted font subset containing the actual symbols made the exported pages portable.",
+      "body": "排版电脑上的操作手册显示正常，换到另一台电脑，几个方向符号都变成空方框。查看导出文件的字体清单，原来这些符号由本机另一套字体补上，文件里没有相应字形。改用允许嵌入且包含这些符号的字体，随文件嵌入实际用到的字形，再到原先缺字的电脑检查，符号已完整。后续新增符号时需要重新导出子集。"
+    },
+    {
+      "id": "u034",
+      "title": "正文公式的下沿被截断",
+      "title_en": "Clipped inline equations",
+      "summary": "Fractions and subscripts lost their lower strokes inside a fixed-height paragraph. Allowing the line box to grow with its tallest inline object restored the complete equations.",
+      "body": "讲义里只有带分式和下标的几行被切掉底部，单独打开公式对象却显示完整。选中问题段落，发现正文模板把行高锁死。将行距改为允许随行内对象增高的最小值模式，重新导出后，下标和分母都能看全。公式特别高时单独成行更易读。修改行距会影响分页，需复查本节末页。"
+    },
+    {
+      "id": "u035",
+      "title": "插图更新后目录页码落后一页",
+      "title_en": "Contents pages lag after figure changes",
+      "summary": "The printed contents listed stale page numbers after illustrations grew. Rebuilding layout and references until two consecutive page maps agreed caught a second shift caused by the contents itself.",
+      "body": "替换几张插图后，手册目录从第三节起都比正文少一页。第一次刷新目录时，新增的长标题又把目录撑到了下一页。固定纸张与字体后，每次完成排版再更新引用，记录章节标题所在页，直到连续两轮页码一致。抽查前后两章的打印页码也相符。若页码反复来回跳，应先查浮动对象和跨页规则。"
+    },
+    {
+      "id": "u036",
+      "title": "扫描插页印出来很模糊",
+      "title_en": "Blurry scanned inserts in print",
+      "summary": "A scanned diagram was legible on screen but blurred in a booklet. Checking pixels against its placed size exposed an export preset that downsampled the scan twice.",
+      "body": "小册子的扫描插图在编辑器里放大看很清楚，试印时细字却连成一片。按成品中的实际宽度核对像素数，发现原图先在排版前被缩小，导出时又被压缩了一次。换回原始扫描件，只在最终导出时按成品尺寸重采样，重印同一局部，细字重新可辨。原件本身就缺失的笔画无法靠放大恢复。"
+    },
+    {
+      "id": "u037",
+      "title": "法线贴图让凸字变成凹字",
+      "title_en": "Raised letters look engraved",
+      "summary": "Reversing the normal map’s green channel corrected inverted vertical highlights on raised letters in a second viewer.",
+      "body": "模型表面的浮雕字在一个查看器里凸起，换到另一个就像刻进去了。用一块方向已知的斜坡测试，移动灯光时只有上下方向的高光跑反。核对切线空间约定，在导入端反转法线贴图的绿色通道，斜坡与字面高光随后一致。若整个面从背面才看得见，应先检查几何面的朝向。"
+    },
+    {
+      "id": "u038",
+      "title": "远看模型时贴图接缝发白",
+      "title_en": "White seams at distant views",
+      "summary": "Thin pale lines appeared between UV islands only at smaller mip levels. Extending edge colors into the unused texture margin prevented the background from bleeding into the model.",
+      "body": "模型近看没有接缝，拉远后接缝处却亮起细白线。逐级查看缩小后的纹理，白底已被平均到色块边缘。重新烘焙时让每个 UV 岛的边缘颜色向外扩展，同时给相邻岛留足间隔。按原距离回看，亮线消失。若最高分辨率下已经错位，应先对齐 UV 边界，单靠扩边无法修复图案断裂。"
+    },
+    {
+      "id": "u039",
+      "title": "透明贴纸周围出现黑边",
+      "title_en": "Dark halos around decals",
+      "summary": "A transparent decal gained a dark fringe over light surfaces. Checking the edge pixels showed that the renderer multiplied premultiplied color a second time.",
+      "body": "透明贴纸叠在白色模型上时有一圈黑边，叠在黑底上却不明显。取一个半透明的纯色边缘像素检查，颜色已经乘过透明度，材质又按普通透明图乘了一次。让材质按预乘透明度读取该图，分别换深浅底色复查，轮廓恢复正常。若源文件的透明区域混入了实拍背景色，还需先清理边缘颜色。"
+    },
+    {
+      "id": "u040",
+      "title": "粗糙度图让木纹像上了蜡",
+      "title_en": "Unexpected gloss on a wooden surface",
+      "summary": "A roughness map imported as display color made a wood sample too shiny. Reading it as linear data restored the expected response of a grayscale test strip.",
+      "body": "渲染出的木板比材质预览亮得多。把几档已知灰度的测试条接入粗糙度输入，发现中间灰阶被当作显示颜色转换后数值偏低。将粗糙度贴图按线性数据读取，测试条与手工设置的同值材质表现一致，木板高光也变宽了。先确认素材表达的是粗糙度还是光滑度，两者的数值方向相反。"
+    },
+    {
+      "id": "u041",
+      "title": "逐帧裁边后小人上下抖动",
+      "title_en": "A trimmed sprite bobs in place",
+      "summary": "Trimming transparent margins independently changed the anchor of each walk frame. Reconstructing the pivot from the original canvas and crop offset kept the planted foot steady.",
+      "body": "像素小人在原画布上走路很稳，打成图集后却上下跳。把各帧的脚底参考点叠在一起，发现裁掉透明边后，每帧又取了新矩形的中心。保存原画布中的锚点和每帧裁切起点，两者相减得到局部锚点。回放时支撑脚在接地阶段保持原位。腾空动作需保留原画的高度变化，不能把每帧强行贴地。"
+    },
+    {
+      "id": "u042",
+      "title": "相机移动时地图露出细缝",
+      "title_en": "Hairline gaps during camera motion",
+      "summary": "Tile seams appeared during scrolling even with flat colors in place of textures. The renderer rounded each origin and width separately. Rounding the shared boundaries first and deriving tile widths from consecutive boundaries stopped the background from showing through during camera motion.",
+      "body": "卷轴地图停下时完整，移动时偶尔露出背景色。换成无纹理的纯色方块后细缝还在，说明问题出在几何位置。先把共用的网格边界变换到屏幕空间并统一取整，再用相邻边界之差求每块的显示宽度。用原速度左右移动，背景不再漏出。此法适合像素风画面，平滑缩放时要留意单块宽度的跳变。"
+    },
+    {
+      "id": "u043",
+      "title": "动画结束后道具奖励发了两遍",
+      "title_en": "A reward repeats after an animation",
+      "summary": "Opening a chest twice in the same scene added duplicate items. Recording the claim against a stable chest identifier before replaying the animation made the reward idempotent.",
+      "body": "场景里的收纳箱第一次打开只给一件道具，离开再回来却能重复领取。日志里每次重播开箱动画都会触发发放回调。把箱子的固定编号和领取状态放入存档，与背包变更一起提交，动画只负责显示结果。重复进入场景并重播动画后，背包总数保持不变。可再生资源要另外定义刷新条件，不能永远沿用一次性标记。"
+    },
+    {
+      "id": "u044",
+      "title": "暂停菜单关掉后角色跳起",
+      "title_en": "Closing a menu triggers a jump",
+      "summary": "The confirm button doubled as jump. Closing a pause overlay exposed the same held input to gameplay. Waiting for release before arming the action prevented the unintended jump.",
+      "body": "暂停界面和游戏跳跃共用一个手柄键。确认关闭菜单时，角色经常原地起跳。逐帧查看输入，菜单在按下当帧就移除，下一帧游戏仍读到按住状态。恢复游戏时先标记本次确认键，等它松开再接受新的跳跃。短按和持续按住都试过，角色只在下一次主动按键时跳起。其他未参与菜单操作的方向键保持可用。"
+    },
+    {
+      "id": "u045",
+      "title": "站点搬进子目录后样式丢失",
+      "title_en": "Styles vanish under a subdirectory",
+      "summary": "A gallery worked at the domain root, but a subdirectory preview returned 404 for its stylesheet. Generating asset URLs from the deployment base fixed nested pages too.",
+      "body": "作品集在根目录预览正常，放到子目录后只剩文字。请求记录里样式表从站点根部加载，返回“404 Not Found”，实际文件在作品集目录内。把部署目录设为构建时的基础路径，让模板统一生成资源地址。分别打开首页和两层深的作品页，样式与图片都能加载。外部链接已有完整地址，不应再拼接站点前缀。"
+    },
+    {
+      "id": "u046",
+      "title": "本地能看图上线却缺一张",
+      "title_en": "One image missing after deployment",
+      "summary": "The HTML referred to Panel.PNG while the published file was panel.png. Checking every path component with case-sensitive matching caught a mismatch hidden by local previews.",
+      "body": "同一相册只有一张图在发布后加载失败，其他同目录图片正常。页面引用的是 Panel.PNG，输出目录里实际叫 panel.png，本机预览会忽略大小写差异。将资源名和引用统一，再按真实目录项逐级做区分大小写的比对，检查通过后发布预览恢复。批量改名之前先找仅大小写不同的同名文件，避免两张图落到同一路径。"
+    },
+    {
+      "id": "u047",
+      "title": "标题改名后旧书签失效",
+      "title_en": "Old bookmarks after a heading rename",
+      "summary": "A guide generated section anchors from heading text. Preserving the previous fragment as a unique alias near the renamed heading kept incoming bookmarks useful.",
+      "body": "教程改过小节标题以后，旧链接仍能打开页面，却总停在页首。比较两次生成的文档，发现标题文字参与了锚点生成。给该节分配固定标识，并在同一位置保留旧标识作为兼容锚点。用旧书签和新目录分别跳转，两者都落在同一节。合并页面时需检查标识是否重复，浏览器无法区分同名目标。"
+    },
+    {
+      "id": "u048",
+      "title": "静态预览总显示旧页脚",
+      "title_en": "A stale footer in live preview",
+      "summary": "Tracking shared templates as page dependencies made incremental previews refresh every article when its common footer changed.",
+      "body": "修改公用页脚后，正在预览的文章都没更新，只要单独改动某篇正文，那一页又会显示新页脚。完整构建能正确更新全部页面，问题由增量构建漏记模板依赖引起。渲染时登记页面实际引用的模板，模板变化时重建对应页面。只改页脚复测，引用它的文章全部更新。动态拼出的模板路径需显式补充依赖。"
+    },
+    {
+      "id": "u049",
+      "title": "笔记重命名后双向链接断了",
+      "title_en": "Broken backlinks after note renaming",
+      "summary": "A notebook indexed links by display title. Giving each note a persistent identifier let titles change while preserving backlinks and distinguishing two notes with the same name.",
+      "body": "把一篇制作笔记改名后，反向链接清单突然变空。查看索引，链接两端存的都是标题字符串。先给每篇笔记分配稳定编号，把能唯一匹配的旧链接换成编号引用，标题只作显示。再改一次标题，原有来源仍可回溯。同名笔记原先指向不明的引用需要逐条核对，不能自动挑第一篇。"
+    },
+    {
+      "id": "u050",
+      "title": "简称检索把不同项目混在一起",
+      "title_en": "Ambiguous shorthand in project search",
+      "summary": "Two craft projects used the same abbreviation for different materials. Scoping aliases to the active collection improved local matches while leaving global search able to show both meanings.",
+      "body": "两个手作项目恰好用同一组字母缩写不同材料。把缩写放进全局同义词表以后，搜索任一项目都会混入另一组配方。给别名增加所属资料集，只在当前资料集里展开对应的全称。分别检索两边的样例，命中项各自回到本项目。跨项目搜索保留两种释义并显示来源，避免把没有上下文的缩写解释成唯一含义。"
+    },
+    {
+      "id": "u051",
+      "title": "离线导出时同名配图互相覆盖",
+      "title_en": "Duplicate image names in offline exports",
+      "summary": "Flattening attachment folders caused two diagrams named sketch.png to overwrite each other. A manifest mapping original locations to distinct bundle paths restored both illustrations offline.",
+      "body": "整理离线笔记时，两篇文章里的配图变成同一张。来源目录各有一张 sketch.png，导出器把它们都复制到同一个文件夹。先记录每个附件的完整相对来源，再分配互不冲突的包内路径，按清单改写正文引用。断开原目录后打开导出稿，两张图各自对应原文。嵌在自定义标记中的附件也需交给对应解析器处理。"
+    },
+    {
+      "id": "u052",
+      "title": "标签统计漏掉下级条目",
+      "title_en": "Parent tags miss nested notes",
+      "summary": "A tag browser counted only direct assignments. Expanding descendants along complete path segments and counting unique note identifiers fixed totals without pulling in similarly named branches.",
+      "body": "资料库的“绘图”标签只统计直接标记，放在“绘图/透视”里的笔记没有出现。将标签按层级分隔符拆分，以完整路径段判断祖先关系，汇总时再按笔记编号去重。拿同时挂在父子标签下的笔记和“绘图板”分支对照，前者只计一次，后者没有误入。平铺标签若允许名称里带斜杠，需先区分字面字符和层级符号。"
+    },
+    {
+      "id": "u053",
+      "title": "表格导入吞掉编号前面的零",
+      "title_en": "Leading zeros disappear during import",
+      "summary": "Inventory codes such as 0037 lost their zeros when a spreadsheet inferred numbers. Declaring the identifier column as text before conversion preserved exact round trips.",
+      "body": "材料清单里印在收纳盒上的编号是 0037，导入表格后变成了 37。直接查看原始文本，开头的零仍在。用导入向导预先把编号列指定为文本，再载入并重新导出，逐项比对原始编号，前导零得以保留。事后只调显示格式无法还原原来有几位，已经丢失的信息需要从源清单取回。"
+    },
+    {
+      "id": "u054",
+      "title": "备注换行把一条记录拆成两条",
+      "title_en": "A multiline field splits a record",
+      "summary": "A line-oriented importer split quoted comments into extra rows. Passing the entire stream to a CSV parser preserved embedded line breaks and doubled quotation marks.",
+      "body": "手工记录表的一条备注跨了两行，导入后表尾多出一条缺字段的记录。查看源文件，换行位于成对引号之内。把完整文本流交给支持引号规则的 CSV 解析器，让它决定记录何时结束。用带逗号、双引号和换行的备注做往返测试，行数与备注内容都一致。源文件若缺少闭合引号，应报告位置并核对原稿。"
+    },
+    {
+      "id": "u055",
+      "title": "首列明明叫日期却找不到",
+      "title_en": "An invisible prefix on the first header",
+      "summary": "A lookup failed with KeyError: 'date' although the header looked correct. Inspecting the first code point exposed a byte order mark left by the exporting editor.",
+      "body": "导入日记索引时出现“KeyError: 'date'”，肉眼看第一列确实叫 date。逐字符显示表头，发现最前面多了 U+FEFF。确认输入为带字节顺序标记的 UTF-8 后，在读取流开头时消费该标记，再按原列名解析。有标记和无标记的两份样本都能读入。不要在所有字段里批量删除不可见字符，以免改变正文。"
+    },
+    {
+      "id": "u056",
+      "title": "小数逗号让重量列变成文本",
+      "title_en": "Decimal commas become text",
+      "summary": "A materials sheet used commas for decimals and semicolons for fields. A numeric sum silently skipped much of the weight column. Parsing fields first and applying the source decimal convention only to weights recovered the expected total without altering punctuation in descriptions.",
+      "body": "材料表导入后重量列靠左，求和时跳过了好几行。原表用分号分列，逗号表示小数点。先按分号和引号规则读出各字段，再只对重量列按来源地区的小数写法转换。用三条手算过的样例复核，总量相符，说明里的逗号也原样保留。多个来源混在一起时先分清各自格式，避免把千位分隔符当成小数点。"
+    },
+    {
+      "id": "u057",
+      "title": "轻轻落笔就画出粗线",
+      "title_en": "Thick strokes from a light touch",
+      "summary": "A drawing tablet sent gradual pressure values but a brush saturated immediately. Adjusting the application curve against a pressure ramp restored fine control at the start of a stroke.",
+      "body": "用压感笔轻轻落笔也会画出粗线。输入监视器显示压力值从小到大连续变化，只有绘画软件里的笔刷预览很快达到最大宽度。先把驱动曲线恢复为线性，再在应用里单独调整低压段响应。用同一支笔画渐重线条，起笔和中段粗细都能逐渐过渡。若原始压力只有开关两档，应先检查应用使用的输入接口。"
+    },
+    {
+      "id": "u058",
+      "title": "画布转动后笔尖位置偏移",
+      "title_en": "A displaced pen after canvas rotation",
+      "summary": "A custom sketch pad converted pointer positions using zoom alone. Mapping through the inverse view transform restored alignment under combined translation, scaling and rotation.",
+      "body": "自制速写板只缩放时笔迹跟手，一旋转画布，笔尖和落点就分开。把画布角点作为已知目标逐一点击，误差随离中心的距离增加。先将指针换算到画布视口，再对完整的平移、缩放和旋转矩阵求逆映射。复测四角和中心，落点都与标记重合。若系统还启用高分屏缩放，须确保输入和视口使用同一坐标单位。"
+    },
+    {
+      "id": "u059",
+      "title": "快画长线时点列断开",
+      "title_en": "Brush stamps separate on fast strokes",
+      "summary": "Distance-based sampling with a carried remainder closed gaps between brush stamps when the artist drew quickly.",
+      "body": "圆点笔刷慢画时连成一条线，快速划过画布就出现断口。查看输入轨迹，原程序收到一次指针事件才盖一次笔印。沿相邻采样点之间的线段按固定路程补点，并把不足一次间距的余量带到下一段。以不同速度重放同一轨迹，点列间距一致。采样太稀导致的弯道细节丢失无法靠直线补点恢复。"
+    },
+    {
+      "id": "u060",
+      "title": "撤销一次只退回半笔",
+      "title_en": "Undo removes only part of a stroke",
+      "summary": "A drawing tool created a history entry for every motion batch. Grouping changes from pen contact through release made one undo remove one complete stroke.",
+      "body": "在涂鸦工具里画一笔长线，按一次撤销只消失最后一小截。检查历史记录，程序按每批移动事件存了一次快照。改为落笔时开始一组编辑，移动期间记录受影响区域，抬笔时统一提交。交替画长线和短线再逐次撤销，每次都完整退回一笔。遇到窗口失焦或手势取消时要明确结束或回退当前组，避免与下一笔合并。"
+    },
+    {
+      "id": "u061",
+      "title": "相同文件打包后摘要不同",
+      "title_en": "Different digests for identical archives",
+      "summary": "Two builds produced equal extracted files but different archive digests. Sorting entries and fixing metadata eliminated differences caused by directory order and modification times in the same packaging tool.",
+      "body": "同一批作品连续打包两次得到的文件摘要不同，解压后逐个比较内容却完全一致。查看归档目录，条目顺序和修改时间随构建而变。按规范化后的相对路径排序，给发布副本写入统一时间和权限，再用同版工具与同一压缩设置重建，两次结果逐字节相同。需要保存真实修改历史的档案应另留原始元数据。"
+    },
+    {
+      "id": "u062",
+      "title": "跨平台构建把每一行都标成改动",
+      "title_en": "Every line appears changed across platforms",
+      "summary": "A template bundle differed only in carriage returns. Defining line endings for source text and treating binary assets separately removed noisy changes in cross-platform builds.",
+      "body": "把模板工程换到另一台系统构建后，差异工具显示整份脚本都变了。对比字节，行尾一边是 CRLF，另一边是 LF，正文相同。给文本源文件明确约定行尾，在导出阶段统一处理，图片和字体按二进制原样复制。再次比较两次输出，脚本差异消失，图片摘要也未改变。某些启动脚本依赖特定行尾，需要按文件类型保留例外。"
+    },
+    {
+      "id": "u063",
+      "title": "构建日期每天都会改动成品",
+      "title_en": "Build dates change an otherwise stable release",
+      "summary": "An explicit edition date kept a booklet’s title page unchanged across builds in different time zones.",
+      "body": "作品册没有改稿，隔天重新生成，扉页日期却变了。检查模板，日期直接取自构建电脑的本地时间。把版本日期作为发布清单中的明确输入，按固定地区格式排版，另把实际执行时间写到构建日志。模拟跨过午夜并切换时区后，扉页文字一致。确实要显示实时生成时间的日报不能沿用固定版本日期。"
+    },
+    {
+      "id": "u064",
+      "title": "更新渲染器后版面悄悄变化",
+      "title_en": "Layout changes after a renderer update",
+      "summary": "A fictional layout engine changed its default paragraph spacing between releases 2.3 and 2.4. Pinning the tool version and comparing a reference page caught the shift before regenerating the entire catalog.",
+      "body": "自制排版器从 2.3 升到 2.4 后，同一份材料目录多出一页。选取含短段落和图注的最小样页，用两个版本分别渲染，发现默认段后距发生变化。先在工程清单固定已核对的工具版本，并把段后距明确写进模板。再次对照样页，分页位置恢复一致。以后升级先比较含代表性元素的样页，特殊跨页表格仍需单独检查。"
+    }
+  ],
+  "queries": [
+    {
+      "zh": "我的亮度计只在变化大时密集发数据，做小时统计时怎么算平均值才不会被那几分钟带偏？",
+      "target": "u006",
+      "en": "How can I calculate hourly mean luminance without overrepresenting brief periods of rapid, densely sampled changes?"
+    },
+    {
+      "zh": "手柄按确认退出暂停页，回到游戏角色就自己跳了一下，这俩操作想继续用同一个键怎么处理？",
+      "target": "u044",
+      "en": "How can one gamepad button both resume gameplay and jump without an unintended jump when leaving the pause menu?"
+    },
+    {
+      "zh": "笔记打成离线包以后两篇文章的示意图变成同一张了，原来分目录放的同名附件要怎么带过去？",
+      "target": "u051",
+      "en": "How can offline note packages preserve same-named diagram attachments from different folders without mixing them up?"
+    },
+    {
+      "zh": "讲义中的公式点开看是全的，放进正文后下标和分母就缺了一截，排版时怎么解决？",
+      "target": "u034",
+      "en": "How can I prevent inline equations from clipping subscripts and denominators when standalone previews look complete?"
+    },
+    {
+      "zh": "我想用现有的微距镜头翻拍底片，怎么根据底片尺寸和相机画幅算出需要的放大倍率？",
+      "target": null,
+      "en": "How do film dimensions and camera sensor size determine the macro magnification needed for film digitization?"
+    },
+    {
+      "zh": "做菜单用的旋转编码器，往右一格一格拧的时候选中项偶尔往回跑，这个方向怎么判才准？",
+      "target": "u002",
+      "en": "How can I reliably detect rotary encoder direction when clockwise detents occasionally move menu selection backward?"
+    },
+    {
+      "zh": "产品旋转动图每回转到起点都卡一下，其他角度很顺，怎么查是哪里让它停了一拍？",
+      "target": "u024",
+      "en": "How can I diagnose a momentary pause at the loop point of an otherwise smooth product turntable animation?"
+    },
+    {
+      "zh": "我烘的纹理近看拼得挺好，镜头一拉远就沿着 UV 边界冒白线，下次烘焙怎么避开？",
+      "target": "u038",
+      "en": "How can I bake textures to avoid white lines along UV seams visible only at a distance?"
+    },
+    {
+      "zh": "木板接上粗糙度贴图后亮得像打了蜡，明明灰度跟手填的数差不多，为什么效果差这么多？",
+      "target": "u040",
+      "en": "Why does a roughness map make wood look waxier than a numerically similar constant roughness value?"
+    },
+    {
+      "zh": "相册在我电脑上预览都正常，上线后偏偏少了一张图，同文件夹的其他图还能开，先查什么？",
+      "target": "u046",
+      "en": "What should I check when one gallery image works locally but fails after deployment while neighboring images load?"
+    },
+    {
+      "zh": "我录旁白时把桌上风扇的嗡声也录进去了，说话时一直有，怎么找出这几个固定频率单独削弱？",
+      "target": null,
+      "en": "How can I identify and selectively attenuate steady fan hum frequencies that persist under narration?"
+    },
+    {
+      "zh": "我的圆环标志放在白底上没毛病，导出来换个底色中间就不透了，矢量稿该怎么修？",
+      "target": "u013",
+      "en": "How can I fix a vector ring logo whose center appears opaque on colored backgrounds after export?"
+    },
+    {
+      "zh": "材料出入库流水里一件东西有好几条记录，我想在表格里按月份列出每种料的期末余量，公式怎么写？",
+      "target": null,
+      "en": "What spreadsheet formula calculates monthly closing stock by material from multiple inventory receipts and issues?"
+    },
+    {
+      "zh": "作品集里有很多大照片，想让手机自动加载小图、电脑看大图，同一张图片的几个尺寸在网页里怎么配？",
+      "target": null,
+      "en": "How can I configure responsive portfolio images so phones load smaller photos and desktops load larger versions?"
+    },
+    {
+      "zh": "做帆布包时我想把底部两个角缝起来撑出厚度，要留出十厘米宽的包底，纸样上该剪掉多大的方角？",
+      "target": null,
+      "en": "What size corner squares should I cut from a canvas tote pattern for a 10 cm boxed bottom?"
+    },
+    {
+      "zh": "数位板测试里压力是慢慢升的，进绘画软件刚碰到就快画到最粗了，怎么把轻重变化调回来？",
+      "target": "u057",
+      "en": "How can I restore gradual pen pressure when light contact produces nearly maximum brush width despite normal tablet tests?"
+    },
+    {
+      "zh": "我每次构建作品册都要重新跑一遍所有插图的渲染，怎样判断哪些图可以直接用上次生成的结果？",
+      "target": null,
+      "en": "How can a portfolio build determine which previously rendered illustrations can be reused without rerendering?"
+    },
+    {
+      "zh": "两个手工项目对同一缩写各有各的意思，搜材料时老是串出另一边的配方，词表怎么组织好？",
+      "target": "u050",
+      "en": "How should I organize project vocabularies so ambiguous abbreviations do not retrieve another craft project's recipes?"
+    },
+    {
+      "zh": "我拍产品转台时已经锁了曝光，连拍出来还是一张亮一张暗，怎么试出适合这盏灯的参数？",
+      "target": "u022",
+      "en": "How can I test camera settings for turntable lighting when burst photos alternate in brightness despite locked exposure?"
+    },
+    {
+      "zh": "像素角色的走路帧裁掉空白打包后，踩实的脚也在上下晃，图集里怎么把原来的落脚点找回来？",
+      "target": "u041",
+      "en": "How can I restore foot placement in a trimmed sprite atlas when planted feet bob during walk cycles?"
+    },
+    {
+      "zh": "打印的小抽屉滑到靠打印床的那头才卡，其他地方松紧正好，怎么修能保住现在的手感？",
+      "target": "u009",
+      "en": "How can I fix a 3D-printed drawer binding only near the build plate while preserving clearance elsewhere?"
+    },
+    {
+      "zh": "我的手摇磨豆机调细两格后，手冲咖啡最后一段下水特别慢，怎么判断是不是细粉堵住了滤纸？",
+      "target": null,
+      "en": "How can I test whether fines clogging the filter slowed my pour-over's final drawdown after grinding two clicks finer?"
+    },
+    {
+      "zh": "小册子里那张扫描插页在电脑上放大看字还挺清楚，试印就糊成一团，排版到出片这段怎么查？",
+      "target": "u036",
+      "en": "How can I trace print blurring of a scanned booklet insert that looks sharp onscreen through layout and prepress?"
+    },
+    {
+      "zh": "把徽标原稿缩印到小标签上以后，字都快被轮廓线糊住了，缩图时漏了什么设置？",
+      "target": "u014",
+      "en": "What scaling setting could cause outlines to obscure lettering when reducing a logo for small printed labels?"
+    },
+    {
+      "zh": "录音盒上保存和退出用的是同一个键，按住保存完一松手界面就关了，这两个动作怎么分开？",
+      "target": "u003",
+      "en": "How can a recorder's shared save and exit button avoid exiting when released after a long press to save?"
+    },
+    {
+      "zh": "材料表里的重量写成 2,5 这样的数，导进来好多行都不参与求和，怎样转成数字又保留描述里的逗号？",
+      "target": "u056",
+      "en": "How can I import decimal-comma weights like 2,5 as summable numbers while preserving commas in descriptions?"
+    },
+    {
+      "zh": "收纳架量着外形尺寸很准，可那排朝上打的孔都插不进杆，重画时孔径放大多少才合适？",
+      "target": "u010",
+      "en": "How much should I enlarge vertical holes in an otherwise dimensionally accurate 3D-printed rack to fit rods?"
+    },
+    {
+      "zh": "自写笔记工具里改一次标题就查不到谁引用过它了，链接要怎么存才能支持改名和重名？",
+      "target": "u049",
+      "en": "How should a note app store links so backlinks survive renaming and duplicate note titles?"
+    },
+    {
+      "zh": "一支麦克风录到两个通道，左右分开听都挺实，一混成单声道人声就快没了，这段录音怎么救？",
+      "target": "u025",
+      "en": "How can I recover single-microphone vocals that sound full in either channel but nearly disappear when mixed to mono?"
+    },
+    {
+      "zh": "我只改了博客的公共页脚，预览文章得挨个碰一下正文才会更新，怎么让它自动跟着重建？",
+      "target": "u048",
+      "en": "How can blog previews automatically rebuild posts after shared footer edits without touching each post?"
+    },
+    {
+      "zh": "我写的画板放大缩小都能对准笔尖，一转画面越靠边就越偏，鼠标坐标要怎么换算？",
+      "target": "u058",
+      "en": "How should mouse coordinates map to a rotated canvas when zoom works but pointer error increases toward the edges?"
+    },
+    {
+      "zh": "旁白原声里每个字都在，开了降噪导出后轻声收尾就断了，想保住这几个字该怎么调？",
+      "target": "u028",
+      "en": "How can I adjust narration noise reduction to preserve quiet word endings missing only from the processed export?"
+    },
+    {
+      "zh": "传感器掉线重连会把刚才的数据再发一遍，入库怎么排重才能把真正连续相同的读数留下？",
+      "target": "u008",
+      "en": "How can I deduplicate sensor data replayed after reconnection while retaining genuine consecutive identical readings?"
+    },
+    {
+      "zh": "自制绘图工具想加个对称画功能，用户可以斜着拉一条对称轴，另一边的笔迹坐标应该怎么算？",
+      "target": null,
+      "en": "How can I calculate mirrored brushstroke coordinates across an arbitrary slanted axis drawn by the user?"
+    },
+    {
+      "zh": "准备把几段骑行路线串成一条环线，尽量不走回头路，手里只有路口和路段长度，怎么选走法？",
+      "target": null,
+      "en": "How can I combine cycling segments into a loop with minimal backtracking using only intersections and segment lengths?"
+    },
+    {
+      "zh": "我游戏里的宝箱每次进场景都能再领一次，怎么保留开箱动画又保证背包里只加一次东西？",
+      "target": "u043",
+      "en": "How can I preserve chest-opening animations while granting inventory rewards only once across scene reloads?"
+    },
+    {
+      "zh": "准备用家里的双面打印机装订骑马钉小册子，两页拼在一面时该怎么排才能对折后页码连着走？",
+      "target": null,
+      "en": "How should I arrange pages for two-up duplex home printing so a folded saddle-stitched booklet reads sequentially?"
+    },
+    {
+      "zh": "我做了个观影清单，想根据自己打过分的电影猜下一部可能喜欢什么，评分还很少时怎么做推荐？",
+      "target": null,
+      "en": "How can I recommend movies from a watchlist using very few personal ratings?"
+    },
+    {
+      "zh": "两个采集盒录同一盏灯，开头对准了，录得越久两条曲线就错得越远，这批记录还能怎么对齐？",
+      "target": "u007",
+      "en": "How can I realign two recordings of the same light source that start synchronized but progressively drift apart?"
+    },
+    {
+      "zh": "光照日报把拔线那段也画成了连续变化的曲线，怎么让人一眼区分没采到数据和屋里全黑？",
+      "target": "u005",
+      "en": "How can a daily illuminance chart distinguish disconnected sensor gaps from actual darkness without drawing a continuous curve?"
+    },
+    {
+      "zh": "手绘的矢量图标里有上千个锚点，想减小 SVG 体积又保住转角，怎么控制简化的精度？",
+      "target": null,
+      "en": "How can I control path simplification tolerance to reduce SVG size while preserving sharp corners in hand-drawn icons?"
+    },
+    {
+      "zh": "模板工程拿到另一种系统上构建，脚本看着没变却整篇都被标红了，怎样查清差异又不影响图片？",
+      "target": "u062",
+      "en": "How can I diagnose whole-file script diffs after cross-platform builds when text looks unchanged, without affecting images?"
+    },
+    {
+      "zh": "做手绘标志动效时笔尖总会沿原路再描一遍，打开静态稿又看不出问题，怎么查是哪一笔？",
+      "target": "u016",
+      "en": "How can I identify which vector stroke gets traced twice during logo animation when the static design looks correct?"
+    },
+    {
+      "zh": "我把光照记录器挪到窗边后中午读数就顶格了，想在室内外自动切量程，切换门槛怎么定？",
+      "target": null,
+      "en": "How should I choose automatic indoor and outdoor range-switching thresholds for a light logger that saturates at midday?"
+    },
+    {
+      "zh": "三脚架没动，微距照片一做景深合成模型边上就有两道轮廓，合成之前要怎么处理这组照片？",
+      "target": "u023",
+      "en": "How should I prepare tripod-mounted macro photos before focus stacking to prevent double outlines around the subject?"
+    },
+    {
+      "zh": "我编了个背单词的小程序，想让总记错的词早点再出现，怎么按答对的次数安排复习间隔？",
+      "target": null,
+      "en": "How should vocabulary review intervals depend on correct answer counts so frequently missed words reappear sooner?"
+    },
+    {
+      "zh": "想把翻页遥控器改成蓝牙版，让电脑直接把它当键盘认出来，发上下页指令的 HID 报告该怎么写？",
+      "target": null,
+      "en": "How should a Bluetooth presentation remote format Page Up and Page Down HID reports for keyboard recognition?"
+    },
+    {
+      "zh": "翻译时删了一句重复的话，导回去后剩下的字幕就全错了一条，译文怎么和原来的时间码配对？",
+      "target": "u032",
+      "en": "How can I match translated subtitles to original timecodes after deleting one repeated sentence shifts every subsequent caption?"
+    },
+    {
+      "zh": "从 JSON 转出来的字幕把反斜杠和 n 都打在屏幕上了，怎么恢复分行又不弄坏片里的文件路径？",
+      "target": "u031",
+      "en": "How can I restore line breaks from literal \\n sequences in JSON-derived subtitles without corrupting file paths?"
+    },
+    {
+      "zh": "拍逐格小短片时一把红道具移到前面，后面的灰纸就偏青了，有没有办法让背景颜色稳下来？",
+      "target": "u021",
+      "en": "How can I keep a gray stop-motion background from turning cyan when a red prop moves into the foreground?"
+    },
+    {
+      "zh": "自己写了个圆点笔刷，慢慢拖能画实线，一甩笔就断成一串点，怎样让笔印间隔不受手速影响？",
+      "target": "u059",
+      "en": "How can I keep circular brush dab spacing independent of stroke speed so fast strokes remain continuous?"
+    },
+    {
+      "zh": "盒盖合上和完全掀开都不碰框，我怀疑开到一半会蹭到，怎么在装配里找出具体碰在哪儿？",
+      "target": "u020",
+      "en": "How can I locate lid interference during opening in a CAD assembly when both endpoint positions clear the frame?"
+    },
+    {
+      "zh": "想在后院给自己搭个小日晷，已经知道当地纬度，晷针的倾角和盘面上各小时的刻线怎么定？",
+      "target": null,
+      "en": "How do I calculate a sundial's gnomon angle and hour lines from local latitude?"
+    },
+    {
+      "zh": "导入的合页静止时装得挺准，拖一下盖子却整个绕到老远，能在总装里直接把转轴调对吗？",
+      "target": "u018",
+      "en": "How can I correct an imported hinge axis in an assembly when the fitted lid pivots around a distant point?"
+    },
+    {
+      "zh": "给讲解视频做逐字变色的字幕，想让颜色跟着说话进度往前走，ASS 文件里这一行该怎么写？",
+      "target": null,
+      "en": "How do I write an ASS subtitle line that progressively highlights each word in sync with narration?"
+    },
+    {
+      "zh": "我做了块带颜色的玻璃模型，想让厚的部分比薄的地方颜色更深，材质里该怎么表现这种吸收？",
+      "target": null,
+      "en": "How can I model absorption in tinted glass so thicker regions appear darker than thinner ones?"
+    },
+    {
+      "zh": "想让模型里的盖子掀开后能随手停在任意角度，知道盖子重量和重心，怎么选阻尼合页的扭矩？",
+      "target": null,
+      "en": "How do I select friction hinge torque from lid weight and center of gravity to hold any opening angle?"
+    },
+    {
+      "zh": "资料库点大类看不到下面小类的笔记，想把子标签也算进去，一篇挂了好几个标签的怎么算才准？",
+      "target": "u052",
+      "en": "How can parent tag searches include descendant tags and count each multiply tagged note only once?"
+    },
+    {
+      "zh": "我在给桌游做试玩版，牌库里要放多少张起手资源牌，才能让玩家摸五张时大概率至少拿到一张？",
+      "target": null,
+      "en": "How many resource cards give a high probability of drawing at least one in a five-card opening hand?"
+    },
+    {
+      "zh": "我做了个矩阵小琴键，单试都对，三个键一起按有时能听见四个音，板子上怎么解决？",
+      "target": "u004",
+      "en": "How can I fix a keyboard matrix circuit that sometimes sounds four notes when three individually working keys are pressed?"
+    },
+    {
+      "zh": "横版地图一滚动就能从砖块之间看到背景，换成纯色块也一样，屏幕上的位置和尺寸该怎么算？",
+      "target": "u042",
+      "en": "How should I calculate screen positions and dimensions to prevent scrolling tile gaps that persist even with solid colors?"
+    },
+    {
+      "zh": "自制排版工具由 2.3 换到 2.4 后材料目录平白多了一页，怎么用少量页面找出改版影响了哪里？",
+      "target": "u064",
+      "en": "How can I isolate a one-page catalog increase after a 2.3 to 2.4 layout engine upgrade using minimal test pages?"
+    },
+    {
+      "zh": "打印大号收纳盒时四个角越打越往上翘，底面得贴平桌子，切片加什么样的辅助边好拆一点？",
+      "target": null,
+      "en": "What removable slicer brim design prevents all four corners of a large printed box from warping upward?"
+    },
+    {
+      "zh": "给短片铺了一小段房间底噪，单听很安静，反复播到接头就嗒一声，怎么剪能听不出接缝？",
+      "target": "u026",
+      "en": "How can I edit a short room tone recording to eliminate the audible click at every loop boundary?"
+    },
+    {
+      "zh": "同一套模型贴图换了个查看器，原本鼓出来的字像刻进去了，怎么判断是哪边的法线设置有问题？",
+      "target": "u037",
+      "en": "How can I diagnose normal map settings when raised lettering appears recessed in another viewer using identical textures?"
+    },
+    {
+      "zh": "我用镜像做了左右两个安装架，结果螺丝只拧得进原来那边，想让两边通用要改哪步建模？",
+      "target": "u019",
+      "en": "How should I model mirrored mounting brackets so the same screws fit both sides instead of only the original?"
+    },
+    {
+      "zh": "跑步手表导出的路线经过隧道会突然飘出很远，拿这条轨迹算里程时怎么剔除明显飞出去的点？",
+      "target": null,
+      "en": "How can I filter extreme GPS outliers near tunnels before calculating distance from a running watch track?"
+    },
+    {
+      "zh": "逐字稿时间是准的，脚本转成视频帧后字幕越到结尾越抢拍，时间换算那块应该怎么写？",
+      "target": "u029",
+      "en": "How should I convert accurate transcript timestamps to video frames when subtitles appear progressively earlier toward the end?"
+    },
+    {
+      "zh": "作品网站放在域名下面的二级目录后 CSS 就报 404，怎么配才能让里面几层的作品页也有样式？",
+      "target": "u045",
+      "en": "How can I prevent CSS 404 errors on deeply nested portfolio pages when deploying under a domain subdirectory?"
+    },
+    {
+      "zh": "工具栏按钮我明明都给了同样的宽高，怎么换上自己导的 SVG 就比旁边的小了一圈？",
+      "target": "u015",
+      "en": "Why does my exported SVG icon appear smaller than neighboring toolbar icons despite identical button dimensions?"
+    },
+    {
+      "zh": "同一批作品打两次压缩包校验值居然不一样，解开每个文件都相同，怎么才能稳定打出一样的包？",
+      "target": "u061",
+      "en": "How can repeated archive builds produce identical checksums when all extracted files already match?"
+    },
+    {
+      "zh": "相机代理片的声音比外录慢了一点，头尾几次拍手差的时间都一样，剪辑时该动哪条轨？",
+      "target": "u027",
+      "en": "Which track should I shift when camera proxy audio trails external audio by the same offset at both sync claps?"
+    },
+    {
+      "zh": "打印滑轨上有一道竖着的小疙瘩，滑块每次到那儿都顿一下，切片时能怎么避开？",
+      "target": "u012",
+      "en": "How can I adjust slicing to prevent a vertical ridge on a printed rail from catching the slider?"
+    },
+    {
+      "zh": "给外壳改了下倒角，端盖那排孔就提示丢了参考，孔位怎么约束才经得起反复改外形？",
+      "target": "u017",
+      "en": "How should I constrain end cap holes so repeated housing chamfer changes do not break their references?"
+    },
+    {
+      "zh": "鱼缸新装的外置过滤桶一直咕噜响，出水口还吐小气泡，怎么找出进水管哪一段在吸气？",
+      "target": null,
+      "en": "How can I locate air ingress along an aquarium canister filter intake when it gurgles and discharges bubbles?"
+    },
+    {
+      "zh": "我给收纳盒编的四位号进了表格就剩两位，源清单里开头的零还在，怎么导入再导出都不变？",
+      "target": "u053",
+      "en": "How can spreadsheet imports and exports preserve four-digit box IDs with leading zeros that otherwise shrink to two digits?"
+    },
+    {
+      "zh": "手册换了一批图，刷新过目录了后面几节还是差一页，怎么更新才能让目录和正文的页码对上？",
+      "target": "u035",
+      "en": "How can I fix a refreshed table of contents still one page off in later sections after replacing manual illustrations?"
+    },
+    {
+      "zh": "教程小标题换了个名字，以前收藏的链接就只能开到页首了，怎样让老书签还能直达那一段？",
+      "target": "u047",
+      "en": "How can old bookmarks still jump to a renamed tutorial heading instead of opening the page at the top?"
+    },
+    {
+      "zh": "我焊的翻页遥控器偶尔点一下就跳过一张幻灯片，想让它一按只走一张，该怎么改？",
+      "target": "u001",
+      "en": "How can I prevent a homemade presentation remote from occasionally advancing two slides with one button press?"
+    },
+    {
+      "zh": "涂鸦工具里画条长线要按好多次撤销才擦得干净，历史记录怎么做才能一次退回一整笔？",
+      "target": "u060",
+      "en": "How should a drawing tool record undo history so one undo removes an entire long stroke?"
+    },
+    {
+      "zh": "销子要横穿打印件，孔量着横向够宽，偏偏最上面有几根丝挡路，不换摆放方向怎么改孔形？",
+      "target": "u011",
+      "en": "How can I reshape a horizontal printed pin hole to avoid sagging strands overhead without changing print orientation?"
+    },
+    {
+      "zh": "同一版作品集换了时区重新生成，扉页印的日期居然差一天，怎么让它一直显示这版的出版日期？",
+      "target": "u063",
+      "en": "How can a portfolio edition retain its publication date when rebuilding across time zones shifts it by one day?"
+    },
+    {
+      "zh": "演示片的双语字幕在手机上把数值和后面的毫米拆成两行了，怎么让它们换行时待在一起？",
+      "target": "u030",
+      "en": "How can bilingual mobile video subtitles keep numeric values and their mm units together across line breaks?"
+    },
+    {
+      "zh": "读日记索引一直报 KeyError 找不到 date，我看第一列明明就叫这个名字，怎么查它到底读到了什么？",
+      "target": "u055",
+      "en": "How can I inspect the actual first column name when a diary index raises KeyError: 'date' despite the visible header?"
+    },
+    {
+      "zh": "CSV 里有条备注按过回车，我的导入程序就多认了一条残缺记录，怎么读才能保留原来的分行？",
+      "target": "u054",
+      "en": "How can I parse CSV notes containing embedded line breaks without splitting one row into incomplete records?"
+    },
+    {
+      "zh": "我做的操作手册在自己电脑上箭头都能看，发到另一台电脑就只剩小方块了，重新导出时该注意什么？",
+      "target": "u033",
+      "en": "What export settings can prevent manual arrow symbols from appearing as missing glyph boxes on another computer?"
+    },
+    {
+      "zh": "我在拼一张六边形的钩针毯子，边缘总呈锯齿状，想收成一条直边要怎么钩半片来补齐？",
+      "target": null,
+      "en": "How can I crochet half hexagons to fill the zigzag edge of a hexagon blanket and make it straight?"
+    },
+    {
+      "zh": "我自己攒的望远镜看月亮挺清楚，对准星点却总拖着一条尾巴，怎么用星点检查主镜有没有调正？",
+      "target": null,
+      "en": "How can I star-test primary mirror collimation when stars show tails despite sharp lunar views through my homemade telescope?"
+    },
+    {
+      "zh": "想把上次成功的面包配方换成用波兰种，原方里的水和面粉各要扣掉多少才能保持面团含水量？",
+      "target": null,
+      "en": "How much flour and water should I subtract when converting a bread recipe to poolish without changing dough hydration?"
+    },
+    {
+      "zh": "我用两根旧木条做相框，斜切拼好以后外角总有条缝，怎么用边角料校准斜切锯的角度？",
+      "target": null,
+      "en": "How can I calibrate a miter saw with scrap wood when picture frame joints leave gaps at the outer corners?"
+    },
+    {
+      "zh": "阳台上几个花盆大小差得多，用一根水管做自动滴灌，怎么让每盆在相同时间里拿到各自需要的水量？",
+      "target": null,
+      "en": "How can one drip irrigation line deliver different water volumes to various balcony pots over the same watering period?"
+    },
+    {
+      "zh": "透明贴花用在白色模型上有一圈发黑的轮廓，换成深底几乎看不出，材质里要检查哪儿？",
+      "target": "u039",
+      "en": "What material settings cause dark fringes around transparent decals on white models but barely visible fringes on dark backgrounds?"
+    },
+    {
+      "zh": "我在两台电脑上离线改了同一篇笔记，联网后想把互不冲突的段落自动合起来，应该怎么比较两份改稿？",
+      "target": null,
+      "en": "How can I compare offline edits of one note on two computers to automatically merge nonconflicting paragraphs?"
+    },
+    {
+      "zh": "像素平台游戏里角色蹭到台阶边就走不上去，怎么让他不按跳跃也能迈过一格高的小坎？",
+      "target": null,
+      "en": "How can a pixel platformer character climb one-tile-high steps without jumping or snagging on edges?"
+    },
+    {
+      "zh": "给自制小车换了大一号的轮子，按原来的程序走一米总会冲过头，编码器的脉冲数要怎么换算成行程？",
+      "target": null,
+      "en": "How should I convert encoder pulses to distance after larger robot wheels cause overshooting a one-meter target?"
+    },
+    {
+      "zh": "想把一块旧毛衣拆了织围巾，试织的小样洗完缩水了，怎么按洗后的尺寸反推起针数？",
+      "target": null,
+      "en": "How can I calculate scarf cast-on stitches from washed swatch dimensions after reclaimed sweater yarn shrinks?"
+    }
+  ]
+}

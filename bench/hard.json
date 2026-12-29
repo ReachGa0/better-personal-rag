@@ -1,0 +1,876 @@
+{
+  "notes": [
+    {
+      "id": "t001",
+      "title": "导入时保留编号前导零",
+      "title_en": "Preserve leading zeros in imported codes",
+      "summary": "If an identifier loses its leading zeros when a spreadsheet opens a delimited file, import the column as text from the start. When the source itself has already lost those digits, a separate width rule is needed for reconstruction.",
+      "body": "用纯文本查看一行，先确认编号在源文件里仍然完整。通过导入向导把编号列指定为文本，再读入数据。若源文件已经只剩数字，须有可靠的固定位数规则才能补零。"
+    },
+    {
+      "id": "t002",
+      "title": "带逗号的字段被拆列",
+      "title_en": "Commas inside a field shift columns",
+      "summary": "When a description contains the delimiter, splitting a row at every comma pushes subsequent values into the wrong columns. Inspect the quoting convention, configure a matching CSV reader, and check the resulting field count against the header.",
+      "body": "若带逗号的说明已经用双引号包住，就让 CSV 解析器按这套规则识别字段，别手工逐个逗号切开。核对字段总数。原始数据若缺少必要的包围符，需先修正导出方式。"
+    },
+    {
+      "id": "t003",
+      "title": "跨行备注被当成两条记录",
+      "title_en": "Multiline comments split into extra records",
+      "summary": "Quoted notes may span physical lines in a CSV file. Give the parser the entire stream so that it can recognize complete records before counting them. This assumes quotes are balanced and the line breaks belong to the comments.",
+      "body": "核实引号配对、换行属于备注内容后，把连续文件流交给支持多行字段的读取器，再按返回的记录计数。不要先逐行调用解析器。引号缺失的行需要单独核实。"
+    },
+    {
+      "id": "t004",
+      "title": "小数逗号与列分隔符分开设置",
+      "title_en": "Set decimal and field separators independently",
+      "summary": "Some tables use semicolons between columns and commas within decimal quantities. Choose the field separator first, then parse numeric columns with the source decimal convention. Keep free text untouched and check a known fractional value before summing.",
+      "body": "如果各列由分号隔开，金额中的逗号代表小数点，分别指定分隔符和数值格式。先用一个已知数值试读并求和。不要全表替换标点，以免破坏文字说明。"
+    },
+    {
+      "id": "t005",
+      "title": "日报按发生地的日期归组",
+      "title_en": "Group daily reports by local calendar date",
+      "summary": "Daily counts can put events near midnight on the previous day when the reporting job truncates a universal timestamp too early. Convert each instant to the agreed reporting zone before extracting the date, and preserve the original timestamp.",
+      "body": "先约定日报采用的时区。把带时区的原始时刻换到该时区后再取年月日，原始时刻仍保留供核对。若输入只有日期，没有具体时刻，就不能按此法推断跨日。"
+    },
+    {
+      "id": "t006",
+      "title": "跨年周报用周所属年份分组",
+      "title_en": "Use the week year when grouping ISO weeks",
+      "summary": "A week that straddles New Year can split into two labels when the calendar year is paired with an ISO week number. Build both parts of the grouping key from the same week calendar and test the December boundary.",
+      "body": "若约定使用 ISO 周，取同一周历给出的年份与周次组成键。用跨年且属于同一周的两个工作日做断言。自定义财周要遵循自己的日历，不能直接套用这套编号。"
+    },
+    {
+      "id": "t007",
+      "title": "时钟回拨时保留两个小时段",
+      "title_en": "Keep both occurrences of a repeated hour",
+      "summary": "During a clock change, two distinct instants can share the same local hour. Group by a unique time interval and display its offset alongside the local label. Repeated labels alone cannot recover the distinction after offsets are discarded.",
+      "body": "时钟回拨日，保留每条记录的绝对时刻或对应偏移量。按实际经过的小时分桶，显示本地时间时附上偏移量。只有本地钟面读数且没有其他线索时，不能可靠区分两段。"
+    },
+    {
+      "id": "t008",
+      "title": "月末筛选用下月月初作上界",
+      "title_en": "Use the next month as an exclusive upper bound",
+      "summary": "For timestamped rows, an inclusive comparison against the last calendar date may stop at the start of that day. Select from the first instant of this month up to, but excluding, the first instant of the next month.",
+      "body": "在同一统计时区下取本月一日零时和下月一日零时，筛选条件用左闭右开。检查月末白天和下月零点两条样例。该问题出在时刻边界，纯日期字段应按日期比较。"
+    },
+    {
+      "id": "t009",
+      "title": "明细关联后总量翻倍",
+      "title_en": "A detail join multiplies totals",
+      "summary": "Joining one order to several tags repeats the order amount on every matching row. Decide which entity should contribute once, aggregate tags to that level or compute totals separately, and compare order counts before and after the join.",
+      "body": "先写清每个订单的金额只计一次。把标签合并为每单一行再关联，或在订单表独立求和。比对关联前后的订单数和金额。不能按金额去重，不同订单可能同价。"
+    },
+    {
+      "id": "t010",
+      "title": "总体通过率按实际人数汇总",
+      "title_en": "Pool counts before calculating an overall rate",
+      "summary": "For disjoint groups with different sizes, the overall pass rate is the sum of passing counts divided by the sum of eligible counts. An equal average of group percentages answers a different question about the typical group.",
+      "body": "各组人员互不重叠且每人只计一次时，把通过人数相加，再除以各组参评人数之和。若要衡量典型小组的表现，才考虑让每组权重相同。"
+    },
+    {
+      "id": "t011",
+      "title": "没有观测的日子不计入均值",
+      "title_en": "Exclude unobserved days from a measured average",
+      "summary": "A day with no reading is different from a measured zero. Track whether a reading was taken, average the observed values including real zeros, and report coverage. This estimates the mean for measured days only.",
+      "body": "给每个日期保留是否实际记录的标记。计算实测日平均数时，真实的零要保留，缺测日不参加分子与分母，旁边注明覆盖天数。由此无法推断完整周期的均值。"
+    },
+    {
+      "id": "t012",
+      "title": "跨活动统计独立参与者",
+      "title_en": "Count distinct participants across events",
+      "summary": "Summing per-event headcounts overstates attendance when the same person attends multiple sessions. Union stable participant identifiers over the selected period, then count them once. Per-session totals alone do not reveal the amount of overlap.",
+      "body": "在目标时间段汇集所有场次的参与者编号，用跨场次稳定的编号去重后计数。仅有各场人数、没有重叠信息时，无法算出精确总人数。不要依赖同名昵称合并。"
+    },
+    {
+      "id": "t013",
+      "title": "透明边缘在深色底上露白",
+      "title_en": "White fringes around transparent artwork",
+      "summary": "If a cutout looks clean against white but develops a pale outline on dark backgrounds, inspect the colors stored in partially transparent pixels. Reexport from the original transparent layers without a white matte and test against contrasting backgrounds.",
+      "body": "放大检查半透明边缘是否混入白底颜色。回到保留图层的原稿，关闭白底衬色后从透明背景重新导出。用深浅两种底色复核。原图自带实线描边应另查图层。"
+    },
+    {
+      "id": "t014",
+      "title": "图集缩小时串入相邻图块",
+      "title_en": "Neighbor colors leak from a sprite atlas",
+      "summary": "A sprite can sample colors from adjacent tiles when an atlas is filtered at reduced size. Add padding around each tile, extend edge colors into the gap, and check the atlas at the smallest intended display scale.",
+      "body": "当独立图片正常、合入图集缩小后才出现邻块颜色时，在图块间留出间隔并向外复制边缘像素。针对最小显示倍率检查。若取图矩形本身越界，应先更正坐标。"
+    },
+    {
+      "id": "t015",
+      "title": "缩略图忽略照片方向信息",
+      "title_en": "Thumbnails ignore orientation metadata",
+      "summary": "A photo viewer may rotate a picture according to metadata while a thumbnail generator reads the stored pixels directly. Apply the orientation to the pixels before resizing, then normalize the tag so later viewers do not rotate it twice.",
+      "body": "检查照片方向标记和实际像素排列。生成缩略图前按标记把像素转正，再重置方向标记，避免第二次旋转。没有标记且像素已经歪斜的照片需人工确定方向。"
+    },
+    {
+      "id": "t016",
+      "title": "平滑渐变导出后出现色带",
+      "title_en": "Banding in exported gradients",
+      "summary": "A smooth gradient can turn into visible steps when reduced to a smaller set of tones. Keep precision high while editing, apply subtle dithering at the final conversion, and inspect the actual output at its intended size.",
+      "body": "若高精度原稿过渡平滑、降位深后出现一圈圈色阶，尽量把位深转换留到最后，量化时加入轻微抖动。对比成品与原稿。显示器本身的色阶限制需另排查。"
+    },
+    {
+      "id": "t017",
+      "title": "交付稿换机器后字形改变",
+      "title_en": "Typeface changes on another machine",
+      "summary": "When a finished poster reflows on a machine without the original typeface, check the exported file for font embedding. For fixed artwork, an outlined delivery copy can preserve shapes. Keep the live text in the editable master.",
+      "body": "先检查成品是否嵌入所用字体，且嵌入符合字体许可。定稿的装饰字可在许可允许时另存一份转曲版本，保留可编辑原稿。需要检索、复制或继续编辑的正文应保留文字。"
+    },
+    {
+      "id": "t018",
+      "title": "导出边界切掉阴影和外描边",
+      "title_en": "Export bounds clip shadows and outer strokes",
+      "summary": "If a shadow or outer stroke is cut off exactly at the edge of an exported asset, compare the artwork's visible bounds with the export frame. Expand the frame or inset the artwork when output dimensions are fixed.",
+      "body": "对比可见效果覆盖的区域和导出画框。能改尺寸时把阴影也纳入画框，尺寸固定时向内调整主体，给外描边和阴影留空间。若内部蒙版同样截断效果，还要检查蒙版。"
+    },
+    {
+      "id": "t019",
+      "title": "拼接矢量块的预览细缝",
+      "title_en": "Hairline seams between vector tiles",
+      "summary": "Thin seams that appear only at certain zoom levels may be artifacts of antialiasing adjacent vector shapes. Check a high resolution rendering and the underlying coordinates before editing. Merge touching pieces of identical fill if the artwork allows it.",
+      "body": "若细线随缩放出现又消失，先检查相接边的坐标，再看高分辨率栅格化结果。确认只有预览显示缝隙时，同色且无需独立编辑的色块可在交付副本中合并。真实空隙应修正几何。"
+    },
+    {
+      "id": "t020",
+      "title": "满版印刷裁切后露出纸边",
+      "title_en": "White slivers after trimming a full bleed print",
+      "summary": "If borderless artwork looks correct on screen but trimmed copies have inconsistent white edges, check the bleed area around the trim line. Extend backgrounds through the requested bleed and keep essential details inside the safe area.",
+      "body": "先核对印厂给出的成品线、出血量和安全范围。背景延伸至出血外沿，重要图文放在安全范围内，导出时包含出血。适用于裁切偏差导致的露白，无法解决设备本身不可打印的边距。"
+    },
+    {
+      "id": "t021",
+      "title": "音画始终相差同一段时间",
+      "title_en": "Constant offset between sound and picture",
+      "summary": "When sound leads or lags the picture by a fixed amount at several checkpoints, align a clear shared event and shift the whole track by that offset. A constant shift cannot repair timing that drifts during playback.",
+      "body": "选开头、中间和结尾都看得见也听得见的动作测量偏差。偏差大小与方向一致时，整体平移音轨并复查。若越往后差距越大，单次平移只能对齐一处。"
+    },
+    {
+      "id": "t022",
+      "title": "录音与画面逐渐失去同步",
+      "title_en": "Recording drifts away from picture",
+      "summary": "For a continuous recording that starts in sync and steadily drifts, compare the elapsed time between two shared cues on each track. Correct the duration of one track proportionally, then verify a midpoint before accepting the change.",
+      "body": "确认两条素材连续无剪接，且误差近似线性。量出两处共同标记之间的时长，让录音区间按比例伸缩至画面区间，必要时保持音高，再核对中点。跳帧或断录需分段处理。"
+    },
+    {
+      "id": "t023",
+      "title": "剪切点出现短促爆音",
+      "title_en": "Clicks at an audio edit",
+      "summary": "A sharp click located exactly at a cut can come from an abrupt jump between waveform values. Move the edit to a suitable zero crossing or use a short crossfade, then listen to the join in isolation.",
+      "body": "只在拼接处出现瞬间咔声且原素材干净时，放大波形观察接点。可把切点移到合适的过零处，或给两端加很短的交叉淡化。连续的失真不靠此法解决。"
+    },
+    {
+      "id": "t024",
+      "title": "立体声合成单声道后人声变弱",
+      "title_en": "Voice fades when stereo folds to mono",
+      "summary": "If a voice sounds full in either channel alone but almost disappears in mono, check for opposing polarity or a small timing mismatch between channels. Compare waveforms and verify the correction by listening to the mono mix again.",
+      "body": "左右声道单听都正常而混成单声道后明显变薄时，先看两路同源人声是否极性相反或轻微错时。按实际情况修正极性或对齐时间，再复听合并结果。只在单路音量偏小时先查增益。"
+    },
+    {
+      "id": "t025",
+      "title": "高像素密度屏幕上的画布模糊",
+      "title_en": "Blurry canvas on dense displays",
+      "summary": "When text and lines on a drawing surface look soft while nearby page text stays sharp, compare bitmap dimensions with the displayed size. Allocate enough backing pixels for the display density and scale drawing coordinates consistently.",
+      "body": "对比画布的显示尺寸与底层位图尺寸。按显示尺寸乘设备像素比设置位图，重设绘图变换后以逻辑单位重画。窗口尺寸或像素比变化时重算。已经模糊的源图无法靠此法还原。"
+    },
+    {
+      "id": "t026",
+      "title": "缩放显示后笔尖与落点分离",
+      "title_en": "Pointer misses the displayed drawing position",
+      "summary": "If strokes land farther from the pointer as it moves across a resized canvas, translate viewport coordinates into the canvas rectangle, then scale by the ratio of logical to displayed size. Account for any additional drawing transform separately.",
+      "body": "画布按比例显示且没有旋转时，先减去可绘制区域左上角的视口坐标，再分别乘逻辑宽高与显示宽高之比。如另有平移或缩放，还要逆向变换。不要重复乘设备像素比。"
+    },
+    {
+      "id": "t027",
+      "title": "滚轮缩放保持指针下的内容不动",
+      "title_en": "Keep the point under the cursor fixed while zooming",
+      "summary": "To zoom a diagram around the pointer, find the world position under the cursor before changing the scale. Recalculate the view translation so the same position projects back to the original screen point after zooming.",
+      "body": "先把光标位置逆变换到图中坐标，记下该点。修改比例后反算平移量，让这个图中点仍映射到原来的屏幕位置。前提是缩放前指针命中准确，且视图平移未被边界限制。"
+    },
+    {
+      "id": "t028",
+      "title": "视图缩放时固定选框线宽",
+      "title_en": "Keep selection outlines a constant screen width",
+      "summary": "Selection outlines often need a constant visual weight while the artwork scales. Draw the overlay in screen coordinates or divide its world line width by the current uniform zoom factor. Leave the actual artwork strokes unchanged.",
+      "body": "若仅辅助选框需要在屏幕上保持固定粗细，可把选框投影到屏幕坐标再绘制。均匀缩放时也可将目标线宽除以当前缩放倍数。原图线条仍按内容比例缩放。"
+    },
+    {
+      "id": "t029",
+      "title": "图片加载前给卡片预留高度",
+      "title_en": "Reserve space for images before loading",
+      "summary": "If a list jumps as its thumbnails arrive, provide each image's dimensions or a known aspect ratio before downloading it. Keep the placeholder and final image in the same box so later content starts at its intended position.",
+      "body": "当图片到达才把文字往下顶时，提前提供宽高或宽高比，让占位区域与最终图框一致。不同图片比例可从清单读取。若跳动发生在插入新条目时，应另查列表位置。"
+    },
+    {
+      "id": "t030",
+      "title": "无空格长串撑破窄屏卡片",
+      "title_en": "Long strings force cards wider than the screen",
+      "summary": "A long unbroken filename can make a narrow card overflow even when ordinary sentences wrap. Let the flexible child shrink below its default minimum and allow breaks inside the displayed string without changing the stored value.",
+      "body": "检查横向弹性布局的文字子项是否受内容最小宽度约束。允许该子项收窄，并给长串设置必要时可在任意位置换行的规则。保留原始文件名，确保复制不多出空格。"
+    },
+    {
+      "id": "t031",
+      "title": "列表顶部补入旧条目后保持阅读位置",
+      "title_en": "Preserve reading position when prepending items",
+      "summary": "When older entries are inserted above the current view, remember a visible item's stable identifier and its offset from the viewport. After layout, adjust the scroll position by the change in that offset to keep the reader in place.",
+      "body": "追加历史条目前记录首个可见条目的稳定标识与屏幕位置，布局结束后找到同一条，按位置差补偿滚动量。若浏览器已自动维持位置，只补剩余差值，避免二次移动。"
+    },
+    {
+      "id": "t032",
+      "title": "软键盘遮挡底部输入区",
+      "title_en": "Onscreen keyboard covers the input bar",
+      "summary": "When a phone keyboard covers a fixed input bar, compare the visible viewport with the area used for layout. Adjust the input container to the remaining visible space while typing and restore it when the keyboard closes.",
+      "body": "在实机上记录键盘展开和收起时的可见视口高度、偏移及输入区位置。若布局仍按原高度计算，让底部输入区跟随可见区域变化，键盘关闭后还原。浏览器已自动缩小时避免重复扣减。"
+    },
+    {
+      "id": "t033",
+      "title": "旧请求覆盖最新搜索结果",
+      "title_en": "Older responses overwrite newer search results",
+      "summary": "When search responses arrive out of order, associate each request with a sequence number and update the list only for the latest one. Cancel superseded work where possible, but still check the sequence before applying results.",
+      "body": "给每次查询分配递增序号，只有当前序号对应的返回值可以更新列表，清空输入时也使旧请求失效。可额外取消过期请求。若同一响应内部排序错误，应检查排序逻辑。"
+    },
+    {
+      "id": "t034",
+      "title": "面板反复打开后点击触发多次",
+      "title_en": "Repeated panel visits multiply click handlers",
+      "summary": "When one click triggers more actions after every panel visit, inspect listener registration and cleanup. Attach the handler once for the intended lifetime, remove the same callback on teardown, and retest several open and close cycles.",
+      "body": "观察每次打开面板后一次点击产生的回调次数。若次数随打开次数增长，检查是否反复绑定，卸载时用原回调引用解除，或将绑定放到只执行一次的初始化阶段。与用户快速连点分开判断。"
+    },
+    {
+      "id": "t035",
+      "title": "触底滚动重复取同一页",
+      "title_en": "Infinite scrolling requests the same page twice",
+      "summary": "A bottom sentinel may trigger repeatedly while a page is still loading. Track the pending page cursor, ignore duplicate triggers for that cursor, and advance it after a successful append. Release the pending state on failure so retries remain possible.",
+      "body": "同一个分页标记还在加载时，不再发起相同请求。数据成功加入列表后推进标记，失败时解除占用以便重试。若不同页本身含有重叠记录，需另查分页顺序与数据源。"
+    },
+    {
+      "id": "t036",
+      "title": "输入法选词回车误触提交",
+      "title_en": "Enter submits while choosing an input candidate",
+      "summary": "An Enter keypress used to confirm a composition candidate should not also submit a form. Track composition state and gate the submission shortcut accordingly. Verify ordinary Enter separately and test the event sequence with the target input method.",
+      "body": "观察组合输入开始、更新、结束及按键的先后。仍在选词时跳过提交快捷键，并针对目标输入法验证结束事件与确认键的顺序。普通回车提交和按钮提交分别测试。"
+    },
+    {
+      "id": "t037",
+      "title": "带符号的短词在索引中变成同一个词",
+      "title_en": "Punctuation distinguishes short search terms",
+      "summary": "When a tokenizer discards meaningful punctuation, several short labels can collapse to the same searchable token. Keep an exact form for terms containing symbols alongside the regular text index, and apply the same rules to incoming queries.",
+      "body": "检查建索引和查询两端实际留下的词。对符号有区分作用的短标签，保留可精确匹配的原形，普通说明仍按全文切词。不要把所有标点都视为可以删除的装饰。"
+    },
+    {
+      "id": "t038",
+      "title": "切分长笔记时保留上级标题",
+      "title_en": "Keep parent headings with indexed sections",
+      "summary": "Short passages headed Setup or Export can become indistinguishable after a document is split. Store the document title and heading path with each passage, and include that context during retrieval and in the displayed source.",
+      "body": "拆分长文时为每段记录文档标题和完整的小标题路径，并让检索使用这些字段。展示结果时一同标出出处。适用于正文依赖章节语境的内容，同一章节内的重复版本仍需另行管理。"
+    },
+    {
+      "id": "t039",
+      "title": "改名后清理旧索引条目",
+      "title_en": "Remove stale index entries after renaming",
+      "summary": "An incremental index that treats every new path as a new document may keep an obsolete entry after a rename. Reconcile indexed paths with the current inventory, track stable document identifiers where available, and confirm the old path no longer appears.",
+      "body": "若磁盘只有一份文件，搜索却同时列出新旧路径，核对增量更新是否只添加没有处理移除。用当前清单校对索引并标记失效路径。有稳定文档标识时可据此追踪改名。"
+    },
+    {
+      "id": "t040",
+      "title": "为同一概念建立检索别名",
+      "title_en": "Add search aliases for equivalent terms",
+      "summary": "When workshop shorthand and formal terminology describe the same thing, maintain a small reviewed alias list and expand queries with the equivalent terms. Scope ambiguous abbreviations to the relevant collection and test examples that should remain distinct.",
+      "body": "把经人工确认、含义等同的口语叫法与正式名称放入别名表，查询时同时检索两者。多义简称按资料范围限定。用同形但含义不同的词做反例，防止无关结果扩大。"
+    },
+    {
+      "id": "t041",
+      "title": "文件名中的数字按数值排序",
+      "title_en": "Sort numeric runs in filenames by value",
+      "summary": "Plain text sorting can place page 10 before page 2. Split names into alternating text and digit runs, compare the numeric parts by value, and decide how to break ties between forms with different amounts of zero padding.",
+      "body": "当文件名结构一致时，把连续数字识别为数值段，文字和数字依次比较。若页码有 2 与 02 两种写法，再约定并列顺序。小数版本号或日期需先确定各段含义。"
+    },
+    {
+      "id": "t042",
+      "title": "批处理把上次的成品又当成输入",
+      "title_en": "Batch job picks up its own earlier exports",
+      "summary": "If a recursive file scan includes an output folder inside the source tree, each run can generate derivatives of earlier exports. Place outputs outside the scan root or exclude that subtree explicitly, and freeze the input list before writing.",
+      "body": "若递归扫描起点包含成品目录，把输出设在扫描范围外，或明确跳过该子树。开始生成前固定本轮输入清单。适用于产物再次进入转换流程，不能解决原始清单中的重复项。"
+    },
+    {
+      "id": "t043",
+      "title": "汇集不同目录的同名文件",
+      "title_en": "Collect matching filenames from different folders",
+      "summary": "Flattening several source folders into one can make different files compete for the same destination name. Preserve relative directories or derive unique names from the source path. Check the complete destination map for collisions before copying.",
+      "body": "若多个来源目录都含同名但内容不同的文件，可保留相对目录，或用来源路径生成可追溯的唯一名称。写入前列出源与目标的对应表，核对是否仍有冲突。不要靠覆盖顺序挑选成品。"
+    },
+    {
+      "id": "t044",
+      "title": "肉眼相同的文件名匹配失败",
+      "title_en": "Matching visually identical Unicode filenames",
+      "summary": "Accented letters may be encoded as one character or as a base letter plus a combining mark. Compare normalized copies of filenames while retaining the original spelling for file access, and flag any ambiguous collisions for review.",
+      "body": "对看上去相同但匹配失败的重音字符，先比对码点。选择统一的 Unicode 规范化形式生成比较键，实际打开文件仍用原始路径。一个比较键若对应多个文件，保留候选供核对。"
+    },
+    {
+      "id": "t045",
+      "title": "复制工程后资源仍指向旧位置",
+      "title_en": "Copied project still points to old assets",
+      "summary": "A copied project may appear complete while linked media still comes from its original directory. Collect the dependencies into the project, replace fixed paths with portable references, and inspect the resolved locations when opening the copy independently.",
+      "body": "检查工程解析后的每个素材路径。把需要随工程移动的依赖收集到包内，改用相对工程根目录的引用。将副本放到另一位置独立打开并核对实际来源。计划集中维护的共享资源应单独列明。"
+    },
+    {
+      "id": "t046",
+      "title": "模板默认值混进正式成品",
+      "title_en": "Template examples leak into finished output",
+      "summary": "Example values left in a reusable template can look like finished content when a required input is missing. Separate demonstration data from production defaults, declare mandatory fields, and stop the export with a clear list of missing items.",
+      "body": "模板演示数据放在独立样例中。正式使用时明确必填项，生成前逐项验证，缺少值就列出字段并停止出稿。合理的可选项默认值可以保留。该方法无法判断已填内容是否属实。"
+    },
+    {
+      "id": "t047",
+      "title": "旧预设字段改名后的兼容读取",
+      "title_en": "Read older presets after a field rename",
+      "summary": "When an application renames a setting, older project presets can silently fall back to a new default. Record the preset version, map legacy fields to the current schema on load, and compare a migrated example with its original output.",
+      "body": "保存预设版本号。读取旧版时按版本把原字段映射到新字段，再验证值的含义和单位。保留旧文件，用已知样例对照迁移结果。遇到无法识别的版本要提示，不能默默套默认值。"
+    },
+    {
+      "id": "t048",
+      "title": "复制模板后内部跳转仍指向原件",
+      "title_en": "Copied template links still jump to the original",
+      "summary": "Duplicating a linked group of pages can preserve references to the original page identifiers. Build a mapping from original identifiers to their copies, rewrite links within the copied group, and leave deliberately external references intact.",
+      "body": "复制整组页面时先为新页面建立新旧标识对应表，再改写组内相互跳转的目标。指向组外公共说明的链接保持原样。检查目录、返回按钮和跨页链接是否落在预期副本内。"
+    },
+    {
+      "id": "t049",
+      "title": "同分条目的输出次序不稳定",
+      "title_en": "Tied scores change order across runs",
+      "summary": "A ranking can vary across runs when equal scores inherit an unpredictable input order. Add a stable, unique secondary key to the comparison and verify the result using different permutations of the same records.",
+      "body": "排序规则若只规定分数，同分时就会继承未必稳定的输入顺序。给同分项增加固定且唯一的次排序键，例如作品编号。打乱输入顺序后复测。若业务允许并列，名次仍可保持相同。"
+    },
+    {
+      "id": "t050",
+      "title": "小数计算测试偶尔差在末位",
+      "title_en": "Tests fail on tiny rounding differences",
+      "summary": "For approximate measurements, compare calculated values with a tolerance appropriate to their units and scale. Combine a small absolute allowance near zero with a relative allowance for larger values. Exact identifiers and integer counts still need exact comparisons.",
+      "body": "先确定测量单位和可容许误差。近零时用绝对误差限制，量级变化较大时再考虑相对误差，并检验边界。只适合允许近似的计算，整数计数或要求精确的规则不能随意放宽。"
+    },
+    {
+      "id": "t051",
+      "title": "固定抽样结果还要固定输入顺序",
+      "title_en": "Repeatable sampling needs a stable input order",
+      "summary": "A fixed random seed reproduces a sequence of choices, yet those choices can select different items if the input order changes. Establish a canonical order before sampling and record the sampling method and seed together.",
+      "body": "在素材集合与抽样实现一致的前提下，先按稳定标识排列候选，再用同一随机种子抽样。记录种子和方法。若要跨版本精确复现，另存抽中的标识清单。"
+    },
+    {
+      "id": "t052",
+      "title": "用例单独通过但一起运行失败",
+      "title_en": "Tests pass alone but fail in a suite",
+      "summary": "When failures depend on which test ran first, look for state that survives between cases. Create fresh fixtures for each case, restore temporary changes afterward, and run the suspect pair in both orders to confirm isolation.",
+      "body": "先找出能复现的最小用例组合，正反顺序各跑一次。排查共享缓存、可变配置和模拟对象，为每例重新准备状态并在结束时恢复临时改动。并发竞态需另外验证。"
+    },
+    {
+      "id": "t053",
+      "title": "循环动画首尾重复停顿一帧",
+      "title_en": "Duplicate endpoint makes a loop hesitate",
+      "summary": "If the final exported frame duplicates the first pose of a seamless cycle, playback can linger at the join. Render one complete period while excluding its repeated endpoint and inspect two consecutive cycles at normal speed.",
+      "body": "当首尾姿态完全相同且衔接速度正常时，按一个周期导出，保留起始帧，排除下一周期的重复起点。连续播放两轮检查。若动画曲线本来就在端点减速，还需调整曲线。"
+    },
+    {
+      "id": "t054",
+      "title": "角度跨零时沿短弧旋转",
+      "title_en": "Rotate along the short arc across zero",
+      "summary": "Direct interpolation between angles near opposite ends of a numeric range can produce an almost complete revolution. Wrap the angular difference to the shortest signed interval before interpolation when the intended motion is a small turn.",
+      "body": "需要最短转角时，把终点减起点的角度差折回接近零的有符号区间，再从起点按此差值插值。相差正好半圈时须另定方向。刻意连续转多圈时要保留真实圈数。"
+    },
+    {
+      "id": "t055",
+      "title": "逐帧裁边造成角色位置抖动",
+      "title_en": "Per-frame trimming makes a character wobble",
+      "summary": "When transparent frames are tightly cropped independently, their centers can shift as the silhouette changes. Preserve each crop's offset relative to the original canvas or align every frame to the same reference point before playback.",
+      "body": "对比未裁切的序列与自动去透明边后的序列。若只有后者跳动，记录每帧裁切原点相对原画布的偏移，回放时补回，或统一以脚底等稳定点定位。原动画真的位移时不应强行对齐。"
+    },
+    {
+      "id": "t056",
+      "title": "连续运动经过关键帧时意外减速",
+      "title_en": "Motion slows at every intermediate keyframe",
+      "summary": "Automatic easing can bring a moving object almost to rest at every waypoint. For an uninterrupted move, inspect the speed curve, align the incoming and outgoing velocities, and reserve deliberate easing for actual starts or stops.",
+      "body": "查看中间关键帧两侧速度，若自动缓动让速度反复降到零，调整切线，使经过该点时进出速度连续。直线路径要求匀速时可按距离分配时间并用线性插值。预定停顿保留。"
+    },
+    {
+      "id": "t057",
+      "title": "筛选后保持同一类别的图例颜色",
+      "title_en": "Keep category colors stable after filtering",
+      "summary": "If chart colors are assigned by the current row order, removing a category changes the meaning of every later color. Assign colors to stable category keys and reuse that mapping across filters, panels, and exports.",
+      "body": "按类别的稳定标识维护颜色表，各图、各筛选状态和导出环节共用同一映射。新增类别分配新颜色。若颜色表示连续数值大小，需另设一致的数值色标。"
+    },
+    {
+      "id": "t058",
+      "title": "分面图比较绝对值时统一纵轴",
+      "title_en": "Share a vertical scale for absolute comparisons",
+      "summary": "Two panels with automatic vertical scales can make very different magnitudes look nearly equal. For direct comparisons of bars in the same unit, use a shared baseline and common limits, then check that neither panel clips the data.",
+      "body": "当小图中的柱高需要直接比较且单位一致时，先在全部数据上确定纵轴范围，使用共同零基线、上限和刻度间距。若各图量纲不同，不适合直接套用同一纵轴。"
+    },
+    {
+      "id": "t059",
+      "title": "折线图在缺测日期断开",
+      "title_en": "Break a line chart at missing dates",
+      "summary": "A plotting routine may connect successive observations even when several days are missing. Rebuild the expected calendar, represent absent measurements explicitly, and disable gap bridging so readers can see where observations stop and resume.",
+      "body": "按预期采集频率生成完整日期序列，把没有记录的位置标为缺失，并关闭跨空值连线。若图表工具自动略过缺失值，可将前后数据分成独立线段。实际测得的零仍画在零处。"
+    },
+    {
+      "id": "t060",
+      "title": "对比直方图时共用分箱边界",
+      "title_en": "Use common bin edges for comparable histograms",
+      "summary": "Two histograms can suggest different shapes simply because each chose its own interval boundaries. Define one set of edges across both datasets, use the same boundary convention, and choose proportions when comparing distributions with different sample sizes.",
+      "body": "比较两批同单位样本的分布时，在合并范围内确定一组区间边界，并约定落在边界上的值如何归类。两图都按这组区间统计。样本量相差大、只关心分布形状时可显示各区间所占比例。"
+    }
+  ],
+  "queries": [
+    {
+      "zh": "我抠好的小图标放白页面挺好，换成深灰主题就像多了一圈细白毛，单独打开也没有描边。该从哪儿修？",
+      "en": "My cutout icon looks fine on a white page. In the dark gray theme it has a fuzzy white rim, even though there is no outline layer. Where should I fix it?",
+      "target": "t013"
+    },
+    {
+      "zh": "我想给诗词练习器加一个押韵提示，只有一份按韵部整理的字表。遇到一个字对应好几个读音时，怎样让用户在候选韵部里选？",
+      "en": "I want rhyme hints in my poetry practice tool. I only have a character list organized by rhyme group. How can users choose among possible groups when a character has multiple readings?",
+      "target": null
+    },
+    {
+      "zh": "切换主题那条测试单跑一直是绿的，只要前面跑过“记住上次选择”，它就说初始颜色不对。把两条对调又没事，该怎样查？",
+      "en": "My theme test always passes alone. If the “remember previous choice” test runs first, the initial color is wrong. Swapping the two makes it pass. How should I investigate?",
+      "target": "t052"
+    },
+    {
+      "zh": "徽章原稿四周有完整的投影，单独导出后底下像被尺子切了一刀，正好卡在画布边缘。成品必须还是 128 像素见方，怎么办？",
+      "en": "My badge has a full shadow in the design file, but its bottom is sliced off exactly at the canvas edge in the export. The result must stay 128 pixels square. What can I adjust?",
+      "target": "t018"
+    },
+    {
+      "zh": "我把结束日期填成 4 月 30 日，结果当天下午录入的稿件全没进四月清单，只有刚好零点那条还在。查询条件怎么写才不会漏？",
+      "en": "I set the end date to April 30. All submissions from that afternoon vanished from the April list, except for one recorded exactly at midnight. How should I write the filter?",
+      "target": "t008"
+    },
+    {
+      "zh": "我想让像素地图上的河流顺着随机地形往低处走，遇到小洼地经常卡住。生成河道时怎样处理没有更低邻居的格子？",
+      "en": "I want rivers on my pixel map to flow downhill over random terrain, but they get stuck in little hollows. How should the generator handle a cell with no lower neighbor?",
+      "target": null
+    },
+    {
+      "zh": "两批作品的完成时长都画成了直方图，一张的第一格是 0 到 5 分钟，另一张却从 2 到 9 分钟开始。想比较大家通常花多久，每一格怎么定才公平？",
+      "en": "I made histograms of completion times for two batches of projects. The first bar covers 0 to 5 minutes in one chart and 2 to 9 minutes in the other. How should I set the intervals for a fair comparison?",
+      "target": "t060"
+    },
+    {
+      "zh": "模板中数量都填齐了，英文版写一件时要显示 item，多件时要显示 items。怎样让模板根据数字自动切换单复数？",
+      "en": "All quantities in the template are present. The English version should say “item” for one and “items” for more. How can I make the template select the right form automatically?",
+      "target": null
+    },
+    {
+      "zh": "我写的导入脚本读普通商品都好好的，偏偏遇到英文品名里有个逗号，价格就跑到库存那一栏了。那段品名外面有一对引号，怎么读才对？",
+      "en": "My import script works for most products. If the English name contains a comma, the price lands in the stock column. The name is in double quotes. How should I read it?",
+      "target": "t002"
+    },
+    {
+      "zh": "宣传画的标题在我电脑上正好一行，到接收方那儿字形变了还挤成两行。他们没有那套字体，只需要拿去展示，怎么交稿稳妥？",
+      "en": "The headline on my poster fits on one line here. On the recipient's machine it changes shape and wraps onto two lines. They lack the typeface and only need the artwork for display. How should I deliver it?",
+      "target": "t017"
+    },
+    {
+      "zh": "素材已经按目录收拾好了。我想把成品包拆成若干个不超过 20 MB 的分卷，接收方拿齐以后能一次解开。分卷打包怎么做？",
+      "en": "My assets are organized. How can I package them into archive volumes no larger than 20 MB each, so the recipient can extract everything in one go after receiving all parts?",
+      "target": null
+    },
+    {
+      "zh": "我先搜了一个字，又接着打了两个字，列表明明已经显示长词的结果，隔一会儿又退回第一个字的结果。网络越慢越明显，怎么防？",
+      "en": "I searched for one letter and then typed two more. Results for the longer term appear, then revert to the first letter's results a moment later. It is worse on a slow connection. How do I prevent this?",
+      "target": "t033"
+    },
+    {
+      "zh": "编辑器放大十倍后，选中物体外面那根提示线粗得挡住了图案。我只想让这条线一直像一像素那么细，该改哪里？",
+      "en": "At ten times zoom the selection border in my editor gets thick enough to hide the artwork. I want just that border to stay one pixel thin. What should I change?",
+      "target": "t028"
+    },
+    {
+      "zh": "我给手工教程配的现场声，开头剪刀合上后隔几帧才听见咔嚓，片尾也差同样几帧。要把每一段拆开调吗？",
+      "en": "In my craft tutorial the snip comes a few frames after the scissors close. The delay is exactly the same at the end. Do I have to cut and adjust every segment?",
+      "target": "t021"
+    },
+    {
+      "zh": "测试已经全部通过，我想知道代码里哪些条件分支一次都没走到。如何生成一份能定位到具体行号的分支覆盖报告？",
+      "en": "All tests pass. I want to know which conditional branches never ran. How can I generate a branch coverage report that points to individual lines?",
+      "target": null
+    },
+    {
+      "zh": "两台设备连着录了一整场排练，开场拍手对得准，半场差一小截，到散场差了快一秒。没有停过机，怎样让整场都跟上？",
+      "en": "Two devices recorded the rehearsal continuously. The opening clap lines up, the middle is a little off, and by the end the gap is almost a second. How can I keep the whole take in sync?",
+      "target": "t022"
+    },
+    {
+      "zh": "整段访谈从头到尾都有一条稳定的低频嗡声，停顿时也在。有没有办法找到它的频率，只削弱那一小段频带？",
+      "en": "My interview has a steady low hum throughout, even in the pauses. How can I identify its frequency and reduce just that narrow band?",
+      "target": null
+    },
+    {
+      "zh": "我用拼音打标题，按回车只是想把候选词确定下来，整张表却提前交了。平时还想保留回车提交，怎么分清这两种情况？",
+      "en": "While typing a title in Pinyin, I press Enter to choose a candidate and the whole form submits early. I still want Enter to submit at other times. How can I distinguish the two?",
+      "target": "t036"
+    },
+    {
+      "zh": "这个 CSV 每列都读对了，只有中文全变成乱码，同事说文件没有标明字符集。怎样判断应该用哪种编码打开？",
+      "en": "All columns in this CSV load correctly, but the Chinese text is garbled and the file has no declared character set. How do I determine which encoding to use?",
+      "target": null
+    },
+    {
+      "zh": "我的素材库把 A+、A 和 A# 三种标签搜成同一批结果，可这三个在分类里各有意思。怎样让加号和井号也算数？",
+      "en": "My asset library returns the same matches for A+, A and A#, but those labels denote different categories. How can I make the plus and hash signs count?",
+      "target": "t037"
+    },
+    {
+      "zh": "问卷只收了 80 份，我的程序却读出 86 份，多出来的几条都是上一位受访者的后半句话。原表的回答可以按回车分段，有办法保留段落吗？",
+      "en": "We collected only 80 surveys, yet my program reads 86. Each extra response is the tail end of the previous one. The form allows paragraphs. How can I keep those line breaks?",
+      "target": "t003"
+    },
+    {
+      "zh": "我往上翻阅读记录，程序每次把更早的二十条塞到最前面，眼前读到一半的那条就不见了。每条高度都不同，怎么留在原处？",
+      "en": "As I scroll up through my reading log, the app inserts twenty older entries at the top and I lose the one I was reading. Entries vary in height. How can I keep my place?",
+      "target": "t031"
+    },
+    {
+      "zh": "我有一本 16 页的小册子，想双面印完对折骑马钉。每张纸的正反两面分别该把哪两页排在一起？",
+      "en": "I have a 16-page booklet to print double-sided, fold and saddle stitch. Which pairs of pages should go on the front and back of each sheet?",
+      "target": null
+    },
+    {
+      "zh": "我每次重跑缩图脚本，素材没增加，待处理文件数却越来越多，目录里还有名字带两遍“小图”的文件。成品就放在原相册的子文件夹，该怎么理顺？",
+      "en": "Each rerun of my thumbnail job finds more files even though I added no originals. Some names now say “small” twice. The exports live in a subfolder of the album. How should I organize this?",
+      "target": "t042"
+    },
+    {
+      "zh": "我把鼠标停在流程图里一个小节点上滚轮放大，节点却往旁边跑，每滚一下都得重新去找它。如何让这个点停在鼠标底下？",
+      "en": "I put the pointer over a tiny flowchart node and roll the wheel to zoom in. The node slides away and I have to find it again after every step. How do I keep it under the pointer?",
+      "target": "t027"
+    },
+    {
+      "zh": "我在给桌游写一个掷骰子的小工具。掷三枚六面骰只保留最大的两枚，怎么列出每种点数和出现的概率？",
+      "en": "I am writing a dice tool for a tabletop game. If I roll three six-sided dice and keep the highest two, how do I calculate the probability of each possible sum?",
+      "target": null
+    },
+    {
+      "zh": "耳机里讲解声很清楚，切到单声道预览就像被抽掉了，单独听左边和右边又都没事。为什么一合起来就这么小？",
+      "en": "The narration is clear in headphones but almost vanishes in a mono preview. Each channel sounds fine on its own. Why does combining them make the voice so quiet?",
+      "target": "t024"
+    },
+    {
+      "zh": "上次出活动海报时我忘填地点，模板居然悄悄用了样稿里的“示例大厅”，看着还挺像那么回事。怎样让下次漏填就直接提醒我？",
+      "en": "I forgot to fill in a venue and the poster quietly used “Example Hall” from the mockup. It looked surprisingly plausible. How do I make the next export warn me about missing details?",
+      "target": "t046"
+    },
+    {
+      "zh": "榜单脚本跑两次，分数一点没变，排在第十名附近的几个同分作品却互换位置，导出的文件每次都有差异。怎样让顺序固定下来？",
+      "en": "I run the leaderboard script twice with identical scores. Entries tied near tenth place swap places, so the exported files always differ. How do I make their order consistent?",
+      "target": "t049"
+    },
+    {
+      "zh": "散点图上几百个小点挤在一起，我想用鼠标随手圈个不规则区域，列出落在圈里的样本。怎么判断哪些点被圈中了？",
+      "en": "Hundreds of points crowd my scatterplot. I want to draw a freehand lasso and list the samples inside it. How can I determine which points I selected?",
+      "target": null
+    },
+    {
+      "zh": "清单里的 café 和文件夹里的 café 看着一模一样，程序却说找不到，调试时发现一个名字还多占一个字符。怎样配对才靠谱？",
+      "en": "The café in my manifest looks identical to the café in the folder, yet the program says there is no match. In the debugger one name is a character longer. How can I pair them reliably?",
+      "target": "t044"
+    },
+    {
+      "zh": "角色的嘴型我画了好几张，想根据旁白里每个音素的起止时刻自动安排嘴型关键帧。音素和口型之间怎么配对？",
+      "en": "I drew several mouth shapes for a character. I want to schedule mouth keyframes using the start and end times of each speech sound in the narration. How do I map phonemes to mouth shapes?",
+      "target": null
+    },
+    {
+      "zh": "三场读书会有不少老面孔，每场签到表里都有统一发的参与编号。我想知道这一季一共来过多少个人，能直接加三张表的人数吗？",
+      "en": "Many of the same people came to all three book club meetings. The check-in lists use consistent participant numbers. Can I add the headcounts to find out how many people attended this season?",
+      "target": "t012"
+    },
+    {
+      "zh": "一场线上展览碰上当地时钟往回拨，图上只剩一个凌晨一点，两个小时的访问量叠到一起了。原始记录都带时差，怎么把两段都画出来？",
+      "en": "Our online exhibition ran through a local clock change. The graph shows only one 1 a.m. bar with two hours of visits piled together. The records include offsets. How can I show both periods?",
+      "target": "t007"
+    },
+    {
+      "zh": "我在慢网下看作品墙，刚要点说明，前面几张缩略图加载出来又把文字顶走了。每张图的尺寸其实早就知道，能让页面一开始就排好吗？",
+      "en": "On a slow connection I try to click a caption in my portfolio, but earlier thumbnails load and push it away. I already know the size of each image. Can I make the page settle from the start?",
+      "target": "t029"
+    },
+    {
+      "zh": "搜索结果的先后顺序已经没问题了，但现在每敲一个字都会发一次请求。如何等用户停下输入 300 毫秒再查一次？",
+      "en": "My search results already arrive in the right order, but every keystroke triggers a request. How can I wait until the user has stopped typing for 300 milliseconds before searching?",
+      "target": null
+    },
+    {
+      "zh": "我给每张订单加了几个人气标签，报表里的销售额就高了一截。带三个标签的订单看起来算了三回，标签还要留着，怎么处理？",
+      "en": "Sales jumped after I added popularity tags to orders. An order with three tags seems to count three times. How can I keep the tags and still get the right total?",
+      "target": "t009"
+    },
+    {
+      "zh": "我做了个填数小游戏，想在出题时保证每个九宫格谜题只有一种完整填法。如何检测是否还有第二个解？",
+      "en": "I made a number puzzle game and want each Sudoku puzzle to have exactly one complete solution. How can I check whether a second solution exists?",
+      "target": null
+    },
+    {
+      "zh": "镜头沿着一条直街往前走，为了对位置我加了几个中间关键帧，结果每到一处就像踩了刹车再起步。我希望它一路顺着过去，怎么调？",
+      "en": "My camera travels down a straight street. I added a few intermediate keyframes to line up positions, and now it brakes and starts again at every one. How can I get one smooth move?",
+      "target": "t056"
+    },
+    {
+      "zh": "台账里一卷纸写成 2,50 米，各列位置都没错，导进来以后合计却跳过了这一格。分号隔开的这批记录该怎么处理？",
+      "en": "A roll in my ledger is listed as 2,50 metres. Every column lines up after import, but the sum skips this cell. How should I handle these semicolon-separated records?",
+      "target": "t004"
+    },
+    {
+      "zh": "我在做拼布排版，手里只有几块形状固定的布片，每块可以旋转但不能翻面。怎么判断它们能不能刚好铺满给定轮廓？",
+      "en": "I am planning a quilt with a fixed set of fabric shapes. Each piece may rotate but cannot flip. How can I tell whether they tile a given outline exactly?",
+      "target": null
+    },
+    {
+      "zh": "手机上其他卡片都好好的，偏偏有个文件名是一长串没有空格的字母，把右侧按钮挤到屏幕外了。还得让人复制完整文件名，怎么排？",
+      "en": "Most cards fit on my phone, but a long filename with no spaces pushes the button off the right edge. People still need to copy the complete name. How can I lay this out?",
+      "target": "t030"
+    },
+    {
+      "zh": "展厅凌晨零点十分开出的票，在现场屏幕上日期正确，汇总后却被算到昨天。后台保存的是世界时，按天统计该在哪一步处理？",
+      "en": "A ticket issued at ten past midnight shows the right date at the venue but counts toward yesterday in the report. The backend stores UTC. Where should the daily aggregation handle this?",
+      "target": "t005"
+    },
+    {
+      "zh": "把画板用样式缩到一半后，左上角点一下还挺准，越往右下画，笔迹离鼠标越远。这样的点击坐标要怎么算？",
+      "en": "After I used styling to display the drawing board at half size, clicks near the top left still work, but strokes get farther from the cursor toward the bottom right. How do I map the coordinates?",
+      "target": "t026"
+    },
+    {
+      "zh": "手绘画板记下来的每条曲线都有几千个点，导出文件太大。怎样用更少的点近似原来的轨迹，还能规定最大偏差？",
+      "en": "My sketching board records thousands of points per curve and the exported file is huge. How can I approximate the original path with fewer points while setting a maximum deviation?",
+      "target": null
+    },
+    {
+      "zh": "温度记录中间停了三天，图表却从周一直接画条斜线到周五，好像那几天一直在升温。我想在中间留白，该怎么画？",
+      "en": "Temperature recording stopped for three days, but my chart draws a slope straight from Monday to Friday as if it kept getting warmer. How do I leave a visible gap?",
+      "target": "t059"
+    },
+    {
+      "zh": "毛线手作软件里，我只知道小样每十厘米有多少针，还知道想织的围巾宽度。起针数怎样取整才能符合四针一组的花纹？",
+      "en": "In my knitting app I know the number of stitches per ten centimeters and the desired scarf width. How should I round the cast-on count for a pattern that repeats every four stitches?",
+      "target": null
+    },
+    {
+      "zh": "旁白原录音听着没杂音，我删掉一口气以后，每次放到接缝都啪一下。怎样把两句接得听不出来？",
+      "en": "The original narration sounds clean. After I removed a breath, I hear a pop exactly where the two lines meet. How do I make the edit seamless?",
+      "target": "t023"
+    },
+    {
+      "zh": "作品墙在手机和电脑上排版都正常，我希望只用键盘方向键就能按上下左右在卡片间移动焦点。怎么挑下一张卡片？",
+      "en": "My gallery layout works on phones and desktops. I want to move keyboard focus between cards with the four arrow keys. How do I choose the next card in each direction?",
+      "target": null
+    },
+    {
+      "zh": "我在看板里取消勾选第一项，原本蓝色的“手绘”立刻变成了红色。几张截图摆在一起根本对不上，怎么让类别始终用同一种颜色？",
+      "en": "When I uncheck the first item on my dashboard, the hand-drawn category switches from blue to red. The screenshots no longer agree. How can I keep the same color for each category?",
+      "target": "t057"
+    },
+    {
+      "zh": "几份教程都有一节叫“导出”，摘成小段以后只剩“点右上角的按钮”。我明明带着教程名搜索，还是混进别的工具的步骤，切段时少带了什么？",
+      "en": "Several guides have an Export section. Once split up, a passage just says to click the top right button. Searching with the guide's name still brings up steps for other tools. What context should survive splitting?",
+      "target": "t038"
+    },
+    {
+      "zh": "我给每日练习生成器设了固定的随机种子，两次列出来的文件集合也一样，只是目录返回次序不同，抽到的十道题却变了。还缺什么？",
+      "en": "My practice generator uses a fixed random seed. Both runs see the same set of files, just listed in a different order, yet they pick different sets of ten questions. What am I missing?",
+      "target": "t051"
+    },
+    {
+      "zh": "我写了个围棋复盘小程序，落下一子以后想自动找出周围哪些棋块已经没有气了。应该怎样从棋盘格子算出来？",
+      "en": "I have a Go replay app. After a move, how can I work out from the board which nearby groups of stones have no liberties left?",
+      "target": null
+    },
+    {
+      "zh": "我习惯搜“片尾卡”，可整理好的教程全写“结束画面”，在这个栏目里说的是同一个东西。能不能不挨篇改原文，也让这两个叫法互相找到？",
+      "en": "I search for “end card,” but the guides all say “closing screen.” They mean the same thing in this collection. Can I make either term find both without rewriting every guide?",
+      "target": "t040"
+    },
+    {
+      "zh": "角色站着挥手，原来的等大图片连放时脚很稳，工具把每帧透明空白裁完，脚就跟着手势左右蹦。能省掉空白又不抖吗？",
+      "en": "My character stands still and waves. The feet stay planted in the original equal-sized frames, but after trimming transparent margins they hop sideways with each wave. Can I trim and keep the feet still?",
+      "target": "t055"
+    },
+    {
+      "zh": "日报已经按日期排好了，我想让工期计算自动跳过休息日，并把临时调到周末的工作日算进去。这样的工作日历怎么建？",
+      "en": "My daily reports are already in date order. How can I build a working calendar that excludes days off but includes weekends temporarily designated as workdays?",
+      "target": null
+    },
+    {
+      "zh": "文章列表滑到底，加载圈还在转，我稍微上下挪一下，下一批就原封不动出现两遍。日志里是相同的页码请求了两次，怎么拦？",
+      "en": "When I reach the bottom of the articles, a small scroll while the spinner is running makes the next batch appear twice. The log shows two requests for the same page. How can I stop that?",
+      "target": "t035"
+    },
+    {
+      "zh": "两块同色矢量拼起来的背景，在文档预览调到 125% 时中间多了一条发丝线，放大到 200% 又没了。我需要重画吗？",
+      "en": "A background made of two matching vector shapes has a hairline through the middle at 125% in the document preview. It disappears at 200%. Do I need to redraw it?",
+      "target": "t019"
+    },
+    {
+      "zh": "同一台高分屏上，网页标题特别清楚，旁边用画布画出来的字和网格却像蒙了层雾。画布的宽高只抄了页面上的尺寸，漏了什么？",
+      "en": "On a high density display the page heading is crisp, but the text and grid drawn on my canvas look foggy. I just copied the displayed width and height into the canvas. What did I miss?",
+      "target": "t025"
+    },
+    {
+      "zh": "我在写一个小型算式计算器，输入里既有括号又有负号。解析时怎样区分一个数前面的负号和两个数之间的减号？",
+      "en": "I am writing a small calculator that handles parentheses and negative numbers. How can the parser distinguish a unary minus from subtraction between two numbers?",
+      "target": null
+    },
+    {
+      "zh": "手机竖着拍的图在相册里是正的，我批量做出来的小预览却横躺着。原图还留着拍摄方向，要在哪一步转？",
+      "en": "Portrait photos from my phone look upright in the gallery but lie sideways in the previews I generate in batches. The originals still have orientation data. At what stage should I rotate them?",
+      "target": "t015"
+    },
+    {
+      "zh": "一份笔记太长，我希望搜索“橡皮擦”时把正文里出现这个词的前后各 25 个字摘出来并标亮命中词。摘要窗口怎么截？",
+      "en": "My note is long. When someone searches for “eraser,” I want to show 25 characters on either side of the match and highlight the word itself. How should I extract that snippet?",
+      "target": null
+    },
+    {
+      "zh": "指南针动画从 350 度指到 10 度，明明只差一点，播放时却反着绕了好大一圈。怎样让它就近转过去？",
+      "en": "My animated compass goes from 350 degrees to 10 degrees. They are close together, but playback takes the long way around. How do I make it turn the short way?",
+      "target": "t054"
+    },
+    {
+      "zh": "组里规定用 ISO 周做周报，有时周一还在十二月，周五已经跨年，同一周被我的脚本列成两行。年份和周数应该怎么配？",
+      "en": "Our reports use ISO weeks. Sometimes Monday is in December and Friday falls in January, and my script prints two rows for that one week. Which year should go with the week number?",
+      "target": "t006"
+    },
+    {
+      "zh": "这周我有两天忘记记步，还有一天确实一步都没走。想看看有记录那几天的平均步数，这三天能都填成 0 吗？",
+      "en": "I forgot to track steps on two days this week and genuinely walked zero steps on another. For the average on days I tracked, can I fill all three with zero?",
+      "target": "t011"
+    },
+    {
+      "zh": "为山景插画画透视辅助线时，我能给出地平线和左右两个消失点。一个倾斜屋顶的屋脊该怎样用辅助线找出来？",
+      "en": "For a landscape illustration I have a horizon and two vanishing points. How can I construct the ridge of a pitched roof using perspective guides?",
+      "target": null
+    },
+    {
+      "zh": "五个作品文件夹各有一张叫 cover.png 的图，我想打包时放进同一个图片目录，现在最后只剩一张。怎么让每张都在，还知道属于哪个作品？",
+      "en": "Five project folders each have a cover.png. I want a single image folder in the package, but only one cover survives. How can I keep every image and tell which project it came from?",
+      "target": "t043"
+    },
+    {
+      "zh": "我想给写作软件加个撤销功能，连续敲完一句话按一次就撤掉整句，撤销后又输入新内容还得处理重做记录。历史记录怎么组织？",
+      "en": "I want my writing app to undo a whole sentence typed in a burst with one action. It also needs to handle redo history if I type after undoing. How should I organize that history?",
+      "target": null
+    },
+    {
+      "zh": "我画的傍晚天空在工程里很柔和，一导成低位深的图，紫到蓝之间就分出一层一层的台阶。交付尺寸不能变，有什么办法让过渡自然点？",
+      "en": "The evening sky looks smooth in my project, but a lower bit depth export shows obvious steps from purple to blue. The delivery dimensions are fixed. How can I soften the transition?",
+      "target": "t016"
+    },
+    {
+      "zh": "我把一份笔记改了文件名，搜索时新旧两个名字都能点，点旧的就说找不到文件。每次只重建有改动的内容，怎么让旧结果消失？",
+      "en": "I renamed a note. Search lists both names, and the old one leads to a missing file. My indexer only rebuilds changed content. How can I make the obsolete hit disappear?",
+      "target": "t039"
+    },
+    {
+      "zh": "我在给拼字游戏做词袋，想知道拿到七个字母后能用其中一部分拼出词表里的哪些单词，每个字母只能用手里现有的次数。怎么筛？",
+      "en": "For my word game, how can I find all dictionary words that can be formed from some of seven tiles without using any letter more times than I hold it?",
+      "target": null
+    },
+    {
+      "zh": "手机网页底下的评论框平时看得见，一点进去键盘弹上来，连发送按钮一起被压住了。怎么让这排控件一直露出来？",
+      "en": "The comment box at the bottom of my mobile page looks fine until I tap it. Then the keyboard hides both the box and the send button. How do I keep that row visible?",
+      "target": "t032"
+    },
+    {
+      "zh": "明信片在电脑上铺满了颜色，裁好的几张却随机有一边漏出一丝白纸。下一版给印厂的文件该怎么预留？",
+      "en": "The postcard color fills the entire page on screen, but some trimmed copies have a sliver of white paper along different edges. What extra space should I allow in the next file for the printer?",
+      "target": "t020"
+    },
+    {
+      "zh": "我把自己小工具里控制边距的字段换了个名字，之前存的预设还能打开，可边距都变成默认值了。旧文件不想挨个手改，怎么接着用？",
+      "en": "I renamed the margin setting in my little tool. Old presets still open, but every margin now falls back to the default. How can I keep using them without editing each file by hand?",
+      "target": "t047"
+    },
+    {
+      "zh": "一个封闭的三角网格模型看起来挺完整，我想让建模插件检查有没有边只连了一个面，应该怎样遍历网格？",
+      "en": "A closed triangular mesh looks intact. How can my modeling plugin traverse the mesh to check for edges attached to just one face?",
+      "target": null
+    },
+    {
+      "zh": "拼画册的脚本总是把第 10 页夹在第 1 页和第 2 页之间。原文件名要保留，读取的时候怎样才能照人平常看的顺序来？",
+      "en": "My album script puts page 10 between pages 1 and 2. I need to keep the original filenames. How do I read the pages in the order a person would expect?",
+      "target": "t041"
+    },
+    {
+      "zh": "我做了个个人书架小工具，想根据书脊厚度和每层净宽，尽量用最少的层数摆完这批书。怎样自动安排？",
+      "en": "I made a bookshelf planner. Given each book's thickness and the usable width of a shelf, how can I arrange the books using as few shelves as possible?",
+      "target": null
+    },
+    {
+      "zh": "预览窗第一次打开，点一次下一张就走一张。关了重开三次以后，轻点一下能连跳四张，鼠标换过也一样。哪里会越积越多？",
+      "en": "When I first open the preview, Next moves one image. After closing and reopening it three times, a single click skips four images, even with a different mouse. What could be accumulating?",
+      "target": "t034"
+    },
+    {
+      "zh": "我做菜谱换算器，原方用直径 18 厘米的圆模，换成 24 厘米还想保持蛋糕一样高，原材料需要乘几倍？",
+      "en": "I am building a recipe converter. A cake recipe uses an 18 cm round pan. What factor should I apply to the ingredients for a 24 cm pan at the same cake height?",
+      "target": null
+    },
+    {
+      "zh": "我把一套剪辑工程连文件夹一起复制出来做新片，结果查看素材位置，发现片头图还从老工程里读。怎样让这份副本拎走也能用？",
+      "en": "I copied an entire editing project folder for a new film. Checking the media locations shows that the opening image still comes from the old project. How can I make the copy portable?",
+      "target": "t045"
+    },
+    {
+      "zh": "两个班分别只有 8 人和 80 人，我把各自的合格百分比加起来除以二，跟逐个学生数的结果不一样。全体学生到底该报哪个数？",
+      "en": "One class has 8 students and the other has 80. Averaging their pass percentages gives a different result from counting students one by one. Which figure should I report for the whole cohort?",
+      "target": "t010"
+    },
+    {
+      "zh": "坐标换算的测试显示预期是 0.3，实际却是 0.30000000000000004。图上这种差别没意义，怎样写断言又不把真正的偏差放过去？",
+      "en": "A coordinate conversion test expects 0.3 but gets 0.30000000000000004. That difference is meaningless on the drawing. How do I write an assertion that still catches real errors?",
+      "target": "t050"
+    },
+    {
+      "zh": "照片角度和颜色都没问题，上传表单却要求每张不超过 200 KB，而且像素尺寸得原样保留。如何自动找出满足限制的最高 JPEG 质量？",
+      "en": "The photo orientation and colors are fine, but each upload must stay under 200 KB with unchanged pixel dimensions. How can I automatically find the highest JPEG quality that fits?",
+      "target": null
+    },
+    {
+      "zh": "我复制了一整套带目录的策划模板，新目录一点章节标题就跳回母版。还有几条公共帮助链接得照旧，怎么只修副本里面的跳转？",
+      "en": "I duplicated a planning template with a contents page, but its chapter links still jump to the master. A few shared help links need to stay as they are. How do I fix only the internal navigation?",
+      "target": "t048"
+    },
+    {
+      "zh": "我给两个展厅各画一张客流柱状图并排放，一边最高才 30 人，另一边有 300 人，两根最高柱却一样高。怎样让人一眼看出差距？",
+      "en": "I put two visitor bar charts side by side. One room peaked at 30 people and the other at 300, yet the tallest bars look equally high. How can I make the size difference obvious?",
+      "target": "t058"
+    },
+    {
+      "zh": "我画的迷宫有几处只能单向通过的门，想写个提示功能，给玩家指出走到出口所需步数最少的路线。该用什么算法？",
+      "en": "My maze has several one-way doors. I want a hint feature that shows the route to the exit with the fewest steps. Which algorithm should I use?",
+      "target": null
+    },
+    {
+      "zh": "我做了个匀速转圈的小动画，第一帧和最后一帧是同一张图，单独看挺顺，设成无限循环就每圈顿一下。导出范围要怎么选？",
+      "en": "I made a constant speed spinning animation. Its first and last frames are identical. One pass looks smooth, but it hesitates once per revolution on repeat. Which frames should I export?",
+      "target": "t053"
+    },
+    {
+      "zh": "游戏里的蓝色按钮一缩小就沾上一根橙线，旁边那张按钮图正好是橙色。两张图单独放都很干净，拼成一张大图后怎么避免串色？",
+      "en": "My blue game button picks up an orange line when scaled down. The neighboring button in the sprite sheet is orange. Both look clean as separate images. How do I keep their colors apart in the sheet?",
+      "target": "t014"
+    },
+    {
+      "zh": "展品签上的号码是 0037，拿表格软件打开清单就变成 37，可记事本里明明还有那两个零。我怎样才能原样带进来？",
+      "en": "An exhibit label says 0037. When I open the list in a spreadsheet I get 37, but a text editor still shows both zeros. How can I bring the code in intact?",
+      "target": "t001"
+    },
+    {
+      "zh": "一张订单用了整单优惠券，现在只退其中两件。报表里要把优惠摊到每件商品上，连最后一分钱也得对上，怎么分配？",
+      "en": "An order used a single coupon and two items are being returned. How do I allocate the discount across individual items in the report so the total balances to the last cent?",
+      "target": null
+    }
+  ]
+}

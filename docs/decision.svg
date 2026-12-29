@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 224" width="1080" height="224" role="img" aria-labelledby="title desc">
+  <title id="title">One CSV export decision, three records</title>
+  <desc id="desc">In the fictional demo the agent suggests a byte order mark on January 1. The user agrees on January 2. On January 5 the user switches the API export to a file without a byte order mark. Both versions are traceable.</desc>
+  <rect width="1080" height="224" rx="18" fill="#0c2428"/>
+  <rect x="726" y="16" width="338" height="192" rx="12" fill="#153e3b"/>
+  <g font-family="ui-monospace, Consolas, monospace" font-size="15" font-weight="600" letter-spacing="1.3">
+    <text x="40" y="51" fill="#a1bdff">JAN 01   /   AGENT</text>
+    <text x="398" y="51" fill="#bed2d4">JAN 02   /   USER</text>
+    <text x="756" y="51" fill="#95f2c8">JAN 05   /   USER</text>
+  </g>
+  <path d="M68 88H386M426 88H744" fill="none" stroke="#517479" stroke-width="2"/>
+  <path d="m378 82 8 6-8 6m358-12 8 6-8 6" fill="none" stroke="#92b2b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="51" cy="88" r="10" fill="none" stroke="#a1bdff" stroke-width="3" stroke-dasharray="4 3"/>
+  <circle cx="409" cy="88" r="10" fill="#0c2428" stroke="#bed2d4" stroke-width="2"/>
+  <circle cx="409" cy="88" r="4" fill="#bed2d4"/>
+  <circle cx="767" cy="88" r="13" fill="#95f2c8"/>
+  <path d="m761 88 4 4 8-9" fill="none" stroke="#123e3b" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold">
+    <text x="40" y="143" fill="#f7fbfa">Proposed</text>
+    <text x="398" y="143" fill="#f7fbfa">Accepted  ·  v1</text>
+    <text x="756" y="143" fill="#95f2c8">Current  ·  v2</text>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#c4d9d9">
+    <text x="40" y="177">CSV with a BOM</text>
+    <text x="398" y="177">CSV with a BOM</text>
+    <text x="756" y="177" fill="#f7fbfa">API export without a BOM</text>
+  </g>
+</svg>

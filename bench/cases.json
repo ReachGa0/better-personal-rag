@@ -1,0 +1,1002 @@
+{
+  "notes": [
+    {
+      "id": "b001",
+      "title": "长时间运行后毫秒计数回绕，定时任务停摆",
+      "title_en": "Timer stalls when the millisecond counter wraps",
+      "summary": "A controller stopped polling once every 49.7 days as tick32 wrapped to zero. Compare the unsigned elapsed count with the requested delay and test across the wrap, keeping the delay below half the counter range.",
+      "body": "采集盒连续开机近五十天后，轮询突然不再触发。旧逻辑把当前值和上一次算出的绝对截止值比较。改为计算同位宽无符号差值，间隔限制在半个计数周期以内，并把测试起点放在最大值前几毫秒。这种处理要求两次检查之间不会错过整个周期。"
+    },
+    {
+      "id": "b002",
+      "title": "合盖休眠期间倒计时漏走",
+      "title_en": "Countdown excludes time spent asleep",
+      "summary": "A laptop reminder ran late by almost exactly the duration of suspend. For reminders that must include sleep, choose a clock that advances during suspend and recompute the remaining time on resume.",
+      "body": "午休前设了半小时提醒，电脑合盖一小时再打开，界面上竟还有二十多分钟。原计时源在挂起时暂停。需要算上睡眠的提醒改用包含挂起时长的时钟，唤醒后立即重算。统计程序实际运行时长时保留原计时方式。"
+    },
+    {
+      "id": "b003",
+      "title": "带 Z 的日志时间被重复换算到本地",
+      "title_en": "Double conversion of UTC log timestamps",
+      "summary": "Events from one importer appeared eight hours ahead of a second feed despite identical raw UTC timestamps. Parse the Z suffix once, store UTC, and apply the local offset only for display.",
+      "body": "同一条事件在两个原始文件里都标成 01:00Z，导入后一个页面显示 09:00，另一个却是 17:00。查到导入器手动加过八小时，界面又按东八区转了一遍。入库统一保留 UTC。没有时区标记的旧文件要另查来源约定。"
+    },
+    {
+      "id": "b004",
+      "title": "断网补传的数据挤进了重连那一分钟",
+      "title_en": "Minute bins distorted by delayed uploads",
+      "summary": "Buffered readings arrived together after reconnect and inflated the most recent minute. Group by measurement time, allow corrections for 90 seconds, and send older arrivals to a separate reconciliation queue.",
+      "body": "现场断网后设备仍逐条记时，恢复连接时看板却出现一个尖峰，之前几分钟都是空白。把按收包时刻分桶改成按采样时刻分桶。示例看板允许九十秒内回补，超时数据进入单独的核对队列。设备时钟要先对齐。"
+    },
+    {
+      "id": "b005",
+      "title": "振动频谱横轴沿用了错误的采样率",
+      "title_en": "Wrong sampling rate on a vibration spectrum",
+      "summary": "A 1 kHz reference appeared near 919 Hz because the analyzer read 48 kHz data as 44.1 kHz. Reconstruct the FFT frequency axis from the verified capture rate without modifying the sample values.",
+      "body": "导入一段已知频率的振动记录，主峰从 1000 Hz 跑到了约 919 Hz，其他峰也按同一比例偏低。核对采集设置为 48 kHz，离线脚本默认用 44.1 kHz。按实际采样率重新生成频率坐标。采集本身有丢点时要先检查原始记录。"
+    },
+    {
+      "id": "b006",
+      "title": "波形缩小时用最小值和最大值保留窄脉冲",
+      "title_en": "Preserving narrow spikes in zoomed-out waveforms",
+      "summary": "A plot showed no spike at full duration even though the stored samples contained one. Draw the minimum and maximum per screen column instead of selecting every nth point. This only preserves peaks that were captured.",
+      "body": "打开整段记录时曲线很平，放大同一位置能看见一个短尖峰。绘图层每隔几百点取一个值，正好跳过了那几帧。按屏幕像素列汇总最小值和最大值，缩略图就能提示异常。没有采到的脉冲无法靠显示补回。"
+    },
+    {
+      "id": "b007",
+      "title": "表格自动识别数字导致样品号丢零",
+      "title_en": "Spreadsheet import drops leading zeros from sample IDs",
+      "summary": "Sample IDs retained their leading zeros in the CSV but changed when opened in a spreadsheet. Set the identifier column to text before import and reopen the original file if the zeros have already vanished.",
+      "body": "文本编辑器里编号是 00074，双击表格以后只剩 74。通过导入向导预先指定该列为文本，再用原文件导入。若已覆盖原件且编号长度不一，仅凭数值无法判断该补几个零。"
+    },
+    {
+      "id": "b008",
+      "title": "首列表头带有不可见的 UTF-8 字节序标记",
+      "title_en": "Invisible UTF-8 marker on the first column name",
+      "summary": "Only the first CSV field failed lookup because a byte order mark was decoded as part of its name. Inspect the escaped header and read UTF-8 files with a decoder that consumes the initial marker.",
+      "body": "脚本抛出 KeyError，打印列名却能看到 sample_id。查看首个字段的转义表示，发现开头多了 U+FEFF。读取时改用 utf-8-sig，普通 UTF-8 文件也能读。中间字段的特殊字符需要另行确认。"
+    },
+    {
+      "id": "b009",
+      "title": "带小数逗号的仪器表格需分开设置字段分隔符",
+      "title_en": "Reading decimal commas in instrument exports",
+      "summary": "An instrument exported semicolon-separated rows with commas inside decimal numbers. Set the field delimiter and decimal symbol independently, then verify column counts and a known fractional reading before loading the full file.",
+      "body": "测量仪把一行写成 A7;1,25;4,50，默认读取后连数值和编号的边界都错了。将字段分隔符设为分号，小数符号设为逗号，先核对三列和一个已知读数。直接替换全文件的逗号可能改坏备注。"
+    },
+    {
+      "id": "b010",
+      "title": "带换行的引号字段让逐行读表多算记录",
+      "title_en": "Quoted line breaks inflate CSV record counts",
+      "summary": "Operators entered multi-line comments inside quoted CSV fields. A line-by-line splitter produced extra records, so the importer now passes the entire stream to a quote-aware parser and validates the resulting rows.",
+      "body": "表格里每次检测一行，脚本数出来却多了十几行，恰好对应备注里的回车。保留引号和换行，把文件流直接交给支持跨行字段的 CSV 解析器，再校验每条记录的列数。引号未闭合的源文件单独报错。"
+    },
+    {
+      "id": "b011",
+      "title": "月末查询漏掉最后一秒内的带小数时间戳",
+      "title_en": "Fractional timestamps missing from month-end reports",
+      "summary": "Monthly exports stopped at 23:59:59 and missed events later in that second. Use an inclusive month start and an exclusive next-month start in the same reporting time zone.",
+      "body": "有一条 31 日 23:59:59.640 的明细，在当月和下月报表里都找不到。结束点写到整秒，截掉了最后几百毫秒。用月初含端点、下月月初不含端点的范围查询，两端都按同一业务时区生成。"
+    },
+    {
+      "id": "b012",
+      "title": "无界面环境生成的 PDF 中文变方框",
+      "title_en": "Chinese glyphs turn into boxes in headless PDF exports",
+      "summary": "A report rendered correctly on the desktop but the build container lacked a font with Chinese glyphs. Bundle an embeddable font, select it in the renderer, and check the PDF on a clean machine.",
+      "body": "本地生成的报告正常，容器里导出的图题却只剩小方块，英文数字都在。给镜像装入许可允许嵌入的中文字体，明确配置渲染器并确认 PDF 已嵌入字体。若源文本本身已损坏，换字体无效。"
+    },
+    {
+      "id": "b013",
+      "title": "局部更新中区分未传字段和显式空值",
+      "title_en": "Omitted fields versus explicit nulls in partial updates",
+      "summary": "A client cleared stored remarks when users changed only a title. Preserve the difference between an omitted property and an explicit null when serializing PATCH requests, according to the endpoint's update contract.",
+      "body": "改个标题再保存，旧备注也没了。抓取测试请求发现序列化器把没有编辑过的属性统一写成 null。这个接口约定缺省表示不变，显式空值表示清除。分别测只改标题、主动清空和填写新备注三条路径。"
+    },
+    {
+      "id": "b014",
+      "title": "计划任务找不到脚本旁的相对路径模板",
+      "title_en": "Scheduled job cannot find a template beside the script",
+      "summary": "A report ran from the project folder but failed under a scheduler with a different working directory. Resolve bundled templates relative to the script and log the resolved path during a scheduled test.",
+      "body": "手动在工程目录里执行一切正常，定时运行却提示 templates/daily.html 不存在。记录启动目录后发现任务从另一处启动。随程序分发的模板改以脚本文件所在位置为基准，用户指定的输出目录仍按配置读取。"
+    },
+    {
+      "id": "b015",
+      "title": "模块名大小写在 Linux 构建机上不匹配",
+      "title_en": "Module name capitalization breaks the Linux build",
+      "summary": "A module imported correctly on a case-insensitive workstation but failed in Linux CI. Match import spelling to the tracked filename and use an intermediate rename if the version control client ignores a case-only change.",
+      "body": "本地前端项目引用 ./PlotTools 没报错，Linux 流水线提示模块不存在。仓库里实际是 plottools.js。把引用拼写与仓库统一，必要时经临时文件名做两次改名，检查提交中的路径。这里依赖包已安装完整。"
+    },
+    {
+      "id": "b016",
+      "title": "生成器模板漏纳入构建缓存键",
+      "title_en": "Generator templates missing from the build cache key",
+      "summary": "Editing a code generation template had no effect until a clean build. Include template contents and generator version alongside the input schema in the cache key, then test a template-only change.",
+      "body": "结构定义没变，只改了类生成模板，增量构建却一直复用旧文件。缓存原来只看输入定义的摘要。把模板内容和生成器版本也纳入判断，用只改模板的提交验证确实重新生成。手工修改产物下次会被覆盖。"
+    },
+    {
+      "id": "b017",
+      "title": "跨平台换行符让单行修改变成整文件差异",
+      "title_en": "Line endings turn a small edit into a whole-file diff",
+      "summary": "A one-line edit showed every line as changed after a platform switch. Confirm the difference is confined to line endings, define a repository text policy, and separate normalization from functional edits.",
+      "body": "同事只改了一处条件，评审页面却像整份源码重写。对比时忽略行尾回车后只剩预期改动。用仓库属性统一文本换行符，规范化单独提交，二进制文件排除。实际空白缩进变化仍要人工检查。"
+    },
+    {
+      "id": "b018",
+      "title": "打印请求超时重试产生重复标签",
+      "title_en": "Duplicate labels after a print request times out",
+      "summary": "A label was queued successfully but its acknowledgement was lost. Reuse the same operation ID on retry and return the existing job for that ID, while giving intentional reprints a new ID.",
+      "body": "前端提示超时，操作员再点一次，打印队列里出现两张一模一样的标签。一次业务操作生成一个编号，重试沿用，服务端原子登记并返回已有任务。明确选择再打一份时另建编号。设备自行重复出纸要单独排查。"
+    },
+    {
+      "id": "b019",
+      "title": "编码器每转线数与四倍频计数的换算",
+      "title_en": "Encoder lines per revolution versus quadrature counts",
+      "summary": "A shaft marked 500 lines per revolution yielded 2000 counts for one slow turn. With both edges of both channels counted, use four counts per line and verify the conversion against a marked revolution.",
+      "body": "轴上做了记号，慢慢转回起点，计数器稳定增加 2000，铭牌写的却是 500 线。当前模式把 A、B 两路的上升沿和下降沿都计入，换角度时每圈用 2000。单边沿模式以及经过减速机构的输出轴要重新核对。"
+    },
+    {
+      "id": "b020",
+      "title": "丝杠换向后的空程影响重复定位",
+      "title_en": "Lead screw backlash affects return positioning",
+      "summary": "A stage stopped at different physical positions depending on approach direction. Measure the gap with a dial indicator and approach the reference from one side for repeatability tests, leaving room for the approach move.",
+      "body": "位移台从左向右走到刻线能对准，绕到右边再回来就偏一点。同向多次重复却很集中。用百分表记录反转后电机先走、台面尚未动的距离。行程允许时，复测统一从同一侧靠近。这不能消除丝杠本身的间隙。"
+    },
+    {
+      "id": "b021",
+      "title": "高速旋转时软件轮询漏掉编码器边沿",
+      "title_en": "Software polling misses encoder edges at high speed",
+      "summary": "Slow turns gave consistent counts while faster turns lost a variable fraction of edges. Compare the shortest pulse interval with worst-case polling gaps and use a hardware counter when the software cannot keep up.",
+      "body": "同样做十圈测试，低速计数准确，转快以后每次少的数都不同。逻辑分析仪能看到完整脉冲，主循环偶尔被刷新界面拖慢。量最长轮询间隔并与最快边沿间距比较，必要时改硬件计数。输入端信号已变形时另查。"
+    },
+    {
+      "id": "b022",
+      "title": "机械按键一次按下触发多次台账计数",
+      "title_en": "Mechanical button bounce increments a tally repeatedly",
+      "summary": "A manual tally advanced several times during a single press. Record the contact transitions, accept a stable pressed state once, and require a stable release before accepting the next press.",
+      "body": "工位上按一次计数键，数量偶尔跳两三格。记录输入电平发现接触和松开时都有短促来回跳变。根据实测抖动设稳定窗口，确认按下后只记一次，等松开稳定再接收下一次。窗口过长会吞掉快速连按。"
+    },
+    {
+      "id": "b023",
+      "title": "气流扰动导致天平读数来回波动",
+      "title_en": "Air currents cause fluctuating balance readings",
+      "summary": "A reference mass read erratically only when a nearby fan ran. Compare readings with the draft shield open and closed while holding the load fixed, and isolate airflow before changing the software filter.",
+      "body": "同一枚砝码放在盘上，风扇一转，末几位就上下跳。保持载荷和风扇状态不变，只开关天平防风罩做对照，关罩后波动明显减小。先避开直吹再复测。若关罩后仍随机器振动，要另查台面传振。"
+    },
+    {
+      "id": "b024",
+      "title": "称重模块冷启动后的零点漂移",
+      "title_en": "Load cell zero drift during warm-up",
+      "summary": "An unloaded scale drifted in one direction for the first few minutes after power-up, then stabilized. Log the empty reading against time and tare after the drift falls within the required tolerance.",
+      "body": "每天早上开机立刻清零，空盘读数接下来几分钟仍缓慢往一个方向走，热机后重新清零就稳定。固定环境与载荷，记下启动后的零点曲线，根据允许误差决定等待多久。已经稳定后随加载变化的偏差需另做标定。"
+    },
+    {
+      "id": "b025",
+      "title": "手机照片自动转正后标注框跟着错位",
+      "title_en": "Phone photo orientation and rotated annotations",
+      "summary": "A viewer honored the EXIF orientation tag while the annotation tool used the stored pixel array. Normalize orientation before labeling or transform the old coordinates with the image, and clear the applied rotation metadata.",
+      "body": "竖着拍的照片在相册中方向正确，载入标注工具后矩形框却像转了九十度。检查发现两端处理照片方向标记的方式不同。新数据先转正像素再标注，已有框随像素同步变换，处理过的方向标记清除。先确认框原先依据哪张图生成。"
+    },
+    {
+      "id": "b026",
+      "title": "调光灯下逐行曝光形成明暗横带",
+      "title_en": "Rolling shutter bands under a dimmed lamp",
+      "summary": "Horizontal bands moved across images under a pulsed lamp but disappeared under steady lighting. Compare lighting modes at fixed camera settings, then test exposures spanning complete light cycles where motion blur permits.",
+      "body": "拍一张静止白纸，调暗灯光后画面里出现缓慢移动的条纹。锁定相机参数换恒定光源，横带消失，说明逐行曝光碰上了亮度周期变化。允许增加曝光时长时，可试整周期积分。运动目标还要看拖影。"
+    },
+    {
+      "id": "b027",
+      "title": "网格边缘弯曲时校正镜头径向畸变",
+      "title_en": "Correcting radial lens distortion at grid edges",
+      "summary": "Straight grid lines bowed near the image edges while the center looked accurate. Calibrate with grid views covering the field and verify residuals on a separate image at the same focus and resolution.",
+      "body": "平整方格板放在镜头前，中间几格很直，靠近四周的线却鼓起来。用覆盖中央和四角的多幅标定图拟合镜头参数，留一幅独立检查边缘直线和尺寸残差。改变焦距或成像分辨率后重新确认参数。"
+    },
+    {
+      "id": "b028",
+      "title": "等比例缩放补边后检测框映回原图",
+      "title_en": "Mapping detections back after letterbox resizing",
+      "summary": "Detection boxes aligned on square images but shifted on wide images padded for a square model input. Remove the recorded padding offsets and divide by the resize scale before clipping to the source bounds.",
+      "body": "宽图缩成正方形输入时，上下补了灰边。模型预览里框得准，画回原始宽图就整体下移。预处理时记录实际补边和缩放比例，回算时先减左、上偏移，再除比例，最后裁到图像边界。直接拉伸的输入需按两轴分别处理。"
+    },
+    {
+      "id": "b029",
+      "title": "DXF 轮廓导入后尺寸相差 25.4 倍",
+      "title_en": "DXF outline imported at a scale factor of 25.4",
+      "summary": "A known dimension changed by exactly 25.4 when two CAD tools used different units. Check the drawing unit declaration and importer settings, then verify a second dimension before applying any permanent scaling.",
+      "body": "同一张轮廓图在源软件量得 50.8 毫米，导入另一软件只剩 2 毫米。检查文件是否声明绘图单位，导入端有没有按英寸或毫米解释。优先统一单位再导入，用另一段已知长度复核。若各方向比例不同，不能整体缩放。"
+    },
+    {
+      "id": "b030",
+      "title": "STL 导出的圆孔呈多边形",
+      "title_en": "Circular holes become polygons in STL exports",
+      "summary": "A smooth CAD bore looked many-sided in a mesh viewer because the export tessellation was coarse. Reduce chordal deviation and angular tolerance, then inspect a section of the exported mesh against the original circle.",
+      "body": "源模型剖面是圆，导出后沿孔壁能数出一段段直边。把网格导出的弦高误差和角度容差调小，再对导出的截面量半径偏差。精度越高，三角面和文件体积通常越大。已是折线的源轮廓需要先修模型。"
+    },
+    {
+      "id": "b031",
+      "title": "同一试件的重复测量跨集合导致评估偏高",
+      "title_en": "Repeated measurements of one specimen leak across splits",
+      "summary": "A model looked accurate on randomly split rows but struggled on unseen specimens. Group all measurements from each physical specimen into a single partition and verify that specimen IDs never overlap across partitions.",
+      "body": "每个试件在不同角度测了多次。按行随机切分后，同一件的近似记录同时出现在训练集和测试集，分数很好看，拿新件却不准。以实体编号分组后再分配，核对各集合编号交集为空。此方案用于评估对新试件的表现。"
+    },
+    {
+      "id": "b032",
+      "title": "交叉验证中各折单独拟合标准化参数",
+      "title_en": "Fit feature scaling inside each cross-validation fold",
+      "summary": "Computing feature means and standard deviations before cross-validation allowed validation data to influence preprocessing. Fit the scaler on each training fold, then apply those fitted parameters to that fold's validation data.",
+      "body": "脚本先对全表做标准化，再切五折。验证样本已经参与计算均值和标准差。把缩放器与模型放进同一个流程，每轮只在当轮训练部分拟合，验证部分直接沿用。部署时保存最终训练用的变换参数。"
+    },
+    {
+      "id": "b033",
+      "title": "从分批中位数无法还原总体中位数",
+      "title_en": "Batch medians do not determine the pooled median",
+      "summary": "A weekly metric changed when the same observations were divided into different batches. Compute the pooled median from individual values or sufficient rank information. Batch medians and sizes alone generally cannot recover it.",
+      "body": "相同的测量值，按天分组和按班次分组得到两种周中位数。报表先算各组中位数，再取一次中位数，丢掉了组内分布。保留原始值或足够的排序信息再汇总。只剩每组样本量和中位数时通常无法精确补算。"
+    },
+    {
+      "id": "b034",
+      "title": "混淆矩阵的类别名与编码顺序错位",
+      "title_en": "Confusion matrix labels out of class ID order",
+      "summary": "The confusion matrix counts were correct but display names had been sorted alphabetically after inference. Use the model's saved class mapping for both matrix axes and verify with a known sample from each class.",
+      "body": "抽查预测编号和真实编号都相同，图里显示的类别名却不对。绘图脚本给名称排了字母序，矩阵还按训练时的整数编号排列。两轴按保存的编号表生成，每类选一条已知样本核对。若数值本身有误，要回查预测记录。"
+    },
+    {
+      "id": "b035",
+      "title": "重复次数增加后区分标准差和均值标准误",
+      "title_en": "Standard deviation versus standard error in error bars",
+      "summary": "Error bars shrank with more independent repeats despite similar measurement scatter. Show standard deviation for the spread of observations or standard error for the precision of the estimated mean, and identify the choice in the caption.",
+      "body": "新一轮多测了几次，散点分布差不多，图上的误差棒却短了。软件画的是均值标准误，独立重复下等于样本标准差除以样本量的平方根。展示单次测量离散程度可用标准差。图注写明所用指标和独立重复数。"
+    },
+    {
+      "id": "b036",
+      "title": "对数纵轴下零值和负值消失",
+      "title_en": "Zero and negative values disappear on a logarithmic axis",
+      "summary": "Several valid readings vanished when a plot switched to an ordinary logarithmic vertical axis. Use a linear or symmetric logarithmic scale for signed values and disclose any excluded records instead of silently shifting the data.",
+      "body": "表中读数都在，切成对数坐标后，背景扣除产生的负值和零点不见了。普通实数对数轴只能画正值。需要保留正负号时可用线性轴或对称对数轴，并标清零附近的线性区间。若筛掉部分点，注明依据和数量。"
+    },
+    {
+      "id": "b037",
+      "title": "持续插入新记录时翻页重复显示旧条目",
+      "title_en": "Offset pagination repeats rows during concurrent inserts",
+      "summary": "New rows inserted at the top shifted offsets while users browsed older entries. Use a cursor containing the last creation time and unique ID for a stable descending order when those fields are immutable.",
+      "body": "列表按最新记录在前排列。用户读第一页时又新增几条，点下一页就见到刚看过的尾部记录。按创建时间和唯一编号共同降序，带上页末这对值查更早的记录。排序字段会被修改时需另定快照策略。"
+    },
+    {
+      "id": "b038",
+      "title": "搜索联想结果被迟到的旧请求覆盖",
+      "title_en": "Late search responses overwrite newer suggestions",
+      "summary": "After fast typing, an earlier lookup sometimes finished last and replaced the latest suggestions. Assign a sequence number to each query and apply only the latest response, including after the field is cleared.",
+      "body": "搜索框已输入完整型号，候选列表却偶尔退回前两个字符的结果。刻意延迟首个请求就能复现。每次输入变化递增序号，响应返回时核对最新序号，清空输入也使旧序号失效。只加输入防抖仍可能乱序。"
+    },
+    {
+      "id": "b039",
+      "title": "筛选列表后勾选状态跟着行号走",
+      "title_en": "Checkbox state follows a row index after filtering",
+      "summary": "Checked rows appeared to move to other items after filtering because the list reused positional keys. Use a stable item ID for both the rendered row key and the stored selection.",
+      "body": "勾选第三行后隐藏前两行，打勾的却成了新列表里的第三项。组件复用了下标，已选集合也记的是位置。把行键和选择状态一起改用稳定的记录编号，再测试排序、筛选和取消筛选。"
+    },
+    {
+      "id": "b040",
+      "title": "按用户可见字符截断文本避免拆开组合表情",
+      "title_en": "Truncating text without splitting combined emoji",
+      "summary": "A character limit split a family emoji into separate pieces. Segment text into extended grapheme clusters before counting and truncating for display, while enforcing any storage byte limit separately.",
+      "body": "名称框显示还剩一个字，粘贴一个家庭表情却超长，预览截断后只剩部分成员。字符串长度统计的是编码单元。面向用户的长度限制按扩展字素簇切分，截断也在边界上做。数据库字节上限单独检查。"
+    },
+    {
+      "id": "b041",
+      "title": "重音字母的两种编码造成文件名重复",
+      "title_en": "Equivalent accented filenames fail exact matching",
+      "summary": "Two filenames looked identical but represented accented letters with different Unicode sequences. Normalize comparison keys to NFC, keep the original names for display, and flag collisions for review before merging any records.",
+      "body": "跨系统汇总文件索引时，两个 café.txt 看起来完全一样，逐字符对比却不同。一边用了预组合字母，另一边是字母加组合重音。生成匹配键时统一成 NFC，保留原始路径。遇到键冲突先核对内容，不能直接覆盖。"
+    },
+    {
+      "id": "b042",
+      "title": "离线网页更新后旧缓存仍返回上一版入口",
+      "title_en": "Offline web app keeps serving an older entry page",
+      "summary": "A deployed offline app stayed on the old screen in existing browser profiles. Inspect the active service worker and its cached entry page, version the cache, and coordinate activation with an explicit refresh.",
+      "body": "发布已经生效，新建的浏览器配置里是新版，常用浏览器断网后仍能打开旧页面。检查正在控制页面的 Service Worker 和它返回的入口文件。缓存按版本管理，新版本就绪后提示刷新，确认旧页面不再使用旧资源再清理。先核对源站版本。"
+    },
+    {
+      "id": "b043",
+      "title": "连接器封装核对时分清插接面和焊接面",
+      "title_en": "Connector footprint checks from mating and solder views",
+      "summary": "A connector footprint looked mirrored because the drawing showed the mating face and the layout was viewed from the opposite side. Align the latch and pin-one landmarks in a common view before comparing pin numbers.",
+      "body": "两排触点的编号左右颠倒，外框尺寸却完全一致。图册画的是对插方向，封装截图从背面看。先在同一观察方向上标出卡扣和一号脚，再逐项核对编号。对称外形不能单独用来定方向，缺少基准时需要原始尺寸图。"
+    },
+    {
+      "id": "b044",
+      "title": "钻孔预览缺少长圆槽时核对独立槽孔文件",
+      "title_en": "Missing oblong slots in a drill preview",
+      "summary": "A fabrication preview displayed round holes but omitted the elongated mounting slots. The exporter wrote slots to a separate route file. Load all relevant drill and route layers together and check slot width and endpoints.",
+      "body": "设计界面能看到长圆安装孔，打开导出包却只剩圆孔。查看导出清单，发现槽孔另存为一份铣槽文件，预览器只加载了普通钻孔层。叠加两者再量槽宽和端点位置。查看器中确认后，工厂能否接收该格式还需另行核实。"
+    },
+    {
+      "id": "b045",
+      "title": "筛选图例后固定各类别的颜色",
+      "title_en": "Keeping category colors stable after legend filtering",
+      "summary": "A dashboard reassigned colors whenever a category disappeared from the filtered data. Assign colors by stable category ID from a shared palette and specify a fallback for previously unseen categories.",
+      "body": "同一台设备在总览图上是蓝色，切到只看某个车间却变成橙色。图表按当前序列出现顺序循环取色。先建立设备编号到颜色的固定映射，各视图共用，遇到新设备明确分配规则。设备名称变化时沿用原编号。"
+    },
+    {
+      "id": "b046",
+      "title": "串口终端把回车和换行分别当成一行",
+      "title_en": "Serial terminal treats CR and LF as separate line endings",
+      "summary": "A terminal showed a blank line after every valid reading even though the bytes were correct. Check the raw 0D 0A pair and configure the receiver to treat it as one line ending.",
+      "body": "每条测量值后面都空出一行。十六进制查看时每条末尾只有一次 0D 0A，接收程序却对这两个字符各换了一行。按一对结束符处理，单独的换行按协议约定兼容。发送端若实际发了两对要另查。"
+    },
+    {
+      "id": "b047",
+      "title": "时钟配置错误使串口实际波特率偏离设定值",
+      "title_en": "Clock settings shift the actual UART baud rate",
+      "summary": "A test board and terminal both displayed 115200, yet a repeated 0x55 pattern showed the wrong bit duration. Measure bit width and verify the peripheral clock and divider used by the UART.",
+      "body": "两个界面都填了 115200，接收却一直乱码。测试端重复发送 0x55，示波器量出单个位宽约 17.4 微秒，约是预期的两倍。项目沿用了别的开发板时钟配置。核对串口外设时钟来源和分频值，再测实际位宽。先确认两端帧格式一致。"
+    },
+    {
+      "id": "b048",
+      "title": "串口分次读取时按长度拼回完整帧",
+      "title_en": "Reassembling length-prefixed frames from serial reads",
+      "summary": "A serial callback sometimes delivered half a message and sometimes several together. Accumulate bytes, read the declared payload length after a complete header arrives, and retain any incomplete remainder for the next callback.",
+      "body": "测试协议用固定大小的帧头声明后续数据长度。接收回调次数和发送帧数总对不上，有时半帧，有时两帧半。用缓冲区累积字节，头齐后检查长度范围，够一帧就取出并继续解析，余下的等下次。这套规则依赖已知帧头和长度约定。"
+    }
+  ],
+  "queries": [
+    {
+      "zh": "振动信号的两个峰挨得太近，怎么选采集时长才能在频谱上分开？",
+      "en": "Two peaks in the vibration signal are very close. How do I choose a recording duration that will separate them in the spectrum?",
+      "target": null
+    },
+    {
+      "zh": "团队里有人用 CRLF 有人用 LF，怎么统一又不让业务修改淹没在差异里？",
+      "en": "Some teammates use CRLF and others LF. How can we standardize without burying the functional changes in the diff?",
+      "target": "b017"
+    },
+    {
+      "zh": "想让读者看到单次测量之间的波动，图里该标 SD 还是 SEM？",
+      "en": "I want readers to see how much individual measurements vary. Should the figure use SD or SEM?",
+      "target": "b035"
+    },
+    {
+      "zh": "归档相机照片时，想按原始拍摄日期建文件夹，怎么避免把拷贝那天当成拍摄日？",
+      "en": "When archiving camera photos in folders by the original shooting date, how do I avoid using the copy date as the capture date?",
+      "target": null
+    },
+    {
+      "zh": "月底 23:59:59.640 的数据在相邻两份月报都没有，时间条件该怎么写？",
+      "en": "A record at 23:59:59.640 on the last day is absent from both adjacent monthly reports. How should I write the time condition?",
+      "target": "b011"
+    },
+    {
+      "zh": "镜头标定后中心尺寸很准，画面四角的格线还有点鼓，取图和验证有什么讲究？",
+      "en": "After lens calibration the center dimensions are accurate, but the grid lines still bulge at the corners. How should I capture and validate the calibration images?",
+      "target": "b027"
+    },
+    {
+      "zh": "同一个 PATCH 接口既要支持保留旧值，也要让人主动清空，客户端怎么区分这两种操作？",
+      "en": "The same PATCH endpoint has to let people keep an old value or deliberately clear it. How should the client distinguish these actions?",
+      "target": "b013"
+    },
+    {
+      "zh": "昵称输入框把一个家庭表情当成好多个字，怎么按人眼看到的个数来限长？",
+      "en": "The nickname field counts one family emoji as several characters. How do I limit the length based on what people see?",
+      "target": "b040"
+    },
+    {
+      "zh": "几十份 Markdown 的章节标题改名后，怎样批量找出已经失效的内部跳转？",
+      "en": "After renaming headings in dozens of Markdown files, how do I find broken internal links in bulk?",
+      "target": null
+    },
+    {
+      "zh": "串口助手里读数都对，可每一条中间总隔个空行，怎么去掉？",
+      "en": "The readings in my serial terminal are correct, but there's always a blank line between them. How do I get rid of it?",
+      "target": "b046"
+    },
+    {
+      "zh": "旧 DXF 有好多首尾重合的重复线段，怎么批量找出来又不误删相邻线？",
+      "en": "An old DXF has many duplicate segments with identical endpoints. How can I find them in bulk without accidentally deleting adjacent lines?",
+      "target": null
+    },
+    {
+      "zh": "跨夏令时回拨那天，本地时间有两个凌晨一点半，排班系统如何区分两次打卡？",
+      "en": "On the day the clocks go back for daylight saving, local time has two occurrences of 1:30 in the morning. How should the scheduling system distinguish the two clock-ins?",
+      "target": null
+    },
+    {
+      "zh": "网格检查器说 STL 有非流形边，怎么定位是哪几个面连错了？",
+      "en": "The mesh checker says the STL has non-manifold edges. How can I locate the incorrectly connected faces?",
+      "target": null
+    },
+    {
+      "zh": "离线网页升级了，新浏览器里正常，老用户打开却一直是上一版，应该检查哪里？",
+      "en": "The offline web app has been upgraded and looks right in a fresh browser, but returning users keep seeing the previous version. Where should I check?",
+      "target": "b042"
+    },
+    {
+      "zh": "数据库时间精度从秒升级到微秒以后，每月收尾会漏几笔，怎么划月界才稳妥？",
+      "en": "Since the database switched from seconds to microseconds, a few entries go missing at the end of each month. How should I define month boundaries?",
+      "target": "b011"
+    },
+    {
+      "zh": "脚本旁边就有 templates/daily.html，怎么保证从别的目录启动也能找到？",
+      "en": "The script has templates/daily.html right beside it. How can I make sure it finds the file when launched from another directory?",
+      "target": "b014"
+    },
+    {
+      "zh": "分析仪看脉冲一个没少，界面一忙主循环统计的转数就偏低，采集方式该怎么选？",
+      "en": "The analyzer sees every pulse, but the main loop reports too few rotations whenever the display gets busy. How should I choose a counting method?",
+      "target": "b021"
+    },
+    {
+      "zh": "原始文件里的短脉冲还在，画几百万个点时怎样少画一点又尽量不漏峰？",
+      "en": "The short pulses are in the raw file. With millions of points, how can I draw fewer of them without losing peaks?",
+      "target": "b006"
+    },
+    {
+      "zh": "称量时只有通风开着才不稳，我该先把软件平均次数调大吗？",
+      "en": "Weighing is unstable only with ventilation running. Should I increase the software averaging first?",
+      "target": "b023"
+    },
+    {
+      "zh": "同事给了一段特别长的终端录屏，怎么自动找出画面几乎没变化的区间？",
+      "en": "A colleague gave me a very long terminal screen recording. How can I automatically find intervals where the image barely changes?",
+      "target": null
+    },
+    {
+      "zh": "同事说把那列改成文本也没救回 00074，导入时是不是漏了什么？",
+      "en": "My colleague says switching the column to text didn't bring back 00074. Did we miss something during import?",
+      "target": "b007"
+    },
+    {
+      "zh": "扣掉背景之后有几个测量值小于零，一切到对数图就没了，怎么展示才合适？",
+      "en": "A few measurements are below zero after background subtraction and disappear on a log plot. What's a good way to display them?",
+      "target": "b036"
+    },
+    {
+      "zh": "画甘特图时，任务之间存在前后依赖，怎样找出会影响交付日期的那条路径？",
+      "en": "When drawing a Gantt chart with task dependencies, how do I identify the path that determines the delivery date?",
+      "target": null
+    },
+    {
+      "zh": "从两台电脑收来的 café.txt 肉眼一样，代码比较却不相等，怎么给文件名去重？",
+      "en": "The café.txt names from two computers look identical but compare unequal in code. How should I deduplicate the filenames?",
+      "target": "b041"
+    },
+    {
+      "zh": "每天第一次开称重模块，怎么根据空载记录决定等多久再清零？",
+      "en": "When I start the weighing module each day, how do I use the unloaded readings to decide how long to wait before zeroing?",
+      "target": "b024"
+    },
+    {
+      "zh": "同一段振动数据，现场仪器和电脑算出来的各个频率总差一个固定比例，需要改原始波形吗？",
+      "en": "For the same vibration data, every frequency on the computer differs from the instrument by a fixed factor. Do I need to change the raw waveform?",
+      "target": "b005"
+    },
+    {
+      "zh": "手按计数键一次，有时候台账加了三件，怎样才能一次只算一件？",
+      "en": "Sometimes one press of the tally button adds three items. How can I make one press count as one item?",
+      "target": "b022"
+    },
+    {
+      "zh": "工单列表一有人新增，往后翻页就把前一页最后几条又显示一遍，怎么解决？",
+      "en": "Whenever someone adds a ticket, turning the page shows the last few items from the previous page again. How can I fix that?",
+      "target": "b037"
+    },
+    {
+      "zh": "已有一组实验点，想估算曲线下的面积，但横坐标间距不一样，怎么算？",
+      "en": "I have experimental points and want to estimate the area under the curve, but the horizontal spacing is uneven. How do I calculate it?",
+      "target": null
+    },
+    {
+      "zh": "同一个连接器有两种塑壳高度，三维装配里怎样检查上盖会不会碰到较高那款？",
+      "en": "The same connector comes in two housing heights. How can I check in the 3D assembly whether the lid will hit the taller one?",
+      "target": null
+    },
+    {
+      "zh": "标签机打一张位置还准，连续打二十张就越印越靠下，应该校哪个尺寸？",
+      "en": "My label printer aligns the first label correctly but prints progressively lower over twenty labels. Which dimension should I calibrate?",
+      "target": null
+    },
+    {
+      "zh": "类定义没动，只调整生成器输出格式时构建总报缓存命中，该把哪些输入算进去？",
+      "en": "The class definitions stayed the same and I only adjusted the generator's output format, but the build always reports a cache hit. Which inputs should count?",
+      "target": "b016"
+    },
+    {
+      "zh": "SQL 查询连了三张表以后很慢，执行计划里从哪儿看出是哪次连接拖了后腿？",
+      "en": "A SQL query became slow after joining three tables. Where in the execution plan can I see which join is slowing it down?",
+      "target": null
+    },
+    {
+      "zh": "标定源明明是 1 kHz，进离线分析软件后峰值只剩 919 Hz 左右，怎么查？",
+      "en": "The reference is 1 kHz, yet the peak is only about 919 Hz in the offline analyzer. What should I check?",
+      "target": "b005"
+    },
+    {
+      "zh": "在 CAD 里是圆孔，存成 STL 再看像个多边形，怎样让孔壁更圆一些？",
+      "en": "The hole is round in CAD but looks polygonal after saving as STL. How can I make the bore rounder?",
+      "target": "b030"
+    },
+    {
+      "zh": "计时器在电脑一直开着时没问题，唤醒后却总要多等合盖的那段时间，问题出在哪儿？",
+      "en": "The timer works when the computer stays awake, but after waking I have to wait an extra interval equal to the time the lid was closed. What's going wrong?",
+      "target": "b002"
+    },
+    {
+      "zh": "想评估模型碰到从没见过的试件时准不准，同一件的多次读数在训练和测试中该怎么放？",
+      "en": "I want to assess accuracy on specimens the model has never seen. Where should repeated readings from a single specimen go in training and testing?",
+      "target": "b031"
+    },
+    {
+      "zh": "想用一个游标继续往前查历史记录，很多条创建时间都相同，只记上一页的时间够吗？",
+      "en": "I want a cursor to continue back through older records. Many have the same creation time. Is keeping only the time from the previous page enough?",
+      "target": "b037"
+    },
+    {
+      "zh": "500 线的编码器转一整圈读到 2000，这正常吗？",
+      "en": "Is it normal to get 2000 counts for one full turn of a 500-line encoder?",
+      "target": "b019"
+    },
+    {
+      "zh": "给机箱录环境噪声时，怎么区分录音里的声音是来自风扇还是硬盘？",
+      "en": "When recording ambient noise from a computer case, how can I distinguish the fan noise from the disk noise?",
+      "target": null
+    },
+    {
+      "zh": "明明有 sample_id，程序却说找不到，换到第二列就好了，可能漏看了什么？",
+      "en": "The program says sample_id is missing even though it's there. Moving it to the second column fixes it. What am I overlooking?",
+      "target": "b008"
+    },
+    {
+      "zh": "实验组和对照组样本数量不一样，想比较两组均值，怎么选统计检验？",
+      "en": "The treatment and control groups have different sample sizes. How should I choose a statistical test to compare the two means?",
+      "target": null
+    },
+    {
+      "zh": "前端表格重新排序后好像选中的还是第三行，已经不是原来的记录了，应该保存什么？",
+      "en": "After sorting the front-end table, it still seems to select the third row even though it's a different record. What should I store?",
+      "target": "b039"
+    },
+    {
+      "zh": "我勾了一个零件，筛选一下对勾就跑到别的零件上了，哪里该改？",
+      "en": "I checked one part, then applied a filter and the check mark moved to a different part. What should I change?",
+      "target": "b039"
+    },
+    {
+      "zh": "混淆矩阵里的数量看着都对，行列上标的类别却串了，怎么核对？",
+      "en": "The counts in the confusion matrix look right, but the row and column class names are mixed up. How can I check them?",
+      "target": "b034"
+    },
+    {
+      "zh": "串口一帧已经收全了，温度值占两个字节，协议没标高低位顺序，怎么用已知读数判断？",
+      "en": "I've received a complete serial frame. The temperature takes two bytes and the protocol doesn't state their order. How can I tell from a known reading?",
+      "target": null
+    },
+    {
+      "zh": "一个图是从插头插进去那边看的，一个图从焊脚这边看，核对一号脚时有什么可靠的参照？",
+      "en": "One drawing looks from the side where the plug goes in and the other from the solder pins. What are reliable reference points for checking pin one?",
+      "target": "b043"
+    },
+    {
+      "zh": "现场设备断网还能采样，本地存储至少要留多少才能扛住一天不联网？",
+      "en": "The field device keeps sampling offline. How much local storage should I reserve for a full day without connectivity?",
+      "target": null
+    },
+    {
+      "zh": "网络输入上下垫了灰条，输出的四个框坐标要按什么顺序还原到相机分辨率？",
+      "en": "The network input has gray bars above and below. In what order should I restore the four box coordinates to the camera resolution?",
+      "target": "b028"
+    },
+    {
+      "zh": "两个人同时改了工单的同一个字段，后保存的把先保存的盖掉了，怎么提示冲突？",
+      "en": "Two people changed the same ticket field and the later save overwrote the earlier one. How can I warn them about the conflict?",
+      "target": null
+    },
+    {
+      "zh": "服务器批量生成的 PDF，怎么确认拿到另一台没装中文字体的机器也能显示图题？",
+      "en": "How can I check that figure titles in server-generated PDFs will display on another machine without Chinese fonts installed?",
+      "target": "b012"
+    },
+    {
+      "zh": "一恢复网络，之前攒的读数全算到了同一分钟，趋势图该按哪个时间画？",
+      "en": "As soon as the network returns, all the accumulated readings count toward the same minute. Which time should drive the trend chart?",
+      "target": "b004"
+    },
+    {
+      "zh": "一条 CSV 记录里的说明可能占好几行，怎样才能按实际记录数做校验？",
+      "en": "The description in one CSV record can span several lines. How do I validate the actual record count?",
+      "target": "b010"
+    },
+    {
+      "zh": "每天定时跑日报都报找不到模板，我进项目目录手工跑又可以，怎么回事？",
+      "en": "The daily scheduled report always says the template is missing, but it works when I run it from the project directory. What's happening?",
+      "target": "b014"
+    },
+    {
+      "zh": "按键要区分单击、双击和长按，怎么安排事件才不会在双击前先报一次单击？",
+      "en": "A button must distinguish single, double and long presses. How do I arrange the events so a double press doesn't first trigger a single press?",
+      "target": null
+    },
+    {
+      "zh": "编码器慢慢转十圈刚好，转快了就少计而且每次少得不一样，怎么查漏在哪里？",
+      "en": "The encoder counts ten slow turns correctly, but at higher speed it undercounts by a different amount each time. How do I find where counts are being lost?",
+      "target": "b021"
+    },
+    {
+      "zh": "训练时给类别编了号，画分类结果矩阵时又按名字排了一遍，怎么保证图上的名字对应原来的编号？",
+      "en": "The classes were assigned IDs during training and sorted by name again for the classification matrix. How do I keep the chart names aligned with the original IDs?",
+      "target": "b034"
+    },
+    {
+      "zh": "两个采集端原文时间一模一样，导进来却固定差八个小时，先看哪一步？",
+      "en": "The two collectors show identical raw times, but after import they're always eight hours apart. Where should I look first?",
+      "target": "b003"
+    },
+    {
+      "zh": "每轮验证集的均值方差应该自己算一套，还是沿用这一轮训练时的？",
+      "en": "Should each validation subset compute its own means and variances or use those from training in that round?",
+      "target": "b032"
+    },
+    {
+      "zh": "只有增量编码器的小转台，断电时有人转过，重新开机怎样找回角度基准？",
+      "en": "Someone moved a small rotary stage with only an incremental encoder while the power was off. How can I recover its angular reference on startup?",
+      "target": null
+    },
+    {
+      "zh": "采集器怎么每运行七周左右就不再轮询，重启后又能撑差不多这么久？",
+      "en": "Why does the logger stop polling about every seven weeks and last about as long again after a restart?",
+      "target": "b001"
+    },
+    {
+      "zh": "打印一份双面小册子，页码要怎样重排才能对折装订后连续？",
+      "en": "How should I reorder pages for a double-sided booklet so the page numbers run consecutively after folding and binding?",
+      "target": null
+    },
+    {
+      "zh": "我把 PlotTools.js 改成 plottools.js 后版本控制没显示变更，怎样让构建机收到这次改名？",
+      "en": "I renamed PlotTools.js to plottools.js and version control shows no change. How do I get this rename to the build machine?",
+      "target": "b015"
+    },
+    {
+      "zh": "我想让同一批仿真任务在不同数量的进程下产生一致的随机样本，种子怎么分配？",
+      "en": "I want the same simulation jobs to generate identical random samples with different process counts. How should I assign seeds?",
+      "target": null
+    },
+    {
+      "zh": "电路板预览里能看到所有圆孔，怎么在导出数据里辨别哪个孔有镀层？",
+      "en": "I can see all the round holes in the board preview. How can I tell from the exported data which ones are plated?",
+      "target": null
+    },
+    {
+      "zh": "仪器导出的表格里用 -9999 表示缺测，求平均时怎样排除它又保留有效的负数？",
+      "en": "The instrument's table uses -9999 for missing measurements. How can I exclude it from the average while keeping valid negative numbers?",
+      "target": null
+    },
+    {
+      "zh": "换了开发板以后，发 0x55 量出来每位大约 17.4 微秒，比配置预期长一倍，先看哪项设置？",
+      "en": "After changing boards, each bit of 0x55 measures about 17.4 microseconds, twice as long as expected from the configuration. Which setting should I check first?",
+      "target": "b047"
+    },
+    {
+      "zh": "帧头里写了后面有多少字节，可读串口时连头都没收全，解析器这时该怎么办？",
+      "en": "The header says how many bytes follow, but a serial read didn't even return the full header. What should the parser do at that point?",
+      "target": "b048"
+    },
+    {
+      "zh": "模型里的圆弧转成三角网格后每段直边都很明显，导出时调哪两个精度参数？",
+      "en": "After converting model arcs to a triangle mesh, each straight segment is obvious. Which two precision settings should I adjust at export?",
+      "target": "b030"
+    },
+    {
+      "zh": "东八区页面把 01:00Z 那条记录显示成了下午五点，怎么定位？",
+      "en": "The UTC+8 page shows the 01:00Z record at five in the afternoon. How do I track this down?",
+      "target": "b003"
+    },
+    {
+      "zh": "同一张带方向信息的照片，一个工具会自动转正，另一个按原像素读，以前画的框还能用吗？",
+      "en": "For the same photo with orientation information, one tool rotates it automatically and the other reads the stored pixels. Can I reuse the old boxes?",
+      "target": "b025"
+    },
+    {
+      "zh": "二维轮廓一导入就整张放大 25.4 倍，是直接缩回去还是先查文件设置？",
+      "en": "A 2D outline gets enlarged by a factor of 25.4 on import. Should I scale it back directly or check the file settings first?",
+      "target": "b029"
+    },
+    {
+      "zh": "同一份工作簿里，第二个下拉框的选项要跟着第一个变化，怎么做？",
+      "en": "In a workbook, how can I make the choices in the second drop-down depend on the first?",
+      "target": null
+    },
+    {
+      "zh": "想给 tick32 写个从最大值跳到零的测试，跨过去的那次延时应该怎么算？",
+      "en": "I'm writing a test where tick32 jumps from its maximum to zero. How should I calculate the delay spanning that jump?",
+      "target": "b001"
+    },
+    {
+      "zh": "电子秤刚通电去皮，盘里什么也没放数字还一直涨，过一阵又好了，是什么情况？",
+      "en": "I tare the scale right after powering it on and the reading keeps rising with nothing on the pan, then settles down. What's going on?",
+      "target": "b024"
+    },
+    {
+      "zh": "供应商的 CSV 只有第一个字段名匹配不上，肉眼看不出差异，怎么排查？",
+      "en": "Only the first field name in the supplier's CSV fails to match, and I can't see any difference. How do I investigate?",
+      "target": "b008"
+    },
+    {
+      "zh": "导出清单里钻孔和铣槽分了两个文件，怎样在查看器里确认槽位没丢？",
+      "en": "Drilling and slot routing appear as two files in the export list. How do I confirm in the viewer that the slots are still there?",
+      "target": "b044"
+    },
+    {
+      "zh": "每天只存了中位数和样本量，月底还能精确算出整个月的中位数吗？",
+      "en": "If I've only saved the median and sample size each day, can I still calculate the exact median for the whole month?",
+      "target": "b033"
+    },
+    {
+      "zh": "每行尾巴抓到的是一组 0D 0A，为什么接收窗口看起来换了两次行？",
+      "en": "I captured one 0D 0A pair at the end of each line. Why does the receiving window look like it advanced twice?",
+      "target": "b046"
+    },
+    {
+      "zh": "串口一次回调有时只到半包，有时一下来了两包半，怎么按原来的消息拆开？",
+      "en": "Sometimes a serial callback receives half a packet and sometimes two and a half. How do I recover the original messages?",
+      "target": "b048"
+    },
+    {
+      "zh": "折线图图例有四十多项把曲线挡住了，怎么排成多列放到图外？",
+      "en": "The line chart has over forty legend entries that obscure the curves. How do I put them in multiple columns outside the plot?",
+      "target": null
+    },
+    {
+      "zh": "批量生成的 PDF 想在左侧显示能跳转的章节目录，生成时应该怎么加？",
+      "en": "I want batch-generated PDFs to have a clickable chapter outline on the left. How should I add that during generation?",
+      "target": null
+    },
+    {
+      "zh": "手上有一串带离群值的二维点，想稳妥地拟合一条直线，怎么选方法？",
+      "en": "I have a set of 2D points containing outliers and want a robust straight-line fit. How should I choose a method?",
+      "target": null
+    },
+    {
+      "zh": "样品编号在 CSV 里还好好的，用表格打开前面的零就没了，怎么保留？",
+      "en": "The sample IDs are fine in the CSV but lose their leading zeros in a spreadsheet. How can I keep them?",
+      "target": "b007"
+    },
+    {
+      "zh": "网页第一次说打印超时，再点一下却出来两张相同标签，怎样避免这种重复？",
+      "en": "The web page said the print request timed out, but clicking again produced two identical labels. How can we avoid this duplication?",
+      "target": "b018"
+    },
+    {
+      "zh": "电脑上导出的报告没问题，放进容器跑就只有汉字变成方块，缺了什么？",
+      "en": "Reports export correctly on my computer, but only the Chinese characters turn into boxes in the container. What's missing?",
+      "target": "b012"
+    },
+    {
+      "zh": "砝码没动，旁边风扇一开天平末位就乱跳，怎么判断是不是吹出来的？",
+      "en": "The reference mass hasn't moved, but the balance's last digits jump when a nearby fan starts. How can I tell if the draft is responsible?",
+      "target": "b023"
+    },
+    {
+      "zh": "波形放大就看得到毛刺，一缩到全程视图又没了，怎么让总览也看得见？",
+      "en": "A glitch shows up when I zoom in on the waveform and disappears in the full view. How can I keep it visible in the overview?",
+      "target": "b006"
+    },
+    {
+      "zh": "手动慢转九十度，软件显示已经转了一整圈，每次都正好多四倍，角度怎么换算？",
+      "en": "I turn the shaft slowly by hand through ninety degrees and the software says it's made a full revolution. It's always exactly four times too high. How should I convert to an angle?",
+      "target": "b019"
+    },
+    {
+      "zh": "搜索框输入的型号偶尔多一个连字符，想让近似的型号也能搜到，匹配规则怎么定？",
+      "en": "A model number typed into search sometimes has an extra hyphen. How should I set up matching so similar model numbers can be found too?",
+      "target": null
+    },
+    {
+      "zh": "仓库盘点时同一件物品有箱和件两种单位，怎样设计换算表才能避免重复统计？",
+      "en": "During inventory, the same product is counted in boxes and individual pieces. How can I design the conversion table to avoid double counting?",
+      "target": null
+    },
+    {
+      "zh": "总览图和各车间小图显示的类别不全一样，图例配色怎样才能前后一致？",
+      "en": "The overview and individual workshop charts don't contain exactly the same categories. How can I keep their legend colors consistent?",
+      "target": "b045"
+    },
+    {
+      "zh": "索引里同一个带重音的名字有时是单个字母，有时拆成字母和附加符号，匹配前该做什么？",
+      "en": "In the index, the same accented name sometimes uses a single letter and sometimes a letter plus a separate mark. What should I do before matching?",
+      "target": "b041"
+    },
+    {
+      "zh": "拍平面方格纸时中间是直线，越往画面边缘越弯，怎么把几何误差校回来？",
+      "en": "When I photograph flat graph paper, the lines are straight in the middle and increasingly curved near the edges. How can I correct the geometry?",
+      "target": "b027"
+    },
+    {
+      "zh": "做五折之前能不能先把整张特征表都标准化？",
+      "en": "Can I standardize the entire feature table before running five-fold validation?",
+      "target": "b032"
+    },
+    {
+      "zh": "手机竖拍的图在相册里好好的，套上原来的标注框就差了九十度，怎么修？",
+      "en": "Portrait photos from my phone look fine in the gallery, but the existing annotation boxes are ninety degrees off. How can I fix that?",
+      "target": "b025"
+    },
+    {
+      "zh": "位移台同一个坐标，从左边来和从右边来停的位置不一样，怎么量出差多少？",
+      "en": "The stage stops in different places at the same coordinate depending on whether it comes from the left or right. How can I measure the difference?",
+      "target": "b020"
+    },
+    {
+      "zh": "同一批数据按天和按班次汇总，周报里的中位数竟然变了，统计逻辑哪里有问题？",
+      "en": "When the same data is grouped by day versus by shift, the weekly median changes. What's wrong with the calculation?",
+      "target": "b033"
+    },
+    {
+      "zh": "天平放同一枚砝码在正中和四个角结果不一样，怎么记录偏载误差？",
+      "en": "The balance gives different readings for the same mass at the center and the four corners. How should I record the off-center loading error?",
+      "target": null
+    },
+    {
+      "zh": "连接器封装跟图册一比，尺寸都对，脚号却像镜子里反过来一样，该怎么对？",
+      "en": "The connector footprint dimensions match the catalog, but the pin numbers look mirrored. How do I compare them?",
+      "target": "b043"
+    },
+    {
+      "zh": "仪器导出来的 1,25 本来是一个小数，读表时总被拆开，参数该怎么设？",
+      "en": "The instrument exports 1,25 as a single decimal value, but the table reader keeps splitting it. How should I configure it?",
+      "target": "b009"
+    },
+    {
+      "zh": "DXF 里本来 50.8 毫米的边，换个软件打开只量到 2 毫米，是什么地方没对上？",
+      "en": "An edge that was 50.8 millimeters in the DXF measures only 2 millimeters in another program. What doesn't match?",
+      "target": "b029"
+    },
+    {
+      "zh": "一个零件测了十几个角度，随机拆分验证很好，拿全新的零件测却很差，数据怎么分合适？",
+      "en": "Each part is measured at a dozen angles. Random-split validation looks good, but performance on brand-new parts is poor. How should I split the data?",
+      "target": "b031"
+    },
+    {
+      "zh": "丝杠平台单向重复很准，一来一回就偏，做重复定位试验该怎样安排走位？",
+      "en": "The screw-driven stage repeats well in one direction but shifts after a round trip. How should I plan motion for a repeatability test?",
+      "target": "b020"
+    },
+    {
+      "zh": "补打标签和上次没收到回执自动重试，队列怎么判断这回到底要不要新建任务？",
+      "en": "For a deliberate label reprint versus an automatic retry after a missing acknowledgement, how should the queue decide whether to create a new job?",
+      "target": "b018"
+    },
+    {
+      "zh": "文献管理器里同一篇文章有预印本和正式发表版，怎么合并条目同时保留两份附件？",
+      "en": "My reference manager has both the preprint and the published version of one paper. How can I merge the entries while keeping both attachments?",
+      "target": null
+    },
+    {
+      "zh": "双目相机已经各自拍好标定图，左右两个镜头之间的相对位置怎么求？",
+      "en": "Each camera in a stereo pair has captured its calibration images. How do I obtain the relative position of the two lenses?",
+      "target": null
+    },
+    {
+      "zh": "同一个前端模块在 Windows 上能导入，Linux 流水线却说没有，文件本身就在仓库里，先查什么？",
+      "en": "The same front-end module imports on Windows but is missing in Linux CI even though the file is in the repository. What should I check first?",
+      "target": "b015"
+    },
+    {
+      "zh": "一条曲线跨好几个数量级还要过零，纵坐标怎么选才能把符号也看清？",
+      "en": "A curve spans several orders of magnitude and crosses zero. How can I choose a vertical scale that also makes the sign clear?",
+      "target": "b036"
+    },
+    {
+      "zh": "检测表一共三百条，脚本却多读了十几条，都是备注里敲过回车的，怎么办？",
+      "en": "There are three hundred entries in the inspection sheet, but the script reads a dozen extra, all involving comments with line breaks. What should I do?",
+      "target": "b010"
+    },
+    {
+      "zh": "离线网页里填了几条新记录，怎么等网络恢复后自动上传并显示每条的同步进度？",
+      "en": "I entered several new records in an offline web app. How do I upload them automatically when the network returns and show the sync progress of each?",
+      "target": null
+    },
+    {
+      "zh": "白纸根本没动，灯光一调暗相机里就有横纹往下跑，怎么定位原因？",
+      "en": "The paper is completely still, but when I dim the lamp, horizontal stripes move down the camera image. How can I find the cause?",
+      "target": "b026"
+    },
+    {
+      "zh": "笔记本睡了一觉，回来发现倒计时几乎没动，这种提醒怎么做才准？",
+      "en": "My laptop went to sleep and the countdown barely changed when I came back. How do I make this kind of reminder accurate?",
+      "target": "b002"
+    },
+    {
+      "zh": "生成代码的模板明明改过了，为什么非要清一次构建目录才能看到变化？",
+      "en": "The code generation template changed. Why do I have to clean the build directory to see the difference?",
+      "target": "b016"
+    },
+    {
+      "zh": "报表隐藏一个系列后其他曲线全换颜色了，怎么让同一台设备始终用同一种颜色？",
+      "en": "When I hide a series in the report, all the other curves change color. How can I keep each device on the same color?",
+      "target": "b045"
+    },
+    {
+      "zh": "实时看板里，有些采样点迟到了两分钟，已经出过的分钟统计还能怎么补？",
+      "en": "Some samples in our live dashboard arrive two minutes late. How can we reconcile the minute totals we've already published?",
+      "target": "b004"
+    },
+    {
+      "zh": "拍摄台换成脉冲调光以后画面一条亮一条暗，怎样试曝光能减轻条带？",
+      "en": "Since the imaging bench switched to pulsed dimming, alternating light and dark bands appear. What exposures should I try to reduce them?",
+      "target": "b026"
+    },
+    {
+      "zh": "每个文件名都有版本号，按名字排序时 v10 跑到 v2 前面，怎么按实际版本先后排列？",
+      "en": "Every filename has a version number. Sorting by name puts v10 before v2. How can I put them in actual version order?",
+      "target": null
+    },
+    {
+      "zh": "新的 Service Worker 已经装好了，原来开着的标签页还在用旧首页，更新流程怎么安排？",
+      "en": "The new Service Worker is installed, but tabs that were already open still use the old home page. How should I organize the update flow?",
+      "target": "b042"
+    },
+    {
+      "zh": "从旧项目迁移来的单元测试只在并行执行时失败，怎样查出是哪些用例共用了临时文件？",
+      "en": "Unit tests migrated from an older project fail only in parallel. How can I find which cases share temporary files?",
+      "target": null
+    },
+    {
+      "zh": "板子上的长圆安装孔在设计里有，钻孔预览里全没了，圆孔倒是正常，先找什么？",
+      "en": "The board's oblong mounting holes are in the design but missing in the drill preview, while round holes are fine. What should I look for first?",
+      "target": "b044"
+    },
+    {
+      "zh": "机械按钮松手那一下也会冒出一串跳变，又得支持连续快按，判断有效按次有什么办法？",
+      "en": "The mechanical button produces a burst of transitions on release, and it also has to allow rapid presses. How can I recognize valid presses?",
+      "target": "b022"
+    },
+    {
+      "zh": "我已经有混淆矩阵了，要算某一类的召回率，分母到底该取哪些格子？",
+      "en": "I already have a confusion matrix. Which cells should go into the denominator for one class's recall?",
+      "target": null
+    },
+    {
+      "zh": "列表里的长标题截断后，连在一起的表情经常被切掉一半，怎样安全地取前十个字符？",
+      "en": "When long titles are shortened in the list, joined emoji often get cut in half. How can I safely take the first ten characters?",
+      "target": "b040"
+    },
+    {
+      "zh": "两头都设成 115200 还是乱码，想用示波器确认板子发出来的实际速率，怎么测？",
+      "en": "Both ends are set to 115200 and I still see garbled text. How can I use an oscilloscope to check the actual rate from the board?",
+      "target": "b047"
+    },
+    {
+      "zh": "重复测量的次数增加了，点还是那么散，误差棒怎么反倒短了？",
+      "en": "I increased the number of repeated measurements. The points are just as scattered, so why did the error bars get shorter?",
+      "target": "b035"
+    },
+    {
+      "zh": "只改了一行，换台电脑提交就整页飘红，怎么判断哪些是真改动？",
+      "en": "I edited one line and submitted from another computer, and now the whole page is marked as changed. How do I tell what's real?",
+      "target": "b017"
+    },
+    {
+      "zh": "拿到一份长得像 A7;1,25;4,50 的测量记录，如何确认读进来的列和值都对？",
+      "en": "I received measurements that look like A7;1,25;4,50. How do I confirm the columns and values are being read correctly?",
+      "target": "b009"
+    },
+    {
+      "zh": "编辑标题时没碰备注，提交后原来的备注怎么也被删了？",
+      "en": "I didn't touch the remarks while editing the title. Why did submitting the change erase them too?",
+      "target": "b013"
+    },
+    {
+      "zh": "搜索框快速敲完一串字，联想词先是对的又退回刚开头那几个字，怎么回事？",
+      "en": "I type a phrase quickly, and the suggestions look right at first but then revert to the opening characters. What's happening?",
+      "target": "b038"
+    },
+    {
+      "zh": "检测程序处理方图挺准，换成宽图，画回原图的框就整体往下偏，哪里容易算错？",
+      "en": "The detector works on square images. With wide ones, the boxes shift downward when drawn on the original. Where might the calculation go wrong?",
+      "target": "b028"
+    },
+    {
+      "zh": "已经删空了搜索词，上一次查的候选项过一会儿又冒出来，怎么挡住？",
+      "en": "I already cleared the search field, but suggestions from the last lookup reappear a moment later. How can I prevent that?",
+      "target": "b038"
+    }
+  ]
+}
