@@ -1,20 +1,26 @@
 # Better Personal RAG
 
-**[English](README.md)**  ·  [快速试用](#只用-python-试一次)  ·  [试一次入库](#试一次入库)  ·  [实测评分](#检索成绩单)  ·  [接入 Codex](#接入-codex)  ·  [CLI 与 JSON](#检索与扩展)  ·  [隐私与限制](#隐私与限制)
+**[English](README.md)** · [快速试用](#只用-python-试一次) · [已有笔记](#怎样使用已有笔记) · [接入 Codex](#接入-codex) · [CLI 与 JSON](#检索与扩展) · [实测成绩](#检索成绩单) · [隐私](#隐私与限制)
 
-**给 AI 编程助手用的随身 Markdown 知识库。** 把项目里的决策、验证过的解决办法和能复用的小段代码留在一个文件夹里。换电脑后，Agent 可以按语义、型号、说话人或日期检索，还能查到原始依据和当时有效的版本。
+**给 AI 编程助手用的轻量级个人知识库。** 把解决办法、验证结果和能运行的示例放在一起。下个项目遇到同样的问题时，Agent 能找回原始依据，核对当时谁做了决定、现在还适不适用。
 
-只装 Python 就能写入和查询。这套个人 RAG（检索增强生成）工具负责检索和提供证据。需要语义检索时，再加上 [Basic Memory](https://pypi.org/project/basic-memory/1.1.0/) 和一个用 CPU 跑的英文小模型。[配套 Codex Skill](skills/better-personal-rag/SKILL.md) 负责指导 Agent 在开工时查旧项目、交付时保存经验。回答由你接入的 Agent 生成。
+- **离线就能用。** 有 Python 3.11 或更新版本就能入库和检索，无需账号、额外安装包、模型或常驻服务。
+- **复制一个文件夹就能迁移。** Markdown 笔记、原始依据和示例一起带走。使用语义检索时，在新电脑上[重建索引](#换电脑或移动硬盘)。
+- **跨项目复用。** [Codex Skill](skills/better-personal-rag/SKILL.md) 指导助手在开工时查资料、交付前整理经验。其他助手可调用 JSON 命令行接口。[本地语义检索](#加上本地语义检索)按需安装。
 
-| 模拟项目题 Top 3 | Python 接口题 Top 3 | 全部正例 Top 3 | 预热后单查中位数 |
+| 模拟项目题 Top 3 | Python 接口题 Top 3 | 全部有目标的问题 Top 3 | 预热单查中位数 |
 | ---: | ---: | ---: | ---: |
 | **93.6%** · 206/220 | **61.1%** · 88/144 | **80.8%** · 294/364 | **275 毫秒** |
 
-以上是启用可选语义引擎后的**目标页检索成绩**。4,096 页混合库，预写英文问句搭配完整中文原问。对比同库的纯向量基线，364 道有目标的题里，首条命中多 32 道，前三命中多 13 道。Windows 离线测试通过 **62/62** 项。[评分依据和限制](#检索成绩单) · [实测数据](bench/results.json)
+[Windows 上的 4,096 页实测](#检索成绩单)采用预写英文问句和中文原问，启用了可选语义引擎。直接用中文问同一批问题，前三命中率为 **40.4%**。[查看中英文查法](#中英文怎么搜)
 
 ## 只用 Python 试一次
 
-在 GitHub 上选 **Code → Download ZIP** 并解压，或者克隆仓库。进入含 `bpr.py` 的目录，打开终端。使用 Python 3.11 或更新版本，如果系统命令是 `python3`，把下文的 `python` 换成 `python3`。演示无需账号、安装依赖或下载模型，也不会修改 Agent 配置。
+**“导出 CSV 要带 BOM，这件事是我同意的，还是 Agent 自己提的？”** 演示里，Agent 先建议保留字节序标记（BOM），用户采纳，后来又修改了给 API 的导出规则。三条记录各自保留说话人、时间和来源。
+
+![1 月 1 日 Agent 建议保留 BOM，1 月 2 日用户采纳，1 月 5 日用户改为 API 导出不带 BOM](docs/decision.svg)
+
+在 GitHub 选择 **Code → Download ZIP** 并解压，或克隆仓库。在含 `bpr.py` 的目录打开终端。如果系统用 `python3` 启动 Python 3.11 或更新版本，请替换下文的 `python`。演示会在独立目录创建五条虚构笔记，保留你现有的 Agent 配置。
 
 ```sh
 python -I -B bpr.py --library ../bpr-demo init --demo
@@ -22,9 +28,9 @@ python -I -B bpr.py --library ../bpr-demo --brief recall --speaker user --kind d
 python -I -B bpr.py --library ../bpr-demo --brief recall --speaker user --as-of 2025-01-03
 ```
 
-**导出的 CSV 究竟要不要带字节序标记（BOM）？** 第一次查询返回 `demo-v2`，现在给 API 的文件不带 BOM。第二次把时间拨回 1 月 3 日，返回 `demo-v1`，当时用户同意保留 BOM。下面是这段虚构的决策历史。
+第一条查询返回 `demo-v2`，现在给 API 的文件不带 BOM。第二条返回 `demo-v1`，1 月 3 日生效的规则是保留 BOM。最初的建议始终归在 Agent 名下。
 
-![1 月 1 日 Agent 建议保留 BOM，1 月 2 日用户采纳，1 月 5 日用户改为 API 导出不带 BOM](docs/decision.svg)
+再用三条命令查看版本链、查找当前没有有效采纳记录的建议，并读回一段 Python 示例及其依据。
 
 ```sh
 python -I -B bpr.py --library ../bpr-demo chain demo-v2
@@ -32,9 +38,22 @@ python -I -B bpr.py --library ../bpr-demo --brief recall --kind suggestion --unc
 python -I -B bpr.py --library ../bpr-demo show demo-utf8 --evidence
 ```
 
-原建议的说话人始终是 Agent。曾经的采纳记录仍可查到，但已经失效。最后一条命令会展示读取 UTF-8 的原始依据和最小 Python 示例，不会执行示例代码。
+最后一条命令展示 UTF-8 读取示例和来源，不会执行代码。
 
 > 正式使用时，请另建空库。程序、个人资料和本机运行环境分开放置。下文的示例目录都可以换成自己的路径。
+
+## 怎样使用已有笔记
+
+**原来的文件照常编辑。** Better Personal RAG 把选中的片段存入独立的 Markdown 库，用清单核对内容。它不会直接给已有目录建索引。请对新目录执行 `init`。直接修改库内已登记的文件会导致校验失败。
+
+| 手头有什么 | 怎么用 |
+| --- | --- |
+| 已有 Markdown 笔记或项目目录 | 挑出能证明结果的几行，连同来源和可选示例[整理入库](#试一次入库)。原目录仍可自由编辑。 |
+| PDF、PPT 或 Word 文档 | 先提取允许留存的文本片段。命令行读取 UTF-8 文本，未内置文档转换或 OCR。 |
+| 桌面笔记软件或 MCP 客户端 | 继续用原来的编辑器。当前版提供命令行、JSON 输出和 Codex Skill，未内置笔记编辑器、文件夹监听或 MCP 服务。 |
+| 中文笔记和英文文档 | 离线时可以[按中文原词查找](#中英文怎么搜)。使用语义检索时，让 Agent 写简短英文问句，同时保留关键中文原词。 |
+
+工作文件与归档记录分开保存。验证结果有变化时，新增一个版本，以后仍能追溯旧结论和当时的依据。
 
 ## 试一次入库
 
@@ -45,6 +64,29 @@ python -I -B examples/capture.py
 ```
 
 预期看到 `saved_local` 和 `speaker: Agent`。保存自己的经验前，先[创建个人库](#创建个人库)，再按[草稿格式](skills/better-personal-rag/references/capture.md)准备证据。未安装 Skill 时，把参考文档里的 `python -I -B -X utf8 "<BPR_KB_PATH>"` 整段换成 `python -I -B -X utf8 bpr.py --library ../my-library` 即可。草稿要放在仓库外。
+
+<details>
+<summary>把已有 Markdown 中的一次验证结果存进个人库</summary>
+
+先[创建空库](#创建个人库)。假设 `../sample-project` 是单独的项目目录，验证输出位于 `checks/export.md` 第 12 至 15 行。原项目文件仍然可以继续编辑。
+
+1. 对照[完整草稿格式](skills/better-personal-rag/references/capture.md)在仓库外准备私有的 `../draft.json`，其中 `proof` 填 `[{"file":"checks/export.md","first":12,"last":15}]`。代码获准留存时才填写 `example`。
+2. 预览将保存的片段、目标库和说话人。这一步不会创建记录。
+
+```sh
+python -I -B bpr.py --library ../my-library preview ../draft.json --root ../sample-project
+```
+
+3. 确认内容和权限后，把 `PREVIEW_TOKEN` 换成预览返回的指纹。保存后，把 `RECORD_ID` 换成返回的记录 ID。
+
+```sh
+python -I -B bpr.py --library ../my-library save ../draft.json --root ../sample-project --token PREVIEW_TOKEN
+python -I -B bpr.py --library ../my-library show RECORD_ID --evidence
+```
+
+这条记录归在 Agent 归纳下。请核对读回的笔记和来源片段。输入有变化时需重新预览。需要保留用户原话时，另走[原话登记流程](skills/better-personal-rag/references/provenance.md)。
+
+</details>
 
 ## 为什么适合跨项目复用
 
@@ -60,10 +102,12 @@ python -I -B examples/capture.py
 
 ## 需要装多少东西
 
+这里的个人 RAG（检索增强生成）由两部分组成。Better Personal RAG 负责检索有依据的记录，你接入的 Agent 负责生成回答。
+
 | 使用方式 | 本机运行什么 | 开销 |
 | --- | --- | --- |
 | **便携查询和归档** | Python 标准库、Markdown、JSON、文本证据 | 零额外依赖，无常驻进程。支持原文、元数据、标识符和中文词组检索。 |
-| **语义检索** | Basic Memory 1.1.0、FastEmbed 0.10.0、量化 BGE-small-en-v1.5、SQLite | 首次需要联网。实测虚拟环境和模型文件合计约 349 MiB，另计 Python、下载缓存和各库索引。 |
+| **语义检索** | [Basic Memory 1.1.0](https://pypi.org/project/basic-memory/1.1.0/)、FastEmbed 0.10.0、量化 BGE-small-en-v1.5、SQLite | 首次需要联网。实测虚拟环境和模型文件合计约 349 MiB，另计 Python、下载缓存和各库索引。 |
 | **连续工作时预热** | 手动让同一套引擎留在内存里 | 本次实测就绪工作集约 438.4 MiB。需要腾出内存时可以随时停止。 |
 | **Agent 自动复用** | 可选的 Codex Skill 和一小段带标记的配置 | 两种检索模式都能用。接入的 Agent 有自己的费用和数据处理方式。 |
 
@@ -170,13 +214,22 @@ print([[hit["id"] for hit in item["results"]] for item in json.loads(result.stdo
 
 预期分别返回 `demo-v2` 和 `demo-sort`。集成时请同时读标准错误输出。缺少模型时，自动检索可能只做文字匹配并给出警告。退出码为零且结果为空，仍可能是同义改写没有匹配到原词。可以按[检索参考](skills/better-personal-rag/references/retrieval.md)增加筛选条件，照[归档草稿](skills/better-personal-rag/references/capture.md)接入写入流程，用[记录规则](skills/better-personal-rag/references/provenance.md)保留说话人与版本关系。写入前先 `preview` 再 `save`。草稿、源文件、库或版本变化后，旧的预检指纹失效。存储格式保留了中文角色名和目录，命令行也支持英文筛选别名。
 
-**中文怎么查。** 证据保留原语言，Agent 写简短的英文摘要，方便默认英文小模型检索。中文提问时，让 Agent 用英文主问题配合 `--term` 保留关键原词。直接输入纯中文时走本地词组匹配，命令行本身不翻译。
+### 中英文怎么搜
+
+证据保留原语言。记得原词时，离线检索就能找到对应笔记。下面两条命令都应该命中 `demo-sort`。
 
 ```sh
+python -I -B bpr.py --library ../bpr-demo --brief recall "文件名中的序号" --mode literal
 python -I -B bpr.py --library ../bpr-demo --brief recall "Sort files by numeric suffix" --term "文件名中的序号"
 ```
 
+第一条直接查中文标题。第二条给英文语义模型一个英文问句，同时用 `--term` 保留中文线索。没有安装模型时，自动模式仍可按文字匹配。
+
+只记得大意时，让 Agent 改写成英文问句，用 `--term` 带上型号、数值和单位。命令行不会自行翻译。[混合库实测](#检索成绩单)中，直接用中文提问时，项目经验题有 147/220 命中前三，英文接口题为 0/144。
+
 ## 检索成绩单
+
+**[原始记录](bench/results.json)** · 在 364 道指定目标页的问题中，英文问句配中文原问的首条命中数比同库纯向量基线多 32 道，前三命中数多 13 道。Windows 离线回归通过 **62/62** 项。
 
 **分数怎么算。** 在同一份 4,096 页的库里检索 510 道不同的问题。364 道各有一个指定目标，另有 146 道没有标注答案。首条和前三命中按目标页 ID 计算。MRR@4 是前四名内目标排名倒数的均值，越高表示目标越靠前。364 道正例对应 316 个不同目标，目标未进前四则倒数计零。没有标注目标的题，在混合库中仍可能有相关材料，单独统计返回空结果的比例。即使找到了另一篇有用资料，也可能不命中指定 ID。
 
@@ -194,7 +247,7 @@ python -I -B bpr.py --library ../bpr-demo --brief recall "Sort files by numeric 
 | 项目经验题 | 220 | 85.0% (187/220) | 93.6% (206/220) | 63.3% (62/98) |
 | Python 接口题 | 144 | 47.2% (68/144) | 61.1% (88/144) | 50.0% (24/48) |
 
-**加中文原词有什么用。** 和仅用英文相比，整体前三命中持平，未标注目标的题多留空 20 道。直接输入中文时，项目题有 147/220 进入前三，英文接口题为 0/144。查英文资料时，建议先让 Agent 改写成英文。
+**中文提示词的影响。** 和仅用英文相比，整体前三命中率相同。无指定目标的问题中，多了 20 道没有返回候选。[中英文查询示例](#中英文怎么搜)展示了两种问法。
 
 这是项目自测，部分题集参与过开发。相近问题可能有多篇可用资料，有些问题也共享目标。语料包括 172 篇虚构项目经验、1,812 条本机 CPython 接口说明和 2,112 条本机依赖包文档。较短的 API 说明更难检索。实际使用时请核对原文，特别是带 `review_required` 的候选。
 

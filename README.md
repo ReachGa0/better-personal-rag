@@ -1,20 +1,26 @@
 # Better Personal RAG
 
-**[简体中文](README.zh-CN.md)**  ·  [Try it](#try-it-with-just-python)  ·  [Save a finding](#save-a-finding)  ·  [Scores](#retrieval-scorecard)  ·  [Codex](#connect-codex)  ·  [CLI & JSON](#search-and-extend)  ·  [Privacy](#privacy-and-limits)
+**[简体中文 · 轻量级个人知识库指南](README.zh-CN.md)** · [Quick start](#try-it-with-just-python) · [Existing notes](#using-existing-notes) · [Codex](#connect-codex) · [CLI & JSON](#search-and-extend) · [Benchmarks](#retrieval-scorecard) · [Privacy](#privacy-and-limits)
 
-**Portable Markdown memory for AI coding agents.** Keep project decisions, verified fixes and small working examples in a folder you can take to your next machine. Search by meaning, identifier, speaker or date. Follow an answer back to its source, including the version that was in force at the time.
+**A lightweight personal knowledge base for AI coding agents.** Keep a verified fix, the test that proved it and a working code example together. When the same bug turns up in another project, your agent can find the original evidence and check which decision still applies.
 
-Use it as a local knowledge base for personal retrieval-augmented generation (RAG). The Python CLI handles capture and lookup. For semantic search, add [Basic Memory](https://pypi.org/project/basic-memory/1.1.0/) and a small CPU embedding model. A [Codex skill](skills/better-personal-rag/SKILL.md) teaches the agent when to look up prior work and how to save a reusable finding before handoff. Your agent writes the answer.
+- **Local-first and offline.** Python 3.11+ is enough to save and search notes. No server, extra packages, account or model required.
+- **Carry one Markdown folder.** Copy your notes, sources and examples together. If you use semantic search, [rebuild the index](#move-your-library) on the new machine.
+- **Reuse project experience.** A [Codex skill](skills/better-personal-rag/SKILL.md) helps your agent look up earlier work and save new findings. Other agents can call the JSON CLI. [Local semantic search](#add-local-semantic-search) is optional.
 
-| Project scenarios · Top 3 | Python API docs · Top 3 | All labeled queries · Top 3 | Warm CLI median |
+| Fictional project cases · Top 3 | Python API · Top 3 | All labeled queries · Top 3 | Warm CLI median |
 | ---: | ---: | ---: | ---: |
 | **93.6%** · 206/220 | **61.1%** · 88/144 | **80.8%** · 294/364 | **275 ms** |
 
-**Retrieval with the optional semantic engine** on 4,096 notes. Queries used prewritten English wording and the original Chinese question. On the same 364 labeled questions, BPR found 32 more targets at rank 1 and 13 more in the top 3 than the vector-only baseline. **62/62** offline tests passed on Windows. [Scores and limits](#retrieval-scorecard) · [Raw results](bench/results.json)
+The [4,096-note benchmark on Windows](#retrieval-scorecard) used the optional semantic engine with prewritten English queries and Chinese hints. The same questions in Chinese alone reached **40.4%** overall. [See both query styles](#search-in-chinese-and-english).
 
 ## Try it with just Python
 
-Choose **Code → Download ZIP** and extract it, or clone this repository. Open a terminal in the directory containing `bpr.py`. Use Python 3.11 or newer. Substitute `python3` if needed. No account, package install, model download or profile change is needed for this demo.
+**Did I approve that CSV format, or did the agent just suggest it?** In the demo, an agent proposes a byte order mark (BOM), the user approves it, then changes the rule for an API client. Each statement keeps its own speaker, date and source.
+
+![January 1 agent proposal for a BOM, January 2 user acceptance, January 5 user revision to omit the BOM for the API](docs/decision.svg)
+
+Choose **Code → Download ZIP** and extract it, or clone this repository. Open a terminal in the folder containing `bpr.py`. Use `python3` if that is your Python 3.11+ command. The demo creates a separate folder with five fictional notes and leaves your agent profile alone.
 
 ```sh
 python -I -B bpr.py --library ../bpr-demo init --demo
@@ -22,9 +28,9 @@ python -I -B bpr.py --library ../bpr-demo --brief recall --speaker user --kind d
 python -I -B bpr.py --library ../bpr-demo --brief recall --speaker user --as-of 2025-01-03
 ```
 
-**Should the CSV export include a byte order mark?** The first lookup finds `demo-v2`, which says to omit it for the API client. The second goes back to January 3 and finds `demo-v1`, when it was still required. Here is the fictional history behind both results.
+The first lookup returns `demo-v2`. The API export now omits the BOM. The second returns `demo-v1`, the decision in effect on January 3. Both decisions link back to the user. The original suggestion still belongs to the agent.
 
-![January 1 agent proposal for a BOM, January 2 user acceptance, January 5 user revision to omit the BOM for the API](docs/decision.svg)
+Inspect the revision chain, check proposals without current approval and read a small Python example with its evidence.
 
 ```sh
 python -I -B bpr.py --library ../bpr-demo chain demo-v2
@@ -32,9 +38,22 @@ python -I -B bpr.py --library ../bpr-demo --brief recall --kind suggestion --unc
 python -I -B bpr.py --library ../bpr-demo show demo-utf8 --evidence
 ```
 
-The proposal keeps its agent attribution. Its old approval is no longer current. The last command opens the registered source and a small Python example for reading UTF-8. It never executes the example.
+The last command shows the UTF-8 example and its source without executing any code.
 
 > Start real work in a separate, empty folder. Keep the checkout, your private library and the machine-local runtime separate. Replace the example paths throughout these instructions with your own.
+
+## Using existing notes
+
+**Keep editing your existing files where they are.** Better Personal RAG stores selected excerpts in its own Markdown library and verifies each saved copy against a manifest. It does not index an existing folder in place. Point `init` at a new folder. Editing registered files in place breaks verification.
+
+| If you have… | How to use it |
+| --- | --- |
+| A Markdown notebook or project folder | Pick the lines that document a result. [Save a finding](#save-a-finding) with its source and optional example. The original folder stays editable. |
+| PDFs, slides or Word documents | First extract an authorized text excerpt. The CLI reads UTF-8 evidence and has no built-in document converter or OCR. |
+| A desktop notes app or an MCP client | Keep your editor. This release provides a CLI, JSON output and a Codex skill. It has no note editor, folder watcher or built-in MCP server. |
+| Chinese notes and English documentation | [Search the original words](#search-in-chinese-and-english) offline. For semantic search, have your agent write a short English query and preserve important Chinese wording. |
+
+For a live project, keep the working files separate from the saved record. When a finding changes, add a revision so earlier evidence stays available.
 
 ## Save a finding
 
@@ -45,6 +64,29 @@ python -I -B examples/capture.py
 ```
 
 Look for `saved_local` and `speaker: Agent`. For a real project, [create your library](#create-your-library) and follow the [draft format](skills/better-personal-rag/references/capture.md). If you have no installed skill, replace the whole `python -I -B -X utf8 "<BPR_KB_PATH>"` prefix in any reference with `python -I -B -X utf8 bpr.py --library ../my-library`. Keep drafts outside the repository.
+
+<details>
+<summary>Save a result from an existing Markdown file</summary>
+
+[Create an empty library](#create-your-library) first. Suppose the verified output is on lines 12–15 of `checks/export.md` in a separate project called `../sample-project`. Keep editing that project as usual.
+
+1. Prepare a private `../draft.json` using the [complete draft format](skills/better-personal-rag/references/capture.md). Set `proof` to `[{"file":"checks/export.md","first":12,"last":15}]`. Add `example` only if the code is safe to retain.
+2. Preview the exact excerpts, destination and attribution. Review them before saving. The preview does not create a record.
+
+```sh
+python -I -B bpr.py --library ../my-library preview ../draft.json --root ../sample-project
+```
+
+3. If the preview is correct, replace `PREVIEW_TOKEN` with the returned token. Replace `RECORD_ID` with the ID from the save result.
+
+```sh
+python -I -B bpr.py --library ../my-library save ../draft.json --root ../sample-project --token PREVIEW_TOKEN
+python -I -B bpr.py --library ../my-library show RECORD_ID --evidence
+```
+
+The saved note is an agent summary. Check the readback and the source excerpt. Changing the input requires a new preview. A user's exact words follow the separate [quotation workflow](skills/better-personal-rag/references/provenance.md).
+
+</details>
 
 ## Why use it across projects?
 
@@ -60,10 +102,12 @@ These are pass counts for the [regression suite](tests/test_local.py). All 62 ch
 
 ## Choose how much to install
 
+For local retrieval-augmented generation (RAG), the CLI retrieves evidence from your library. Your agent writes the answer. You can use the same folder for simple offline lookup or as agent memory across projects.
+
 | You want | What runs locally | What it costs |
 | --- | --- | --- |
 | **Portable lookup and capture** | Python standard library, Markdown, JSON and text excerpts | No extra packages or resident process. Exact text, metadata, identifiers and Chinese term matching. |
-| **Semantic search** | Basic Memory 1.1.0, FastEmbed 0.10.0, quantized BGE-small-en-v1.5 and SQLite | Initial network download. About 349 MiB for the observed virtual environment and model files, before Python itself, installer caches and indexes. |
+| **Semantic search** | [Basic Memory 1.1.0](https://pypi.org/project/basic-memory/1.1.0/), FastEmbed 0.10.0, quantized BGE-small-en-v1.5 and SQLite | Initial network download. About 349 MiB for the observed virtual environment and model files, before Python itself, installer caches and indexes. |
 | **Faster repeated queries** | The same semantic engine, kept warm on demand | About 438.4 MiB of worker memory when ready in the reported run. Stop it whenever you need the memory. |
 | **Agent workflow** | An optional Codex skill plus a marked section in your profile | Works with either search mode. Your chosen agent may have separate costs and data policies. |
 
@@ -170,13 +214,22 @@ print([[hit["id"] for hit in item["results"]] for item in json.loads(result.stdo
 
 Expected IDs are `demo-v2` and `demo-sort`. Read stderr as well as stdout. Without the model, automatic search can fall back to text matching and emit a warning. A paraphrase can then return an empty list with exit code zero. Use [the search reference](skills/better-personal-rag/references/retrieval.md) to add filters, [the draft example](skills/better-personal-rag/references/capture.md) to implement a writer, and [the schema guide](skills/better-personal-rag/references/provenance.md) to preserve speaker and revision semantics. Run `preview` before `save`. A changed draft, source, library or version invalidates the preview token. The portable schema retains Chinese role labels and folder names. English filter aliases work at the CLI.
 
-**Language strategy.** Keep evidence in its original language. The agent writes a short English summary for the English embedding model. For a Chinese question, use an English question plus `--term` with distinctive original words. Raw Chinese uses local character matching. The CLI does not translate queries on its own.
+### Search in Chinese and English
+
+Keep evidence in its original language. A Chinese phrase copied from a source can be enough for offline search. Both examples below should find `demo-sort`.
 
 ```sh
+python -I -B bpr.py --library ../bpr-demo --brief recall "文件名中的序号" --mode literal
 python -I -B bpr.py --library ../bpr-demo --brief recall "Sort files by numeric suffix" --term "文件名中的序号"
 ```
 
+The first command searches for words in the Chinese title. The second pairs an English query for the optional embedding model with the original Chinese phrase. When the model is unavailable, automatic mode can still use text matching.
+
+For a paraphrase, have the agent write the English query and keep names, numbers and units in `--term`. The CLI does not translate. In the [mixed benchmark](#retrieval-scorecard), direct Chinese queries found 147/220 project targets in the top three and 0/144 English API targets.
+
 ## Retrieval scorecard
+
+**[Raw results](bench/results.json)** · On 364 labeled questions, English queries with Chinese hints found 32 more targets at rank 1 and 13 more in the top 3 than the vector-only baseline. **62/62** offline regression tests passed on Windows.
 
 **What the tests measure.** The same 4,096 notes were searched with 510 distinct questions. Each of 364 questions has one designated target. Another 146 have no labeled answer. A hit means the target ID appeared in the first one or three candidates. MRR@4 rewards higher placement. Those 364 questions point to 316 distinct targets. For MRR@4, a missing target scores zero. A question with no labeled target may still have related evidence in the mixed library. We track empty responses on these questions separately. A plausible alternative can still miss the designated ID.
 
@@ -194,7 +247,7 @@ The checked-in questions use `en` for project notes and `agent_en` for API looku
 | Project experience | 220 | 85.0% (187/220) | 93.6% (206/220) | 63.3% (62/98) |
 | Python API lookup | 144 | 47.2% (68/144) | 61.1% (88/144) | 50.0% (24/48) |
 
-**What the extra hint changed.** Overall Top 3 tied English-only. The hint produced 20 more empty responses on unlabeled questions. Raw Chinese matching found 147/220 project targets in the top three and 0/144 English API targets. Prefer an English rewrite for English sources.
+**What the extra hint changed.** The overall Top 3 hit rate matched English-only search. Adding the Chinese question produced 20 more empty responses on unlabeled questions. See [the bilingual query examples](#search-in-chinese-and-english).
 
 This is a project-run regression benchmark. Some fixtures informed development. Similar problems can have several useful notes, and some questions share a target. The corpus mixes 172 fictional project notes, 1,812 local CPython reference entries and 2,112 local dependency docstrings. Short API descriptions are a harder match. Read the source before acting, especially for candidates marked `review_required`.
 
