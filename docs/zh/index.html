@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <title>Better Personal RAG | 给 AI 编程助手的轻量级个人知识库</title>
+  <meta name="description" content="用本地 Markdown 笔记保存修复方法、代码示例和验证结果，让 AI 编程助手在下个项目中检索复用。按说话人和日期追溯决定，仅用 Python 即可离线检索，也可选装本地语义搜索。">
+  <meta name="theme-color" content="#f6faff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Better Personal RAG | 给 AI 编程助手的轻量级个人知识库">
+  <meta property="og:description" content="用本地 Markdown 笔记保存修复方法、代码示例和验证结果，让 AI 编程助手在下个项目中检索复用。按说话人和日期追溯决定，仅用 Python 即可离线检索，也可选装本地语义搜索。">
+  <meta property="og:url" content="https://reachga0.github.io/better-personal-rag/zh/">
+  <meta property="og:locale" content="zh_CN">
+  <link rel="canonical" href="https://reachga0.github.io/better-personal-rag/zh/">
+  <link rel="alternate" hreflang="en" href="https://reachga0.github.io/better-personal-rag/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://reachga0.github.io/better-personal-rag/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://reachga0.github.io/better-personal-rag/">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Better Personal RAG","codeRepository":"https://github.com/ReachGa0/better-personal-rag","programmingLanguage":"Python","license":"https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE","url":"https://reachga0.github.io/better-personal-rag/zh/","description":"用本地 Markdown 笔记保存修复方法、代码示例和验证结果，让 AI 编程助手在下个项目中检索复用。按说话人和日期追溯决定，仅用 Python 即可离线检索，也可选装本地语义搜索。","inLanguage":"zh-Hans","runtimePlatform":"Python 3.11+"}</script>
+  <script defer src="../site.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header>
+  <div class="wrap head">
+    <a class="brand" href="#top"><img src="../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <nav aria-label="网站导航" id="sections">
+      <a href="#demo">使用演示</a>
+      <a href="#start">快速上手</a>
+      <a href="#results">检索实测</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="tools">
+      <a id="locale" href="../" lang="en" hreflang="en"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.1" ry="9"/><path d="M3 12h18"/></svg>English</a>
+      <a class="repo" href="https://github.com/ReachGa0/better-personal-rag" aria-label="GitHub"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.794 23.385c.6.11.82-.26.82-.578 0-.285-.011-1.04-.016-2.042-3.338.726-4.042-1.61-4.042-1.61-.546-1.386-1.332-1.755-1.332-1.755-1.09-.746.083-.73.083-.73 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.49.997.108-.776.419-1.304.762-1.604-2.665-.304-5.466-1.333-5.466-5.931 0-1.31.467-2.381 1.235-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.231a11.5 11.5 0 0 1 6.008 0c2.29-1.553 3.297-1.231 3.297-1.231.653 1.652.242 2.873.119 3.176.77.84 1.233 1.91 1.233 3.221 0 4.61-2.806 5.624-5.479 5.921.431.371.814 1.103.814 2.224 0 1.605-.014 2.898-.014 3.292 0 .32.216.694.825.576A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button id="menu" aria-label="导航菜单" aria-controls="sections" aria-expanded="false" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="intro" aria-labelledby="headline">
+    <div class="wrap hero">
+      <div class="lead">
+        <a class="release" href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.0.0"><span>v1.0.0</span>开源版<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+        <h1 id="headline">随身带走的<br>项目记忆</h1>
+        <p>给 AI 编程助手用的轻量级个人知识库。把修复方法、决策和测试结果存成 Markdown 笔记，下个项目也能找到当时的依据。</p>
+        <div class="actions">
+          <a class="button primary" href="#start"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 5 7 7-7 7m9-1h7"/></svg>快速上手</a>
+          <a class="button secondary" id="watch" href="#demo"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.8Q6 3 7.7 4l12 7q1.7 1 0 2l-12 7Q6 21 6 19.2Z" fill="currentColor" stroke="none"/></svg>观看演示</a>
+        </div>
+        <ul class="benefits">
+          <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>Python 3.11+</li>
+          <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>支持离线</li>
+          <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>无需服务器</li>
+        </ul>
+      </div>
+      <div class="illustration">
+        <img src="../archive.svg" width="660" height="548" fetchpriority="high" alt="蓝色文件夹装着代码、验证记录和 Markdown 笔记，可以一起拷贝到移动硬盘。">
+      </div>
+    </div>
+  </section>
+  <section id="demo" class="wrap block story" aria-labelledby="story-heading">
+    <div class="title-row">
+      <div>
+        <h2 id="story-heading">一个修复，两个项目</h2>
+        <p>用虚构数据演示归档和复用。下载后可运行<a href="https://github.com/ReachGa0/better-personal-rag/blob/main/examples/capture.py">配套 Python 示例</a>，在本地核对结果。</p>
+      </div>
+      <button id="play" class="quiet" type="button" hidden data-play="播放" data-pause="暂停" data-replay="重播"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.8Q6 3 7.7 4l12 7q1.7 1 0 2l-12 7Q6 21 6 19.2Z" fill="currentColor" stroke="none"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg><span>播放</span></button>
+    </div>
+    <div class="walk">
+      <div class="steps" aria-label="演示步骤" role="group">
+        <button type="button" class="step" aria-controls="scene-0" aria-pressed="true" disabled>
+          <span class="index">1</span>
+          <span><strong>修正排序</strong><span class="explain">导出时 frame_10 排在 frame_2 前面。按末尾数字排序，用测试验证顺序。</span><span class="track"></span></span>
+        </button>
+        <button type="button" class="step" aria-controls="scene-1" aria-pressed="false" disabled>
+          <span class="index">2</span>
+          <span><strong>留下验证依据</strong><span class="explain">先预览笔记、代码和测试输出。确认允许留存后，助手以自己的名义归纳入库。</span><span class="track"></span></span>
+        </button>
+        <button type="button" class="step" aria-controls="scene-2" aria-pressed="false" disabled>
+          <span class="index">3</span>
+          <span><strong>在新项目中找回来</strong><span class="explain">新项目遇到类似问题。用 numeric suffix 检索，核对原始示例的适用范围再复用。</span><span class="track"></span></span>
+        </button>
+      </div>
+      <div class="screen">
+        <div class="scene" id="scene-0">
+          <div class="window"><span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5m-4-14-4 18"/></svg>numbered.py</span><small>1 / 3</small></div>
+          <div class="stage"><pre><code><b>frames</b> = [<em>"frame_10"</em>, <em>"frame_2"</em>]
+
+order = <strong>sorted</strong>(frames, key=<b>lambda</b> x:
+    <strong>int</strong>(x.rsplit(<em>"_"</em>, 1)[1]))
+
+<b>assert</b> order == [<em>"frame_2"</em>, <em>"frame_10"</em>]</code></pre></div>
+          <div class="output"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg><span>Verified order: frame_2 frame_10</span></div>
+        </div>
+        <div class="scene" id="scene-1">
+          <div class="window"><span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5q0-1 2-1h5l3 3h7q1 0 1 2v9q0 2-2 2H5q-2 0-2-2Z"/><path d="M3 10h18"/></svg>SampleFrames</span><small>2 / 3</small></div>
+          <div class="stage"><div class="artifacts"><p><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H5v18h14V9zM13 3v6h6M9 13h6m-6 4h5"/></svg><span>按编号排列导出帧</span><small>Markdown</small></p><p><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5m-4-14-4 18"/></svg><span>numbered.py</span><small>代码</small></p><p><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg><span>result.txt</span><small>测试输出</small></p></div></div>
+          <div class="output"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg><span>已保存为 Agent 归纳</span></div>
+        </div>
+        <div class="scene" id="scene-2">
+          <div class="window"><span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>recall</span><small>3 / 3</small></div>
+          <div class="stage"><div class="lookup"><p><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>numeric suffix</p><div><strong>按编号排列导出帧</strong><span>适用于以下划线和整数结尾的文件名。原测试只覆盖了两个没有扩展名的文件。</span><small>numbered.py　  result.txt</small></div></div></div>
+          <div class="output"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg><span>可以回查出处和代码</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="run-sample"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 5 7 7-7 7m9-1h7"/></svg><code>python -I -B examples/capture.py</code><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#试一次入库">归档指南<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></div>
+  </section>
+  <section id="start" class="quick" aria-labelledby="quick-heading">
+    <div class="wrap block">
+      <div class="title-row">
+        <h2 id="quick-heading">只用 Python，试一次检索</h2>
+        <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/heads/main.zip"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 ZIP</a>
+      </div>
+      <div class="start-grid">
+        <div class="how">
+          <h3>创建演示库</h3>
+          <p>解压后，在含 <code>bpr.py</code> 的目录中打开终端。使用 Python 3.11 或更新版本，必要时把命令中的 <code>python</code> 换成 <code>python3</code>。</p>
+          <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>--library</span> <span>../bpr-demo</span> <span>init</span> <span>--demo</span></code><button class="copy" type="button" aria-label="复制命令" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
+          <p>这条命令只需执行一次。程序会在仓库外的新目录或空目录中创建五条虚构笔记，无需模型、账号或配置 Agent。</p>
+          <div class="guide-links">
+            <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#创建个人库"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C8 3 6 3 2 4v15q6-2 10 1 4-3 10-1V4q-6-1-10 2v14"/></svg>创建自己的资料库<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+            <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#接入-codex"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5m-4-14-4 18"/></svg>接入 Codex Skill<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+          </div>
+        </div>
+        <div class="decisions">
+          <h3>导出 CSV 要带 BOM，是谁决定的？</h3>
+          <p>选择 2025 年 1 月的日期，在本地运行对应命令，核对演示结果。</p>
+          <div class="dates" aria-label="2025 年 1 月" role="group">
+            <button type="button" aria-pressed="false" aria-controls="result-0" disabled>1 月 1 日</button>
+            <button type="button" aria-pressed="false" aria-controls="result-1" disabled>1 月 3 日</button>
+            <button type="button" aria-pressed="true" aria-controls="result-2" disabled>1 月 5 日</button>
+          </div>
+          <div class="results" aria-live="polite">
+            <div class="record" id="result-0">
+              <div class="meta"><strong>Agent 建议</strong><code>demo-proposal</code></div>
+              <blockquote lang="en">“I suggest exporting CSV with a UTF-8 BOM.”</blockquote>
+              <p>此时只是建议，用户还没有采纳。</p>
+              <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>--library</span> <span>../bpr-demo</span> <span>--brief</span> <span>recall</span> <span>--kind</span> <span>suggestion</span> <span>--as-of</span> <span>2025-01-01T12:00:00Z</span></code><button class="copy" type="button" aria-label="复制命令" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
+            </div>
+            <div class="record" id="result-1">
+              <div class="meta"><strong>用户决定</strong><code>demo-v1</code></div>
+              <blockquote lang="en">“I approve exporting CSV with a UTF-8 BOM.”</blockquote>
+              <p>用户 1 月 2 日决定带上 BOM，1 月 3 日这条规则仍然生效。</p>
+              <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>--library</span> <span>../bpr-demo</span> <span>--brief</span> <span>recall</span> <span>--speaker</span> <span>user</span> <span>--as-of</span> <span>2025-01-03</span></code><button class="copy" type="button" aria-label="复制命令" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
+            </div>
+            <div class="record" id="result-2">
+              <div class="meta"><strong>用户修订</strong><code>demo-v2</code></div>
+              <blockquote lang="en">“Export CSV without a BOM for the API client.”</blockquote>
+              <p>用户改为给 API 客户端导出不带 BOM 的文件。旧决定仍保留在历史中。</p>
+              <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>--library</span> <span>../bpr-demo</span> <span>--brief</span> <span>recall</span> <span>--speaker</span> <span>user</span> <span>--kind</span> <span>decision</span></code><button class="copy" type="button" aria-label="复制命令" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="results" class="wrap block metrics" aria-labelledby="results-heading">
+    <div class="summary">
+      <h2 id="results-heading">4,096 页检索实测</h2>
+      <p>Windows 自测中，可选语义引擎预热后单次查询的中位数为 <strong>275 毫秒</strong>。已有索引但未预热时，中位数为 <strong>10.99 秒</strong>。</p>
+      <p>此模型更适合英文检索。命令行不会自动翻译，部分测试题曾用于开发。</p>
+      <div class="data-links">
+        <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#检索成绩单">方法和局限<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+        <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/bench/results.json">原始数据<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+      </div>
+    </div>
+    <div class="chart">
+      <h3>目标页在前三条结果中的命中率</h3>
+      <div class="bar"><div><span>模拟项目问题</span><strong>93.6%</strong></div><div><meter min="0" max="100" value="93.6" aria-label="模拟项目问题">93.6%</meter><small>206/220</small></div></div>
+      <div class="bar"><div><span>Python 接口问题</span><strong>61.1%</strong></div><div><meter min="0" max="100" value="61.1" aria-label="Python 接口问题">61.1%</meter><small>88/144</small></div></div>
+      <div class="bar"><div><span>全部问题，英文主问句配中文提示</span><strong>80.8%</strong></div><div><meter min="0" max="100" value="80.8" aria-label="全部问题，英文主问句配中文提示">80.8%</meter><small>294/364</small></div></div>
+      <div class="bar"><div><span>全部问题，纯中文提问</span><strong>40.4%</strong></div><div><meter min="0" max="100" value="40.4" aria-label="全部问题，纯中文提问">40.4%</meter><small>147/364</small></div></div>
+      <p>前三行均采用预写英文问句，附带中文原问作为提示。</p>
+    </div>
+  </section>
+  <section id="faq" class="wrap block faq" aria-labelledby="questions">
+    <h2 id="questions">常见问题</h2>
+    <div>
+      <details>
+        <summary>可以直接用已有的笔记吗？<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>原来的文件可以照常编辑。选取值得保存的片段，预览后连同出处一起存进独立 Markdown 库。目前无法直接索引任意文件夹。直接修改已登记的副本会导致校验失败。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#怎样使用已有笔记">使用已有笔记<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+      </details>
+      <details>
+        <summary>换电脑时需要带走什么？<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>停止预热并运行 <code>check</code>。复制整个个人库，包含笔记、证据、示例及 <code>vault.json</code>。运行环境留在各台电脑。到新电脑核对副本后，再按需重建索引、重新绑定 Skill。尚未实测物理移动硬盘和 NAS 文件锁。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#换电脑或移动硬盘">迁移说明<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+      </details>
+      <details>
+        <summary>必须安装模型或常驻服务吗？<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>不需要。用 Python 标准库就能归档、文字检索和筛选。需要语义检索时，可以联网下载可选的 Basic Memory 引擎和英文嵌入模型，之后用 CPU 按需运行。工作时也可预热，实测就绪时约占 438 MiB 内存。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#需要装多少东西">安装选项<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+      </details>
+      <details>
+        <summary>AI 助手如何使用资料库？<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>可选的 Codex Skill 引导助手在开工时查找依据，在交付前将获准保存的经验登记为 Agent 归纳。自动归档不能把助手的建议写成用户决定。其他助手可调用 JSON 命令行和批量查询。当前没有内置 MCP 服务或编辑器。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#检索与扩展">接入说明<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+      </details>
+      <details>
+        <summary>数据会离开本机吗？<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>网页演示只用虚构记录，无统计脚本或上传入口。页面由 GitHub Pages 托管，托管方可能记录访问请求。命令行在本机检索。使用云端助手时，它读到的内容可能发送给服务商。库本身不加密，请把私人资料放在公开仓库和公开同步目录之外。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#隐私与限制">隐私与限制<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top"><img src="../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <div><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md">使用文档</a><a href="https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml">离线测试</a><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE">AGPL-3.0-or-later</a></div>
+  </div>
+</footer>
+<div class="toast" role="status" aria-live="polite" data-copied="命令已复制" data-select="已选中命令，请手动复制。"></div>
+</body>
+</html>

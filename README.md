@@ -1,5 +1,7 @@
 # Better Personal RAG
 
+[![Offline tests](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml/badge.svg?branch=main)](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml)  **[Website](https://reachga0.github.io/better-personal-rag/)** · [Interactive demo](https://reachga0.github.io/better-personal-rag/#demo) · [Try the decision timeline](https://reachga0.github.io/better-personal-rag/#start)
+
 **[简体中文 · 轻量级个人知识库指南](README.zh-CN.md)** · [Quick start](#try-it-with-just-python) · [Existing notes](#using-existing-notes) · [Codex](#connect-codex) · [CLI & JSON](#search-and-extend) · [Benchmarks](#retrieval-scorecard) · [Privacy](#privacy-and-limits)
 
 **A lightweight personal knowledge base for AI coding agents.** Keep a verified fix, the test that proved it and a working code example together. When the same bug turns up in another project, your agent can find the original evidence and check which decision still applies.
@@ -56,6 +58,10 @@ The last command shows the UTF-8 example and its source without executing any co
 For a live project, keep the working files separate from the saved record. When a finding changes, add a revision so earlier evidence stays available.
 
 ## Save a finding
+
+[![The verified frame order travels from Project A as a note with code and test output. Project B retrieves it by numeric suffix.](docs/reuse.svg)](https://reachga0.github.io/better-personal-rag/#demo)
+
+[Watch a fix travel between projects](https://reachga0.github.io/better-personal-rag/#demo) or run the example below. The walkthrough uses fictional files.
 
 Try an entire write and readback without installing a skill. This [self-contained example](examples/capture.py) tests a filename sorter, records its observed output and code, checks the preview, saves an **agent summary** and retrieves both attachments. It creates a temporary library and removes it on exit.
 
@@ -299,7 +305,7 @@ On Windows the runtime defaults to `%LOCALAPPDATA%\Better Personal RAG`. Elsewhe
 - The CLI uses local files. `prepare` downloads packages and a [pinned model snapshot](https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/tree/aa8f8b060edb00e03bfdd08813a2949946c8ba55). A cloud agent may receive whatever you let it read. Review the agent provider and workspace policy before connecting sensitive material.
 - Notes, index contents, bindings, backup receipts and terminal output can contain private information. They are **not encrypted by BPR**. Use access controls and appropriate disk encryption. Never paste raw `status`, `preview`, `show` or logs into a public issue. Keep custom profiles and runtime folders private. `library.local.json` contains paths and an ID. `backups/*/restore.json` can restore prior profile text from Base64. For sensitive searches use `batch -` via stdin to avoid putting questions in shell history.
 - This is a managed Markdown library. Register evidence through the capture workflow. Editing registered files in place breaks integrity checks. The manifest detects mismatches but cannot prove who authored a statement. A library must come from a trusted source.
-- Designed for one writer. No multi-user permission system, sync service, OCR or built-in chat model. Only Windows was exercised for this release. Directory migration was tested on one host. Physical removable drives, NAS locking, Linux and macOS have not been validated.
+- Designed for one writer. No multi-user permission system, sync service, OCR or built-in chat model. The model benchmark and manual migration checks ran on Windows. [Offline CI](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml) covers Windows, Ubuntu and macOS with temporary data. The hidden-attribute test runs only on Windows. Physical removable drives, NAS locking and model performance on other systems remain unverified.
 
 ### Troubleshooting
 

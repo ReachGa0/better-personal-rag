@@ -41,3 +41,16 @@
 !/bench/python-check.json
 !/bench/python-blind.json
 !/bench/holdout.json
+!/.github/
+!/.github/workflows/
+!/.github/workflows/offline.yml
+!/docs/zh/
+!/docs/.nojekyll
+!/docs/archive.svg
+!/docs/index.html
+!/docs/mark.svg
+!/docs/reuse.svg
+!/docs/site.css
+!/docs/site.js
+!/docs/sitemap.xml
+!/docs/zh/index.html

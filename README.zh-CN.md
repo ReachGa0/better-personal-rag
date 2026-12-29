@@ -1,5 +1,7 @@
 # Better Personal RAG
 
+[![离线测试](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml/badge.svg?branch=main)](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml)  **[项目官网](https://reachga0.github.io/better-personal-rag/zh/)** · [交互演示](https://reachga0.github.io/better-personal-rag/zh/#demo) · [按日期试查决定](https://reachga0.github.io/better-personal-rag/zh/#start)
+
 **[English](README.md)** · [快速试用](#只用-python-试一次) · [已有笔记](#怎样使用已有笔记) · [接入 Codex](#接入-codex) · [CLI 与 JSON](#检索与扩展) · [实测成绩](#检索成绩单) · [隐私](#隐私与限制)
 
 **给 AI 编程助手用的轻量级个人知识库。** 把解决办法、验证结果和能运行的示例放在一起。下个项目遇到同样的问题时，Agent 能找回原始依据，核对当时谁做了决定、现在还适不适用。
@@ -56,6 +58,10 @@ python -I -B bpr.py --library ../bpr-demo show demo-utf8 --evidence
 工作文件与归档记录分开保存。验证结果有变化时，新增一个版本，以后仍能追溯旧结论和当时的依据。
 
 ## 试一次入库
+
+[![项目 A 验证文件名排序，将笔记、代码和测试输出一起保存。项目 B 按数字后缀检索复用。](docs/reuse.svg)](https://reachga0.github.io/better-personal-rag/zh/#demo)
+
+[观看一次修复如何跨项目复用](https://reachga0.github.io/better-personal-rag/zh/#demo)，也可以直接运行下面的示例。演示只用虚构文件。
 
 不用先安装 Skill。这个[可运行示例](examples/capture.py)会测试一段文件名排序代码，把实测输出和代码作为证据，检查预览后存为 **Agent 归纳**，再读回两个附件。临时库会在程序退出时清理。
 
@@ -299,7 +305,7 @@ Windows 默认把运行环境放在 `%LOCALAPPDATA%\Better Personal RAG`。其�
 - 命令行读取本地文件。`prepare` 需要联网下载依赖和[固定版本的模型](https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/tree/aa8f8b060edb00e03bfdd08813a2949946c8ba55)。云端 Agent 可能收到你允许它读到的内容。接入敏感资料前，请核对服务商和工作区的数据规则。
 - 笔记、索引、绑定、回退收据和终端输出都可能含有私人信息。**本工具不负责加密这些内容**。请使用合适的磁盘加密与访问控制。不要把未经脱敏的 `status`、`preview`、`show` 或日志发到公开 Issue。自定义配置和运行目录也要私下保存。`library.local.json` 含本机路径和 ID，`backups/*/restore.json` 中的 Base64 可还原旧配置。敏感查询建议用 `batch -` 从标准输入传入，减少命令历史留痕。
 - 这是有清单校验的 Markdown 库。请走归档流程登记证据，直接改动已登记文件会导致校验失败。清单可以发现内容不一致，无法证明发言者的真实身份。只打开可信来源的库。
-- 按单写入者设计。没有多用户权限系统、同步服务、OCR 或内置聊天大模型。此次只在 Windows 实测，在同一台电脑上完成了换路径测试。尚未实测物理移动硬盘、NAS 文件锁、Linux 和 macOS。
+- 按单写入者设计。没有多用户权限系统、同步服务、OCR 或内置聊天大模型。模型基准和手动换路径测试在 Windows 上完成。[离线自动化测试](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml)使用临时数据，覆盖 Windows、Ubuntu 和 macOS。隐藏属性用例仅在 Windows 上运行。尚未实测物理移动硬盘、NAS 文件锁以及其他系统上的模型性能。
 
 ### 常见问题
 

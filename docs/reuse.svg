@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 212" width="1080" height="212" role="img" aria-labelledby="title desc">
+  <title id="title">A tested fix travels to the next project</title>
+  <desc id="desc">The sorting fix puts frame_2 before frame_10. A Markdown note travels with the test output and code. The next project can find all three by searching for numeric suffix.</desc>
+  <style>
+    .label { font: 700 22px "Segoe UI", Arial, sans-serif; fill: #142d55 }
+    .note { font: 17px Consolas, monospace; fill: #425c80 }
+    @media (prefers-reduced-motion: no-preference) {
+      .packet { animation: send 4.6s ease-in-out both }
+      .receipt { animation: check 4.6s ease both }
+      .note-sheet { animation: archive 4.6s ease both }
+      @keyframes send {
+        0%, 5% { transform: translateX(225px); opacity: 0 }
+        12% { opacity: 1 }
+        34% { transform: translateX(462px); opacity: 1 }
+        40%, 53% { transform: translateX(539px); opacity: 0 }
+        54% { transform: translateX(614px); opacity: 0 }
+        60%, 82% { opacity: 1 }
+        87%, 100% { transform: translateX(856px); opacity: 0 }
+      }
+      @keyframes archive {
+        0%, 26%, 60%, 100% { transform: translateY(0) }
+        41% { transform: translateY(-11px) }
+      }
+      @keyframes check {
+        0%, 74% { opacity: .18 }
+        89%, 100% { opacity: 1 }
+      }
+    }
+  </style>
+  <rect width="1080" height="212" rx="20" fill="#eff6ff"/>
+  <path d="M235 73H468M613 73H838" stroke="#94b5e7" stroke-width="2.5" stroke-dasharray="4 8" stroke-linecap="round"/>
+  <path d="m454 63 12 10-12 10m370-20 12 10-12 10" fill="none" stroke="#6596df" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="packet" opacity="0"><circle cy="73" r="13" fill="#afcefc"/><circle cy="73" r="7" fill="#195ae8"/></g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect x="116" y="29" width="113" height="85" rx="12" fill="#16355a"/>
+    <path d="M117 51H228" stroke="#5176a2" stroke-width="2"/>
+    <path d="M130 40h1m10 0h1m10 0h1" stroke="#a1c5ff" stroke-width="5"/>
+    <path d="m154 72-10 9 10 9m33-18 10 9-10 9m-13-23-8 28" stroke="#8cd6ff" stroke-width="5" fill="none"/>
+    <path d="M480 105V44q0-10 10-10h31l12 12h56q9 0 9 9v50Z" fill="#1550cd"/>
+    <g class="note-sheet">
+      <rect x="503" y="28" width="73" height="68" rx="5" fill="white" stroke="#a6bfe6" stroke-width="2"/>
+      <path d="M515 43h34m-34 11h45" stroke="#7da5dc" stroke-width="4"/>
+    </g>
+    <path d="M482 103 475 74q-2-10 8-10h112q11 0 8 11l-7 30q-2 9-12 9h-90q-10 0-12-11Z" fill="#2c75fa"/>
+    <path d="M519 96V80l8 9 8-9v16m15-16v16m-6-6 6 6 6-6" stroke="#fff" fill="none" stroke-width="4.5"/>
+    <circle cx="891" cy="67" r="35" fill="white" stroke="#2263ed" stroke-width="7"/>
+    <path d="m918 93 21 21" stroke="#1949aa" stroke-width="11"/>
+    <path class="receipt" d="m875 67 11 11 21-24" fill="none" stroke="#009d87" stroke-width="7"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="label" x="171" y="151">Project A</text>
+    <text class="label" x="540" y="151">Markdown</text>
+    <text class="label" x="900" y="151">Project B</text>
+    <text class="note" x="171" y="182">frame_2 &lt; frame_10</text>
+    <text class="note" x="540" y="182">numbered.py + result.txt</text>
+    <text class="note" x="900" y="182">recall "numeric suffix"</text>
+  </g>
+</svg>

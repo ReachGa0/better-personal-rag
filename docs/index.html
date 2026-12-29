@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <title>Better Personal RAG | Lightweight personal knowledge base for AI agents</title>
+  <meta name="description" content="A local-first Markdown knowledge base for AI coding agents. Reuse tested fixes and trace decisions by date and speaker. Search offline with Python or add local semantic search.">
+  <meta name="theme-color" content="#f6faff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Better Personal RAG | Lightweight personal knowledge base for AI agents">
+  <meta property="og:description" content="A local-first Markdown knowledge base for AI coding agents. Reuse tested fixes and trace decisions by date and speaker. Search offline with Python or add local semantic search.">
+  <meta property="og:url" content="https://reachga0.github.io/better-personal-rag/">
+  <meta property="og:locale" content="en_US">
+  <link rel="canonical" href="https://reachga0.github.io/better-personal-rag/">
+  <link rel="alternate" hreflang="en" href="https://reachga0.github.io/better-personal-rag/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://reachga0.github.io/better-personal-rag/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://reachga0.github.io/better-personal-rag/">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Better Personal RAG","codeRepository":"https://github.com/ReachGa0/better-personal-rag","programmingLanguage":"Python","license":"https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE","url":"https://reachga0.github.io/better-personal-rag/","description":"A local-first Markdown knowledge base for AI coding agents. Reuse tested fixes and trace decisions by date and speaker. Search offline with Python or add local semantic search.","inLanguage":"en","runtimePlatform":"Python 3.11+"}</script>
+  <script defer src="./site.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap head">
+    <a class="brand" href="#top"><img src="./mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <nav aria-label="Explore" id="sections">
+      <a href="#demo">How it works</a>
+      <a href="#start">Quick start</a>
+      <a href="#results">Benchmarks</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="tools">
+      <a id="locale" href="zh/" lang="zh-Hans" hreflang="zh-Hans"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.1" ry="9"/><path d="M3 12h18"/></svg>中文</a>
+      <a class="repo" href="https://github.com/ReachGa0/better-personal-rag" aria-label="GitHub"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.794 23.385c.6.11.82-.26.82-.578 0-.285-.011-1.04-.016-2.042-3.338.726-4.042-1.61-4.042-1.61-.546-1.386-1.332-1.755-1.332-1.755-1.09-.746.083-.73.083-.73 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.49.997.108-.776.419-1.304.762-1.604-2.665-.304-5.466-1.333-5.466-5.931 0-1.31.467-2.381 1.235-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.231a11.5 11.5 0 0 1 6.008 0c2.29-1.553 3.297-1.231 3.297-1.231.653 1.652.242 2.873.119 3.176.77.84 1.233 1.91 1.233 3.221 0 4.61-2.806 5.624-5.479 5.921.431.371.814 1.103.814 2.224 0 1.605-.014 2.898-.014 3.292 0 .32.216.694.825.576A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button id="menu" aria-label="Navigation menu" aria-controls="sections" aria-expanded="false" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="intro" aria-labelledby="headline">
+    <div class="wrap hero">
+      <div class="lead">
+        <a class="release" href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.0.0"><span>v1.0.0</span>Open source<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+        <h1 id="headline">Project memory<br>that travels.</h1>
+        <p>A lightweight personal knowledge base for AI coding agents. Keep fixes, decisions and test results in portable Markdown notes. Bring the evidence to your next project.</p>
+        <div class="actions">
+          <a class="button primary" href="#start"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 5 7 7-7 7m9-1h7"/></svg>Quick start</a>
+          <a class="button secondary" id="watch" href="#demo"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.8Q6 3 7.7 4l12 7q1.7 1 0 2l-12 7Q6 21 6 19.2Z" fill="currentColor" stroke="none"/></svg>Watch demo</a>
+        </div>
+        <ul class="benefits">
+          <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>Python 3.11+</li>
+          <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>Works offline</li>
+          <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>No server</li>
+        </ul>
+      </div>
+      <div class="illustration">
+        <img src="./archive.svg" width="660" height="548" fetchpriority="high" alt="A blue folder holding code, a verified result and Markdown notes, ready to move on a portable drive.">
+      </div>
+    </div>
+  </section>
+  <section id="demo" class="wrap block story" aria-labelledby="story-heading">
+    <div class="title-row">
+      <div>
+        <h2 id="story-heading">How a fix moves between projects</h2>
+        <p>A walkthrough with fictional data. The <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/examples/capture.py">Python example</a> runs the same steps locally.</p>
+      </div>
+      <button id="play" class="quiet" type="button" hidden data-play="Play" data-pause="Pause" data-replay="Replay"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.8Q6 3 7.7 4l12 7q1.7 1 0 2l-12 7Q6 21 6 19.2Z" fill="currentColor" stroke="none"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg><span>Play</span></button>
+    </div>
+    <div class="walk">
+      <div class="steps" aria-label="Demo steps" role="group">
+        <button type="button" class="step" aria-controls="scene-0" aria-pressed="true" disabled>
+          <span class="index">1</span>
+          <span><strong>Fix the order</strong><span class="explain">The export puts frame_10 before frame_2. Read the suffix as a number and test the result.</span><span class="track"></span></span>
+        </button>
+        <button type="button" class="step" aria-controls="scene-1" aria-pressed="false" disabled>
+          <span class="index">2</span>
+          <span><strong>Save the evidence</strong><span class="explain">Preview the note, code and test output. After permission checks, the agent saves its own summary.</span><span class="track"></span></span>
+        </button>
+        <button type="button" class="step" aria-controls="scene-2" aria-pressed="false" disabled>
+          <span class="index">3</span>
+          <span><strong>Find it in the next project</strong><span class="explain">A new export has the same bug. Search for the numeric suffix and check the original example before reuse.</span><span class="track"></span></span>
+        </button>
+      </div>
+      <div class="screen">
+        <div class="scene" id="scene-0">
+          <div class="window"><span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5m-4-14-4 18"/></svg>numbered.py</span><small>1 / 3</small></div>
+          <div class="stage"><pre><code><b>frames</b> = [<em>"frame_10"</em>, <em>"frame_2"</em>]
+
+order = <strong>sorted</strong>(frames, key=<b>lambda</b> x:
+    <strong>int</strong>(x.rsplit(<em>"_"</em>, 1)[1]))
+
+<b>assert</b> order == [<em>"frame_2"</em>, <em>"frame_10"</em>]</code></pre></div>
+          <div class="output"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg><span>Verified order: frame_2 frame_10</span></div>
+        </div>
+        <div class="scene" id="scene-1">
+          <div class="window"><span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5q0-1 2-1h5l3 3h7q1 0 1 2v9q0 2-2 2H5q-2 0-2-2Z"/><path d="M3 10h18"/></svg>SampleFrames</span><small>2 / 3</small></div>
+          <div class="stage"><div class="artifacts"><p><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H5v18h14V9zM13 3v6h6M9 13h6m-6 4h5"/></svg><span>Order exported frames by number</span><small>Markdown</small></p><p><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5m-4-14-4 18"/></svg><span>numbered.py</span><small>Code</small></p><p><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg><span>result.txt</span><small>Test output</small></p></div></div>
+          <div class="output"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg><span>Saved as an agent summary</span></div>
+        </div>
+        <div class="scene" id="scene-2">
+          <div class="window"><span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>recall</span><small>3 / 3</small></div>
+          <div class="stage"><div class="lookup"><p><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>numeric suffix</p><div><strong>Order exported frames by number</strong><span>Applies to names that end with an underscore and an integer. Only two extensionless filenames were tested.</span><small>numbered.py　  result.txt</small></div></div></div>
+          <div class="output"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg><span>Source and code available for review</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="run-sample"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 5 7 7-7 7m9-1h7"/></svg><code>python -I -B examples/capture.py</code><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#save-a-finding">Capture guide<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></div>
+  </section>
+  <section id="start" class="quick" aria-labelledby="quick-heading">
+    <div class="wrap block">
+      <div class="title-row">
+        <h2 id="quick-heading">Try it with just Python</h2>
+        <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/heads/main.zip"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download ZIP</a>
+      </div>
+      <div class="start-grid">
+        <div class="how">
+          <h3>Create a demo library</h3>
+          <p>Extract the ZIP and open a terminal next to <code>bpr.py</code>. Use Python 3.11 or later. Replace <code>python</code> with <code>python3</code> if needed.</p>
+          <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>--library</span> <span>../bpr-demo</span> <span>init</span> <span>--demo</span></code><button class="copy" type="button" aria-label="Copy command" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
+          <p>Run this once. It creates five fictional notes in a new or empty folder outside the checkout. No model, account or agent setup is required.</p>
+          <div class="guide-links">
+            <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#create-your-library"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C8 3 6 3 2 4v15q6-2 10 1 4-3 10-1V4q-6-1-10 2v14"/></svg>Start your own library<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+            <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#connect-codex"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5m-4-14-4 18"/></svg>Connect a Codex skill<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+          </div>
+        </div>
+        <div class="decisions">
+          <h3>Who decided the CSV format?</h3>
+          <p>Pick a date in January 2025, then run the matching command to verify the sample result.</p>
+          <div class="dates" aria-label="January 2025" role="group">
+            <button type="button" aria-pressed="false" aria-controls="result-0" disabled>Jan 1</button>
+            <button type="button" aria-pressed="false" aria-controls="result-1" disabled>Jan 3</button>
+            <button type="button" aria-pressed="true" aria-controls="result-2" disabled>Jan 5</button>
+          </div>
+          <div class="results" aria-live="polite">
+            <div class="record" id="result-0">
+              <div class="meta"><strong>Agent suggestion</strong><code>demo-proposal</code></div>
+              <blockquote lang="en">“I suggest exporting CSV with a UTF-8 BOM.”</blockquote>
+              <p>Only a suggestion. The user hasn’t approved it yet.</p>
+              <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>--library</span> <span>../bpr-demo</span> <span>--brief</span> <span>recall</span> <span>--kind</span> <span>suggestion</span> <span>--as-of</span> <span>2025-01-01T12:00:00Z</span></code><button class="copy" type="button" aria-label="Copy command" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
+            </div>
+            <div class="record" id="result-1">
+              <div class="meta"><strong>User decision</strong><code>demo-v1</code></div>
+              <blockquote lang="en">“I approve exporting CSV with a UTF-8 BOM.”</blockquote>
+              <p>Approved January 2. This was still the active rule on January 3.</p>
+              <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>--library</span> <span>../bpr-demo</span> <span>--brief</span> <span>recall</span> <span>--speaker</span> <span>user</span> <span>--as-of</span> <span>2025-01-03</span></code><button class="copy" type="button" aria-label="Copy command" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
+            </div>
+            <div class="record" id="result-2">
+              <div class="meta"><strong>User revision</strong><code>demo-v2</code></div>
+              <blockquote lang="en">“Export CSV without a BOM for the API client.”</blockquote>
+              <p>The API export now omits the BOM. The earlier decision remains in the history.</p>
+              <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>--library</span> <span>../bpr-demo</span> <span>--brief</span> <span>recall</span> <span>--speaker</span> <span>user</span> <span>--kind</span> <span>decision</span></code><button class="copy" type="button" aria-label="Copy command" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="results" class="wrap block metrics" aria-labelledby="results-heading">
+    <div class="summary">
+      <h2 id="results-heading">Retrieval on 4,096 notes</h2>
+      <p>In our Windows test, the optional semantic engine returned a single query in <strong>275 ms</strong> at the median after warm-up. Cold runs took <strong>10.99 s</strong> at the median, with the index already built.</p>
+      <p>The model works best with English queries. The CLI does not translate. Some test questions informed development.</p>
+      <div class="data-links">
+        <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#retrieval-scorecard">Method and limits<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+        <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/bench/results.json">Raw results<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+      </div>
+    </div>
+    <div class="chart">
+      <h3>Target note in the first three results</h3>
+      <div class="bar"><div><span>Fictional project questions</span><strong>93.6%</strong></div><div><meter min="0" max="100" value="93.6" aria-label="Fictional project questions">93.6%</meter><small>206/220</small></div></div>
+      <div class="bar"><div><span>Python API questions</span><strong>61.1%</strong></div><div><meter min="0" max="100" value="61.1" aria-label="Python API questions">61.1%</meter><small>88/144</small></div></div>
+      <div class="bar"><div><span>All targets, English with Chinese hints</span><strong>80.8%</strong></div><div><meter min="0" max="100" value="80.8" aria-label="All targets, English with Chinese hints">80.8%</meter><small>294/364</small></div></div>
+      <div class="bar"><div><span>All targets, Chinese only</span><strong>40.4%</strong></div><div><meter min="0" max="100" value="40.4" aria-label="All targets, Chinese only">40.4%</meter><small>147/364</small></div></div>
+      <p>The first three rows use prewritten English queries with the original Chinese question as a hint.</p>
+    </div>
+  </section>
+  <section id="faq" class="wrap block faq" aria-labelledby="questions">
+    <h2 id="questions">Common questions</h2>
+    <div>
+      <details>
+        <summary>Can I use my existing notes?<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>Keep editing your files in their original folders. Preview and save selected passages with their source in a separate Markdown library. The CLI does not index arbitrary folders in place. Editing a registered copy directly breaks its integrity check. <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#using-existing-notes">Using existing notes<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+      </details>
+      <details>
+        <summary>What goes on my portable drive?<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>Stop the warm process and run <code>check</code>. Copy the whole library, including notes, sources, examples and <code>vault.json</code>. Keep the runtime on each computer. Check the copy before you rebuild any optional index and rebind the skill. Real external drives and NAS file locking have not been tested. <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#move-your-library">Migration guide<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+      </details>
+      <details>
+        <summary>Do I need a model or a server?<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>No. The Python standard library handles capture, text search and filters. For semantic search, download the optional Basic Memory engine and English embedding model once. Run it on the CPU as needed, or keep it warm while working. The measured warm process used about 438 MiB when ready. <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#choose-how-much-to-install">Setup options<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+      </details>
+      <details>
+        <summary>How does my AI assistant use the library?<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>The optional Codex skill guides your assistant to check earlier evidence at the start of a task and save authorized findings as agent summaries before handoff. It cannot turn its own suggestion into a user decision. Other agents can use the JSON CLI and batch queries. There is no built-in MCP server or editor. <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#search-and-extend">Agent integration<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+      </details>
+      <details>
+        <summary>What stays private?<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <p>This demo uses fictional records. The site has no analytics or upload form. GitHub Pages hosts these files and may log requests. Local CLI searches read your files on your computer. A cloud agent may send content it reads to its provider. The library is unencrypted, so keep private data outside public repositories and sync folders. <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#privacy-and-limits">Privacy and limits<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top"><img src="./mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <div><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md">Documentation</a><a href="https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml">Offline tests</a><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE">AGPL-3.0-or-later</a></div>
+  </div>
+</footer>
+<div class="toast" role="status" aria-live="polite" data-copied="Command copied" data-select="Command selected. Copy it with your keyboard."></div>
+</body>
+</html>
