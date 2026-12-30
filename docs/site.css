@@ -132,6 +132,15 @@ h1 { font-size: clamp(55px,5.32vw,76px); line-height: 1.025; letter-spacing: -.0
 .run-sample a { margin-left: 16px; font-size: 15px }
 @keyframes show { from { transform: translateY(6px); opacity: .48 } to { transform: none; opacity: 1 } }
 .quick { background: var(--paper); border-block: 1px solid var(--line) }
+.routes { display: grid; grid-template-columns: 23% minmax(0, 1fr); gap: 6%; padding-bottom: 42px; border-bottom: 1px solid var(--line); margin-bottom: 38px }
+.methods { display: flex; flex-direction: column; align-self: start; gap: 5px; border-left: 2px solid var(--line) }
+.methods button { display: flex; align-items: center; gap: 12px; padding: 14px 18px; color: var(--body); font-weight: 600; border-left: 3px solid transparent; margin-left: -2px }
+.methods button:hover, .methods [aria-pressed="true"] { color: var(--deep); background: var(--sky) }
+.methods [aria-pressed="true"] { border-color: var(--blue) }
+.methods-content { max-width: 760px; min-width: 0; display: grid; gap: 32px }
+.methods[hidden] + .methods-content { grid-column: 1 / -1 }
+.methods-content p { margin-top: 10px }
+.methods-content .snippet { margin-top: 16px }
 .start-grid, .metrics, .faq { display: grid; grid-template-columns: 42% 50%; justify-content: space-between; align-items: start }
 .start-grid p { margin-top: 12px }
 .how { padding-top: 30px }
@@ -237,6 +246,9 @@ html:lang(zh) .explain, html:lang(zh) .start-grid p, html:lang(zh) details p { l
   .foot > div { gap: 18px }
 }
 @media (max-width: 760px) {
+  .routes { grid-template-columns: 100%; gap: 22px; margin-bottom: 28px; padding-bottom: 28px }
+  .methods { flex-direction: row; border-left: 0; border-bottom: 2px solid var(--line); gap: 0 }
+  .methods button { flex: 1; justify-content: center; flex-wrap: wrap; padding: 11px 2px; margin: 0 0 -2px; gap: 6px; border: 0; border-bottom: 3px solid transparent; font-size: 15px }
   .wrap { width: min(89%,580px) }
   .head { min-height: 64px; padding-block: 8px }
   .tools { gap: 12px; font-size: 14px }
@@ -305,6 +317,7 @@ html:lang(zh) .explain, html:lang(zh) .start-grid p, html:lang(zh) details p { l
   .lookup div { margin-top: 15px }
 }
 @media (max-width: 385px) {
+  .methods button svg { display: none }
   .head .brand { font-size: 15px }
   .head .brand img { width: 22px }
   .tools { font-size: 13px; gap: 6px }

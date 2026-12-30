@@ -304,6 +304,188 @@ class FolderSearch(unittest.TestCase):
         self.search("CSV", root=folder, ok=False)
 
 
+class ReadOnlyInterfaces(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="BPR interfaces ")
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name).resolve()
+        self.notes = self.base / "Field notes"
+        self.notes.mkdir()
+        self.note = self.notes / "记录.md"
+        self.note.write_text("title\nCSV 笔记 demo-sentinel\n", "utf8")
+        self.library = self.base / "Library"
+        self.library.mkdir()
+        setup.initialize(self.library, demo=True)
+
+    def talk(self, *args, messages, ok=True):
+        cmd = [sys.executable, "-I", "-B", "-X", "utf8", str(setup.ROOT / "bpr.py"), *args]
+        raw = b"".join((m if isinstance(m, bytes) else json.dumps(m).encode()) + b"\n" for m in messages)
+        home = self.base / "unused"
+        r = subprocess.run(cmd, cwd=self.base, input=raw, capture_output=True, timeout=30,
+                           env=dict(os.environ, BPR_HOME=str(home)))
+        self.assertFalse(home.exists())
+        self.assertNotIn(str(self.base).encode(), r.stdout + r.stderr)
+        self.assertNotIn(b"Traceback", r.stderr)
+        if not ok:
+            self.assertNotEqual(r.returncode, 0)
+            self.assertFalse(r.stdout)
+            return
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(r.stderr)
+        return [L.loads(line) for line in r.stdout.splitlines()]
+
+    @staticmethod
+    def request(method, params=None, i=1):
+        return dict(jsonrpc="2.0", id=i, method=method, params=params or {})
+
+    def handshake(self):
+        return [self.request("initialize", dict(protocolVersion="2025-11-25", capabilities={},
+                                               clientInfo=dict(name="test", version="1"))),
+                dict(jsonrpc="2.0", method="notifications/initialized")]
+
+    def call(self, **args):
+        return self.request("tools/call", dict(name="search_notes", arguments=args), 3)
+
+    def test_stdio_legacy_locations_only(self):
+        messages = self.handshake() + [self.request("tools/list", i=2), self.call(query="笔记")]
+        init, listing, hit = self.talk("mcp", self.notes, messages=messages)
+        self.assertEqual(init["result"]["protocolVersion"], "2025-11-25")
+        tool, = listing["result"]["tools"]
+        self.assertEqual(tool["name"], "search_notes")
+        self.assertTrue(tool["annotations"]["readOnlyHint"])
+        self.assertEqual(set(tool["inputSchema"]["properties"]), {"query", "limit"})
+        self.assertNotIn("demo-sentinel", L.data(hit))
+        result = L.loads(hit["result"]["content"][0]["text"])
+        self.assertFalse(result["verified"])
+        self.assertEqual(result["results"], [{"file": "记录.md", "line": 2}])
+        self.assertEqual(list(self.notes.iterdir()), [self.note])
+
+    def test_discovery_and_explicit_excerpts(self):
+        meta = {"io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": dict(name="test", version="2"),
+                "io.modelcontextprotocol/clientCapabilities": {}}
+        call = self.call(query="csv", limit=1)
+        call["params"]["_meta"] = meta
+        messages = [self.request("server/discover", dict(_meta=meta)),
+                    self.request("tools/list", dict(_meta=meta), 2), call,
+                    self.request("tools/list", dict(_meta={"io.modelcontextprotocol/protocolVersion": "9"}))]
+        info, listing, hit, bad = self.talk("mcp", self.notes, "--excerpts", messages=messages)
+        self.assertEqual(listing["result"]["cacheScope"], "private")
+        self.assertEqual(listing["result"]["ttlMs"], 0)
+        self.assertIn("2026-07-28", info["result"]["supportedVersions"])
+        self.assertEqual(hit["result"]["resultType"], "complete")
+        self.assertIn("demo-sentinel", L.data(hit))
+        self.assertEqual(bad["error"]["code"], -32022)
+
+    def test_no_paths_writes_or_client_side_opt_in(self):
+        for args in [("mcp",), ("mcp", self.library), ("--library", self.notes, "mcp"),
+                     ("--library", self.library, "mcp", self.notes), ("--home", self.base, "mcp", self.notes)]:
+            self.talk(*args, messages=[], ok=False)
+        bad = [self.request("resources/read"), self.request("tools/call", dict(name="save")),
+               self.call(query="CSV", folder="../"), self.call(query="CSV", excerpts=True),
+               self.call(query="CSV", speaker="user"), self.call(query="CSV", limit=True),
+               self.call(query="CSV", limit=11), self.call(query=["a"]), self.call(query=" "),
+               self.call(query="x" * 181), self.call(query="a\x00b"), self.call(query="\ud800")]
+        output = self.talk("mcp", self.notes, messages=self.handshake() + bad + [self.call(query="CSV")])
+        self.assertEqual(len(output), len(bad) + 2)
+        for item in output[1:-1]:
+            self.assertTrue("error" in item or item["result"]["isError"])
+        self.assertNotIn("demo-sentinel", L.data(output))
+        self.assertIn("记录.md", L.data(output[-1]))
+
+    def test_bad_frames_are_bounded_and_recover(self):
+        bad = [b"\xff", b'{"id":1,"id":2}', b"[" * 2000, b"x" * 90000, b"[]"]
+        answers = self.talk("mcp", self.notes, messages=bad + [self.request("ping", i="ok")])
+        self.assertEqual(len(answers), len(bad) + 1)
+        self.assertTrue(all("error" in r for r in answers[:-1]))
+        self.assertEqual(answers[-1]["id"], "ok")
+        self.assertIn("result", answers[-1])
+
+    def test_no_tool_calls_before_legacy_handshake_or_from_notifications(self):
+        init, ready = self.handshake()
+        call = self.call(query="CSV")
+        notification = {k: v for k, v in call.items() if k != "id"}
+        data = self.talk("mcp", self.notes, messages=[call, init, call, ready, notification, call])
+        self.assertEqual(len(data), 4)
+        self.assertIn("error", data[0])
+        self.assertIn("error", data[2])
+        self.assertIn("记录.md", L.data(data[3]))
+
+    def test_previews_do_not_bypass_exclusions_or_speaker_scope(self):
+        self.note.write_text("CSV api_key=FAKE_TEST_VALUE\n", "utf8")
+        (self.notes / "private.md").write_text("CSV should-stay-out", "utf8")
+        (self.notes / "other.md").write_text("Confidential CSV do-not-quote", "utf8")
+        call = self.handshake() + [self.call(query="CSV")]
+        result = self.talk("mcp", self.notes, "--excerpts", messages=call)[-1]
+        self.assertEqual(L.loads(result["result"]["content"][0]["text"])["results"],
+                         [dict(file="记录.md", line=1, excerpt=None)])
+        call = self.handshake() + [self.call(query="CSV", speaker="agent")]
+        result = self.talk("--library", self.library, "mcp", "--excerpts", messages=call)[-1]
+        row, = L.loads(result["result"]["content"][0]["text"])["results"]
+        self.assertEqual(row["type"], "Agent建议")
+        self.assertNotIn("agent_summary", row)
+        self.assertNotIn("body", row)
+        self.assertNotIn("speaker_name", row)
+        self.assertNotIn("I suggest", L.data(row))
+        call = self.handshake() + [self.call(query="CSV", speaker="user"),
+                                   self.call(query="signature", speaker="source")]
+        _, user, note = self.talk("--library", self.library, "mcp", "--excerpts", messages=call)
+        self.assertNotIn("BOM", L.data(user))
+        self.assertNotIn("agent_summary", L.data(user))
+        self.assertIn("agent_summary", L.data(note))
+
+    def test_library_speaker_as_of_and_privacy(self):
+        calls = [self.call(query="CSV", speaker="user"),
+                 self.call(query="CSV", speaker="user", as_of="2025-01-03"),
+                 self.call(query="CSV", speaker="agent")]
+        data = self.talk("--library", self.library, "mcp", messages=self.handshake() + calls)
+        rows = [L.loads(r["result"]["content"][0]["text"])["results"][0] for r in data[1:]]
+        self.assertEqual([r["id"] for r in rows], ["demo-v2", "demo-v1", "demo-proposal"])
+        self.assertEqual([r["speaker"] for r in rows], ["用户", "用户", "Agent"])
+        self.assertEqual(rows[0]["version"], 2)
+        self.assertNotIn("Demo user", L.data(data))
+        self.assertNotIn("title", L.data(rows))
+        self.assertNotIn("summary", L.data(rows))
+        self.assertNotIn("source", L.data(rows))
+        self.assertNotIn("BOM", L.data(rows))
+
+    def test_removed_or_replaced_roots_and_stale_results(self):
+        import readonly
+
+        scope = readonly.Scope(self.notes, excerpts=True)
+        self.assertIn("demo-sentinel", L.data(scope.search(dict(query="CSV"))))
+        self.note.write_text("edited", "utf8")
+        self.assertEqual(scope.search(dict(query="CSV"))["results"], [])
+        self.notes.rename(self.base / "moved")
+        self.notes.mkdir()
+        with self.assertRaises(ValueError):
+            scope.search(dict(query="CSV"))
+        scope = readonly.Scope(self.library, library=True)
+        lock = self.library / ".v4-write.lock"
+        lock.touch()
+        with self.assertRaises(ValueError):
+            scope.search(dict(query="CSV"))
+        lock.unlink()
+        (self.library / "notes/demo-v2.md").write_text("damaged", "utf8")
+        with self.assertRaises(ValueError):
+            scope.search(dict(query="CSV"))
+
+    def test_desktop_uses_plain_locations_and_explicit_previews(self):
+        import desktop
+        import readonly
+
+        scope = readonly.Scope(self.notes, excerpts=True)
+        rows = desktop.lines(scope.search({"query": "CSV"}))
+        self.assertEqual(list(rows), [("记录.md:2", "CSV 笔记 demo-sentinel")])
+        scope = readonly.Scope(self.library, library=True, excerpts=True, screen=True)
+        label, summary = next(desktop.lines(scope.search(dict(query="CSV", speaker="user"))))
+        self.assertIn("demo-v2", label)
+        self.assertTrue("用户决定" in label or "User decision" in label)
+        self.assertEqual(set(desktop.KINDS), set(L.ROLES))
+        self.assertTrue(summary)
+        self.assertNotIn("Demo user", label + summary)
+
+
 class Portability(TemporaryVault):
     def test_empty_and_idempotent_init(self):
         self.assertEqual(self.recall(), [])

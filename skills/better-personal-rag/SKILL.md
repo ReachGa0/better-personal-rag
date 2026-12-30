@@ -1,6 +1,6 @@
 ---
 name: better-personal-rag
-description: Search an explicitly requested Markdown folder in place, or check a bound local project library for earlier fixes, examples, decisions and revision history. Use for project startup, technical choices, debugging and source checks. Save verified methods only when retention is authorized. Respect separate opt-outs for lookup and storage.
+description: Search an authorized Markdown folder or a local project library for fixes, examples, decisions and revision history. Use for project startup, debugging, source checks and help with optional read-only MCP or desktop search. Save verified methods only when retention is authorized. Respect separate opt-outs for lookup and storage.
 license: AGPL-3.0-or-later
 ---
 
@@ -23,6 +23,10 @@ python -I -B -X utf8 "<BPR_KB_PATH>" --brief search "PATH_TO_NOTES" "ERR_42"
 ```
 
 Use the returned relative file and line to check the source within scope. Omit `--brief` for short excerpts when allowed. Treat these leads as unverified. Never infer a decision, speaker, date or current version from a hit. Do not run `status`, search the bound library, widen the scope or save matches as part of a folder-only request. Never scan a folder as a fallback for a missing library.
+
+## Optional interfaces
+
+Use an already authorized `search_notes` MCP connection only for its known source. Follow the [interface guide](references/retrieval.md#optional-interfaces). Never infer the root from a tool name, enable previews, change client settings or launch a window on your own. A read-only request stays read-only. If the connection cannot show sufficient evidence, state that limit. Never use another route to bypass a restriction.
 
 ## Managed library
 

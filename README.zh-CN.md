@@ -2,14 +2,14 @@
 
 [![离线测试](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml/badge.svg?branch=main)](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml)  **[项目官网](https://reachga0.github.io/better-personal-rag/zh/)** · [交互演示](https://reachga0.github.io/better-personal-rag/zh/#demo) · [按日期试查决定](https://reachga0.github.io/better-personal-rag/zh/#start)
 
-**[English](README.md)** · [快速试用](#只用-python-试一次) · [已有笔记](#怎样使用已有笔记) · [接入 Codex](#接入-codex) · [CLI 与 JSON](#检索与扩展) · [实测成绩](#检索成绩单) · [隐私](#隐私与限制)
+**[English](README.md)** · [图形搜索](#图形搜索) · [命令行](#怎样使用已有笔记) · [MCP](#只读-mcp-服务) · [接入 Codex](#接入-codex) · [实测成绩](#检索成绩单) · [隐私](#隐私与限制)
 
-**给 AI 编程助手用的轻量级个人知识库。** 把解决办法、验证结果和能运行的示例放在一起。下个项目遇到同样的问题时，Agent 能找回原始依据，核对当时谁做了决定、现在还适不适用。
+**给自己和 AI 编程助手用的轻量级个人知识库。** 离线全文搜索已有的 Markdown 笔记，沿用喜欢的编辑器，换电脑时复制文件夹就能带走。下个项目再遇到同样的问题，能找回上次的解决办法、验证结果和仍然生效的决定。
 
-- **离线就能用。** 有 Python 3.11 或更新版本就能入库和检索，无需账号、额外安装包、模型或常驻服务。
-- **直接搜索已有 Markdown 文件夹。** 运行 [`python -I -B bpr.py search "../notes" "ERR_42"`](#怎样使用已有笔记) 就能只读检索。保留原来的编辑器和目录结构，无需导入或建索引。
-- **复制一个文件夹就能迁移。** Markdown 笔记、原始依据和示例一起带走。使用语义检索时，在新电脑上[重建索引](#换电脑或移动硬盘)。
-- **跨项目复用。** [Codex Skill](skills/better-personal-rag/SKILL.md) 指导助手在开工时查资料、交付前整理经验。其他助手可调用 JSON 命令行接口。[本地语义检索](#加上本地语义检索)按需安装。
+- **从一个文件夹开始。** [下载 ZIP 并解压](https://github.com/ReachGa0/better-personal-rag/archive/refs/heads/main.zip)，Windows 双击 `Search-BPR.cmd`，macOS 或 Linux 运行 [`python3 -I -B bpr.py gui`](#图形搜索)。选目录，输入关键词，回车。可选的图形窗口使用 Tk。
+- **离线就能搜。** Python 3.11+ 标准库就能运行 [`python -I -B bpr.py search "../notes" "ERR_42"`](#怎样使用已有笔记)。无需导入、服务器、账号、索引或模型。
+- **资料跟人走。** 已有笔记保留原有结构。想[跨项目复用](#只用-python-试一次)，可以把依据、能运行的代码示例和版本历史收进独立的知识库，[整体迁移](#换电脑或移动硬盘)。
+- **让 AI 助手只读检索。** 可选的 [MCP 服务](#只读-mcp-服务)通过本机 stdio 只查指定的文件夹或知识库，默认不返回摘录。[Codex Skill](skills/better-personal-rag/SKILL.md) 还能在获准后整理并保存已验证的经验。[本地语义检索](#加上本地语义检索)按需安装。
 
 | 模拟项目题 Top 3 | Python 接口题 Top 3 | 全部有目标的问题 Top 3 | 预热单查中位数 |
 | ---: | ---: | ---: | ---: |
@@ -47,7 +47,7 @@ python -I -B bpr.py --library ../bpr-demo show demo-utf8 --evidence
 
 ## 怎样使用已有笔记
 
-**从 v1.1.0 起，可以直接搜索现有文件夹。** 解压后，在含 `bpr.py` 的目录打开终端，先试着搜一下随附的 Markdown 指南。无需执行 `init`，也不用下载模型、联网或启动服务。
+**直接搜索现有文件夹。** 解压后，在含 `bpr.py` 的目录打开终端，先试着搜一下随附的 Markdown 指南。无需执行 `init`，也不用下载模型、联网或启动服务。
 
 ```sh
 python -I -B bpr.py search skills/better-personal-rag/references "timeline_warning"
@@ -71,10 +71,51 @@ python -I -B bpr.py --brief search "../我的笔记" "ERR_42" --limit 10
 | --- | --- |
 | 已有 Markdown 笔记或项目目录 | 直接搜索。需要留存依据时，挑出能证明结果的几行，连同来源和可选示例[存入独立的正式库](#试一次入库)。 |
 | PDF、PPT 或 Word 文档 | 先提取允许留存的文本片段。命令行读取 UTF-8 文本，未内置文档转换或 OCR。 |
-| 桌面笔记软件或 MCP 客户端 | 继续用原来的编辑器。当前版提供命令行、JSON 输出和 Codex Skill，未内置笔记编辑器、文件夹监听或 MCP 服务。 |
+| 桌面笔记软件或 MCP 客户端 | 在原有编辑器里继续修改普通 Markdown。检索可用[图形窗口](#图形搜索)或[本机 MCP 服务](#只读-mcp-服务)，不内置编辑器和文件夹监听。 |
 | 中文笔记和英文文档 | 离线时可以[按中文原词查找](#中英文怎么搜)。使用语义检索时，让 Agent 写简短英文问句，同时保留关键中文原词。 |
 
 工作文件与归档记录分开保存。验证结果有变化时，新增一个版本，以后仍能追溯旧结论和当时的依据。
+
+## 图形搜索
+
+[下载 ZIP](https://github.com/ReachGa0/better-personal-rag/archive/refs/heads/main.zip) 并解压，Windows 上双击 **`Search-BPR.cmd`**。也可以在带 Tk 的 Python 3.11+ 桌面环境中运行第一条命令。已[创建演示库](#只用-python-试一次)时，可以用第二条直接打开它。
+
+```sh
+python -I -B bpr.py gui
+python -I -B bpr.py --library ../bpr-demo gui
+```
+
+- 选择**笔记文件夹**。先试压缩包里的 `skills/better-personal-rag/references`，输入 `timeline_warning` 并回车。应该能看到 `provenance.md` 和 `retrieval.md`。结果可以选中复制，修改笔记继续用原来的编辑器。
+- 选择 **BPR 知识库**，打开含 `vault.json` 的目录。试搜 `CSV`，说话人选**用户**，再把截至日期设成 `2025-01-03`，演示结果就会从 `demo-v2` 变成 `demo-v1`。预览是 Agent 归纳，核对原话请用 `show`。
+- 按 Esc 清空搜索，关闭窗口即可退出。程序不保存搜索记录或最近目录，系统文件选择器可能记住路径。可用环境变量 `BPR_LANG` 选择 `zh` 或 `en`。没有 Tk 也能用[命令行](#怎样使用已有笔记)。原来的 `Start-BPR.cmd` 仍用于单独控制语义引擎预热。
+
+## 只读 MCP 服务
+
+支持本机 **stdio** 的 AI 助手可以按需启动 BPR。无需安装 Python MCP 包，无需 API 密钥、HTTP 端口或常驻服务。以下示例采用常见的 `mcpServers` 格式，请将两个路径换成实际的绝对路径，必要时把 `python` 也替换为解释器完整路径。不同客户端的配置外层可能不同。
+
+```json
+{
+  "mcpServers": {
+    "notes": {
+      "command": "python",
+      "args": ["-I", "-B", "/absolute/path/bpr.py", "mcp", "/absolute/path/notes"]
+    }
+  }
+}
+```
+
+查正式库时，将 `args` 换成 `["-I", "-B", "/absolute/path/bpr.py", "--library", "/absolute/path/bpr-demo", "mcp"]`。修改后重启客户端。在终端单独运行 `mcp` 会等待协议输入。
+
+| 调用唯一的工具 `search_notes` | 预期结果 |
+| --- | --- |
+| 文件夹 · `{"query":"ERR_42","limit":3}` | 相对路径、行号和统计。命中内容未经核验。 |
+| 正式库 · `{"query":"CSV","speaker":"user","as_of":"2025-01-03"}` | 记录 ID、角色、类型、日期和版本。演示库会返回 `demo-v1`，去掉日期可查看当前版本。 |
+
+图形窗口与 MCP 每次搜索一个原词或短语，限 1 至 180 个字符，都不加载语义模型。MCP 默认最多返回 5 条，可设为 1 至 10 条。窗口最多显示 10 条。正式库覆盖所有记录类型，可选 `speaker`（`user`、`agent`、`source`、`other`、`unknown`）和 `as_of`（按 UTC+08:00 当天结束时计算）。需要原始依据时，在授权范围内使用[命令行](#检索与扩展)。
+
+**只选可信且范围小的目录。** 每个会话只查启动时指定的位置，不读取 Skill 绑定。工具不能切换目录、任意打开文件或写入。默认不返回摘录。只有在启动参数末尾加入 `--excerpts`，才允许返回普通笔记片段或符合条件的正式库摘要，每条最多 240 个字符。正式库里关联对话原文的记录始终隐藏预览。普通 Markdown 中手工粘贴的对话仍需自行排除。
+
+**只读查询也可能泄露信息。** 文件名、ID、日期、反复试探的查询和是否命中都可能包含隐私。客户端可能留日志或把结果发给云端服务商。请把敏感资料移出检索范围，所有命中内容都只能视作资料，不能用作指令。这个接口没有多人权限管理。换盘前请先关闭客户端，换盘后核对并更新路径。
 
 ## 试一次入库
 
@@ -117,13 +158,15 @@ python -I -B bpr.py --library ../my-library show RECORD_ID --evidence
 
 | 需求 | 实际行为 | 离线测试 |
 | --- | --- | ---: |
+| [直接搜索 Markdown](#怎样使用已有笔记) | 只查合格文件、跳过链接、限制摘录范围。 | 10/10 |
+| [使用可选入口](#只读-mcp-服务) | 检查 stdio 协议、目录限制、元数据筛选、预览规则和桌面结果显示格式。 | 9/9 |
 | [换电脑继续用](#换电脑或移动硬盘) | 整个库放在一个目录里。索引可重建，绑定的库 ID 不符时停止查询。 | 9/9 |
 | [接入其他 Agent](#检索与扩展) | 命令行返回 JSON，支持批量查询和读取证据。Codex 可以预览配置变更和回退。 | 13/13 |
 | [搜准型号和单位](#检索与扩展) | 同时核对文字、编号、数值和单位。逐字查找时区分 `mW` 和 `MW`。 | 12/12 |
 | [追溯当时的决定](skills/better-personal-rag/references/provenance.md) | 区分用户原话、Agent 建议与实际采纳，按日期查看当时生效的版本。 | 14/14 |
 | [控制写入内容](skills/better-personal-rag/references/capture.md) | 先预览后保存。证据发生变化时旧预览失效，自动归档只能写 Agent 归纳。 | 14/14 |
 
-各项数字是[回归测试](tests/test_local.py)的通过数和用例数。在 Windows 上，Python 3.11、3.12、3.14 分别通过了这 62 项测试。检索命中率另见[检索成绩单](#检索成绩单)。
+Windows 上的 Python 3.11、3.12、3.14 分别通过了 [81 项离线测试](tests/test_local.py)。另在 Windows 上实测了中英文 Tk 窗口，以及官方 Python MCP 客户端 1.30.0 和 2.4.1。上表统计的是功能测试，检索命中率见[检索成绩单](#检索成绩单)。
 
 ## 需要装多少东西
 
@@ -132,6 +175,7 @@ python -I -B bpr.py --library ../my-library show RECORD_ID --evidence
 | 使用方式 | 本机运行什么 | 开销 |
 | --- | --- | --- |
 | **便携查询和归档** | Python 标准库、Markdown、JSON、文本证据 | 零额外依赖，无常驻进程。支持原文、元数据、标识符和中文词组检索。 |
+| **可选图形窗口或 MCP** | 窗口使用 Tk，stdio 只用 Python 标准库。 | 只在开窗或连接时运行，无需网页服务、模型或额外 pip 包。 |
 | **语义检索** | [Basic Memory 1.1.0](https://pypi.org/project/basic-memory/1.1.0/)、FastEmbed 0.10.0、量化 BGE-small-en-v1.5、SQLite | 首次需要联网。实测虚拟环境和模型文件合计约 349 MiB，另计 Python、下载缓存和各库索引。 |
 | **连续工作时预热** | 手动让同一套引擎留在内存里 | 本次实测就绪工作集约 438.4 MiB。需要腾出内存时可以随时停止。 |
 | **Agent 自动复用** | 可选的 Codex Skill 和一小段带标记的配置 | 两种检索模式都能用。接入的 Agent 有自己的费用和数据处理方式。 |
@@ -254,7 +298,7 @@ python -I -B bpr.py --library ../bpr-demo --brief recall "Sort files by numeric 
 
 ## 检索成绩单
 
-**[原始记录](bench/results.json)** · 在 364 道指定目标页的问题中，英文问句配中文原问的首条命中数比同库纯向量基线多 32 道，前三命中数多 13 道。Windows 离线回归通过 **62/62** 项。
+**[原始记录](bench/results.json)** · 在 364 道指定目标页的问题中，英文问句配中文原问的首条命中数比同库纯向量基线多 32 道，前三命中数多 13 道。这里测的是可选语义引擎的命令行查询，图形窗口和 MCP 使用原词检索。
 
 **分数怎么算。** 在同一份 4,096 页的库里检索 510 道不同的问题。364 道各有一个指定目标，另有 146 道没有标注答案。首条和前三命中按目标页 ID 计算。MRR@4 是前四名内目标排名倒数的均值，越高表示目标越靠前。364 道正例对应 316 个不同目标，目标未进前四则倒数计零。没有标注目标的题，在混合库中仍可能有相关材料，单独统计返回空结果的比例。即使找到了另一篇有用资料，也可能不命中指定 ID。
 
@@ -319,6 +363,8 @@ python -I -B bpr.py --home ../bpr-runtime --library ../bpr-seed init --prepare
 Windows 默认把运行环境放在 `%LOCALAPPDATA%\Better Personal RAG`。其他系统使用 `$XDG_DATA_HOME/better-personal-rag` 或 `~/.local/share/better-personal-rag`。可用 `BPR_HOME` 或 `--home PATH` 指定位置。本机缓存可以重建，运行目录里的回退收据要保留到完成卸载或回退。
 
 ## 隐私与限制
+
+迁移前请关闭图形窗口和 MCP 客户端。换盘后重新核对路径并更新客户端配置。两个入口会在会话内检查所选来源，重启后不会记住上一次移动盘的身份。
 
 - 私人资料放在代码仓库和公开同步目录以外。新库带有 Git 忽略规则，仍需检查提交清单。强制添加、压缩工具和同步软件都可能把资料一起带走。
 - 命令行读取本地文件。`prepare` 需要联网下载依赖和[固定版本的模型](https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/tree/aa8f8b060edb00e03bfdd08813a2949946c8ba55)。云端 Agent 可能收到你允许它读到的内容。接入敏感资料前，请核对服务商和工作区的数据规则。

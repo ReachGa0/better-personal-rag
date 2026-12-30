@@ -1,6 +1,7 @@
 @echo off
 setlocal DisableDelayedExpansion
 set "panel=%~dp0skills\better-personal-rag\scripts\launcher.py"
+if defined BPR_OPEN_SEARCH set "panel=%~dp0skills\better-personal-rag\scripts\desktop.py"
 set "probe=import sys, tkinter; sys.exit(sys.version_info < (3, 11))"
 cd /d "%SystemRoot%"
 if not exist "%panel%" goto missing
@@ -20,6 +21,6 @@ echo Install Python 3.11 or newer with Tk, then try again.
 pause
 exit /b 1
 :missing
-echo Missing launcher.py. Keep Start-BPR.cmd next to the skills folder.
+echo Missing launcher. Keep both CMD files next to the skills folder.
 pause
 exit /b 1

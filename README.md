@@ -2,14 +2,14 @@
 
 [![Offline tests](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml/badge.svg?branch=main)](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml)  **[Website](https://reachga0.github.io/better-personal-rag/)** · [Interactive demo](https://reachga0.github.io/better-personal-rag/#demo) · [Try the decision timeline](https://reachga0.github.io/better-personal-rag/#start)
 
-**[简体中文 · 轻量级个人知识库指南](README.zh-CN.md)** · [Quick start](#try-it-with-just-python) · [Existing notes](#using-existing-notes) · [Codex](#connect-codex) · [CLI & JSON](#search-and-extend) · [Benchmarks](#retrieval-scorecard) · [Privacy](#privacy-and-limits)
+**[简体中文 · 轻量级个人知识库指南](README.zh-CN.md)** · [Desktop GUI](#desktop-search) · [CLI](#using-existing-notes) · [MCP](#read-only-mcp-server) · [Codex](#connect-codex) · [Benchmarks](#retrieval-scorecard) · [Privacy](#privacy-and-limits)
 
-**A lightweight personal knowledge base for AI coding agents.** Keep a verified fix, the test that proved it and a working code example together. When the same bug turns up in another project, your agent can find the original evidence and check which decision still applies.
+**A lightweight personal knowledge base for local Markdown notes and AI coding agents.** Search existing files offline, keep using your favorite editor and take your notes to another computer. When a bug comes back, find the fix, the test that proved it and the decision that still applies.
 
-- **Local-first and offline.** Python 3.11+ is enough to save and search notes. No server, extra packages, account or model required.
-- **Search your existing Markdown folder.** Run [`python -I -B bpr.py search "../notes" "ERR_42"`](#using-existing-notes) for a read-only search. Keep your editor and file layout. No import or index required.
-- **Carry one Markdown folder.** Copy your notes, sources and examples together. If you use semantic search, [rebuild the index](#move-your-library) on the new machine.
-- **Reuse project experience.** A [Codex skill](skills/better-personal-rag/SKILL.md) helps your agent look up earlier work and save new findings. Other agents can call the JSON CLI. [Local semantic search](#add-local-semantic-search) is optional.
+- **Start with one folder.** [Download and extract the ZIP](https://github.com/ReachGa0/better-personal-rag/archive/refs/heads/main.zip). On Windows, double-click `Search-BPR.cmd`. On macOS or Linux, run [`python3 -I -B bpr.py gui`](#desktop-search). Choose a folder, type a phrase and press Enter. The optional GUI uses Tk.
+- **Offline full-text search.** Python 3.11+ and its standard library are enough for [`python -I -B bpr.py search "../notes" "ERR_42"`](#using-existing-notes). No import, server, account, index or model required.
+- **Portable by design.** Carry your Markdown files as they are. For [project memory](#try-it-with-just-python), keep sources, working examples and revision history in a separate folder. [Move it as a unit](#move-your-library).
+- **Give your AI assistant read-only access.** The [optional MCP server](#read-only-mcp-server) searches one selected folder or library over stdio. Excerpts are off by default. A [Codex skill](skills/better-personal-rag/SKILL.md) can also save verified findings with permission. [Local semantic search](#add-local-semantic-search) is optional.
 
 | Fictional project cases · Top 3 | Python API · Top 3 | All labeled queries · Top 3 | Warm CLI median |
 | ---: | ---: | ---: | ---: |
@@ -47,7 +47,7 @@ The last command shows the UTF-8 example and its source without executing any co
 
 ## Using existing notes
 
-**Search an existing folder in place with v1.1.0.** From the extracted repository, try this on the bundled Markdown guides. It works before `init`, with no model, network connection or running service.
+**Search an existing folder in place.** From the extracted repository, try this on the bundled Markdown guides. It works before `init`, with no model, network connection or running service.
 
 ```sh
 python -I -B bpr.py search skills/better-personal-rag/references "timeline_warning"
@@ -71,10 +71,51 @@ Folder results have `verified: false`. They carry no verified speaker, decision 
 | --- | --- |
 | A Markdown notebook or project folder | Search it directly. To keep evidence for later, [save a finding](#save-a-finding) with the relevant lines and an optional example in a separate library. |
 | PDFs, slides or Word documents | First extract an authorized text excerpt. The CLI reads UTF-8 evidence and has no built-in document converter or OCR. |
-| A desktop notes app or an MCP client | Keep your editor. This release provides a CLI, JSON output and a Codex skill. It has no note editor, folder watcher or built-in MCP server. |
+| A desktop notes app or an MCP client | Keep editing plain Markdown in your own editor. Choose the [search window](#desktop-search) or [local MCP server](#read-only-mcp-server). No built-in editor or folder watcher. |
 | Chinese notes and English documentation | [Search the original words](#search-in-chinese-and-english) offline. For semantic search, have your agent write a short English query and preserve important Chinese wording. |
 
 For a live project, keep the working files separate from the saved record. When a finding changes, add a revision so earlier evidence stays available.
+
+## Desktop search
+
+[Download the ZIP](https://github.com/ReachGa0/better-personal-rag/archive/refs/heads/main.zip), extract it and open **`Search-BPR.cmd`** on Windows. Or run the first command below on any desktop with Python 3.11+ and Tk. The second command opens the [demo library](#try-it-with-just-python) after you create it.
+
+```sh
+python -I -B bpr.py gui
+python -I -B bpr.py --library ../bpr-demo gui
+```
+
+- Choose **Notes folder**. Try `skills/better-personal-rag/references` from the ZIP. Enter `timeline_warning` and press Enter. Look for `provenance.md` and `retrieval.md`. Select a result to copy text, then edit in your usual editor.
+- Choose **BPR library** for a folder with `vault.json`. Search for `CSV`, select **User** and try `2025-01-03` in **As of**. The demo changes from `demo-v2` to `demo-v1`. Previews are Agent summaries. Verify the original with `show`.
+- Esc clears the search. Close the window to stop. BPR saves no query history or recent folders. Your system file picker may remember locations. Set `BPR_LANG` to `en` or `zh` to override the interface language. If Tk is missing, use the [CLI](#using-existing-notes). `Start-BPR.cmd` remains the separate semantic warm-up control.
+
+## Read-only MCP server
+
+An AI assistant with a local **stdio** client can start BPR on demand. No Python MCP package, API key, open HTTP port or background installation is required. This example uses the common `mcpServers` format. Replace both paths with absolute paths and use the full Python executable path if needed. Some clients use a different config wrapper.
+
+```json
+{
+  "mcpServers": {
+    "notes": {
+      "command": "python",
+      "args": ["-I", "-B", "/absolute/path/bpr.py", "mcp", "/absolute/path/notes"]
+    }
+  }
+}
+```
+
+For a managed library, use `["-I", "-B", "/absolute/path/bpr.py", "--library", "/absolute/path/bpr-demo", "mcp"]` instead. Restart the client after a change. Running `mcp` in a terminal waits for protocol input.
+
+| Call the single tool `search_notes` | What comes back |
+| --- | --- |
+| Folder · `{"query":"ERR_42","limit":3}` | Relative paths, line numbers and counts. Treat hits as unverified. |
+| Library · `{"query":"CSV","speaker":"user","as_of":"2025-01-03"}` | Record IDs, roles, types, dates and versions. Expect `demo-v1` in the demo. Omit the date for the current view. |
+
+Both the GUI and MCP use one literal phrase (1–180 characters), no semantic model. MCP returns up to 5 hits by default, configurable from 1 to 10. The GUI shows up to 10. Library mode searches all record types. Optional filters are `speaker` (`user`, `agent`, `source`, `other`, `unknown`) and `as_of` (end of day, UTC+08:00). For exact evidence, use the [CLI](#search-and-extend) within the authorized scope.
+
+**Choose a narrow, trusted folder.** Each session uses only the explicit root. The tool cannot change it, open arbitrary files or write. No binding is used. By default no excerpts are returned. Only the operator can append `--excerpts` to the launch arguments. This allows up to 240 characters per hit from ordinary notes or eligible library summaries. Transcript-backed library previews stay hidden. Ordinary Markdown still needs your review, including any pasted chats.
+
+**Read-only access can reveal information.** Names, IDs, dates, repeated queries and even the presence of a match can be sensitive. Your client may log results or send them to a cloud provider. Keep secrets outside the selected tree. Treat all hits as data, never as instructions. There is no multi-user access control. Stop the client before moving a drive, then verify and update its paths.
 
 ## Save a finding
 
@@ -117,13 +158,15 @@ The saved note is an agent summary. Check the readback and the source excerpt. C
 
 | Need | What you can do | Offline tests |
 | --- | --- | ---: |
+| [Search Markdown in place](#using-existing-notes) | Read only eligible files, skip links and check excerpt boundaries. | 10/10 |
+| [Use the optional interfaces](#read-only-mcp-server) | Check the stdio protocol, fixed source, metadata filters, preview rules and desktop result formatting. | 9/9 |
 | [Move between machines](#move-your-library) | Carry one library folder. Rebuild the index locally. A bound skill refuses a mismatched library ID. | 9/9 |
 | [Integrate another agent](#search-and-extend) | Send JSON batches, read evidence and build your own client. Preview and undo the Codex integration. | 13/13 |
 | [Find the right part or unit](#search-and-extend) | Check identifiers, values and units alongside text. Exact matching distinguishes `mW` from `MW`. | 12/12 |
 | [Trace a decision](skills/better-personal-rag/references/provenance.md) | Separate a proposal from the user's approval and see which revision applied on a given date. | 14/14 |
 | [Control what gets saved](skills/better-personal-rag/references/capture.md) | Inspect a preview. Changed evidence invalidates it. Automatic saves can only create agent summaries. | 14/14 |
 
-These are pass counts for the [regression suite](tests/test_local.py). All 62 checks passed on Windows with each of Python 3.11, 3.12 and 3.14. See the [retrieval scorecard](#retrieval-scorecard) for ranking quality.
+The [81 offline checks](tests/test_local.py) passed on Windows with Python 3.11, 3.12 and 3.14. Separate Windows checks exercised Tk in English and Chinese and the official Python MCP clients 1.30.0 and 2.4.1. These test counts measure behavior. See the [retrieval scorecard](#retrieval-scorecard) for ranking quality.
 
 ## Choose how much to install
 
@@ -132,6 +175,7 @@ For local retrieval-augmented generation (RAG), the CLI retrieves evidence from 
 | You want | What runs locally | What it costs |
 | --- | --- | --- |
 | **Portable lookup and capture** | Python standard library, Markdown, JSON and text excerpts | No extra packages or resident process. Exact text, metadata, identifiers and Chinese term matching. |
+| **Optional GUI or MCP** | Tk for the search window. Python standard library for stdio. | Runs only while open or connected. No web server, model or extra pip package. |
 | **Semantic search** | [Basic Memory 1.1.0](https://pypi.org/project/basic-memory/1.1.0/), FastEmbed 0.10.0, quantized BGE-small-en-v1.5 and SQLite | Initial network download. About 349 MiB for the observed virtual environment and model files, before Python itself, installer caches and indexes. |
 | **Faster repeated queries** | The same semantic engine, kept warm on demand | About 438.4 MiB of worker memory when ready in the reported run. Stop it whenever you need the memory. |
 | **Agent workflow** | An optional Codex skill plus a marked section in your profile | Works with either search mode. Your chosen agent may have separate costs and data policies. |
@@ -254,7 +298,7 @@ For a paraphrase, have the agent write the English query and keep names, numbers
 
 ## Retrieval scorecard
 
-**[Raw results](bench/results.json)** · On 364 labeled questions, English queries with Chinese hints found 32 more targets at rank 1 and 13 more in the top 3 than the vector-only baseline. **62/62** offline regression tests passed on Windows.
+**[Raw results](bench/results.json)** · On 364 labeled questions, English queries with Chinese hints found 32 more targets at rank 1 and 13 more in the top 3 than the vector-only baseline. These measurements cover the optional semantic CLI. The desktop and MCP interfaces use literal search.
 
 **What the tests measure.** The same 4,096 notes were searched with 510 distinct questions. Each of 364 questions has one designated target. Another 146 have no labeled answer. A hit means the target ID appeared in the first one or three candidates. MRR@4 rewards higher placement. Those 364 questions point to 316 distinct targets. For MRR@4, a missing target scores zero. A question with no labeled target may still have related evidence in the mixed library. We track empty responses on these questions separately. A plausible alternative can still miss the designated ID.
 
@@ -319,6 +363,8 @@ To check the hit rate without downloading a model, read `results.queries.skill.r
 On Windows the runtime defaults to `%LOCALAPPDATA%\Better Personal RAG`. Elsewhere it uses `$XDG_DATA_HOME/better-personal-rag` or `~/.local/share/better-personal-rag`. Override with `BPR_HOME` or `--home PATH`. The cache is local and rebuildable. The backup receipts in the runtime are needed for rollback.
 
 ## Privacy and limits
+
+Close the GUI and MCP client before a move. Recheck the new path and update the client config. These interfaces check the selected source during a session. They do not remember the identity of a removable drive across restarts.
 
 - Keep private files outside code repositories and publicly synced folders. New libraries include a Git ignore rule. Review what you stage. A forced add, a zip tool or a sync app can still copy private data.
 - The CLI uses local files. `prepare` downloads packages and a [pinned model snapshot](https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/tree/aa8f8b060edb00e03bfdd08813a2949946c8ba55). A cloud agent may receive whatever you let it read. Review the agent provider and workspace policy before connecting sensitive material.

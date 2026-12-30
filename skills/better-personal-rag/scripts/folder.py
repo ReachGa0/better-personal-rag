@@ -43,7 +43,7 @@ def managed(path):
     return False
 
 
-def selected(folder):
+def selected(folder, *, library=False):
     need(string(folder), "Name a folder of Markdown notes.")
     path = Path(folder).absolute()
     try:
@@ -53,7 +53,7 @@ def selected(folder):
         root = path.resolve(strict=True)
         need(root != root.parent and not excluded(root.name), "Invalid folder.")
         need(not linked_or_hidden(root.lstat()), "Hidden folder.")
-        inside = any(managed(p) for p in (root, *root.parents))
+        inside = any(managed(p) for p in (root, *root.parents) if not library or p != root)
     except (OSError, ValueError, RuntimeError):
         raise ValueError("Choose a readable, non-hidden notes folder without links.") from None
     need(not inside, "Managed library detected. Use --library PATH recall instead.")

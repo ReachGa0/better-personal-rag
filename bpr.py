@@ -27,6 +27,9 @@ FILES = (
     "references/retrieval.md",
     "scripts/kb.py",
     "scripts/folder.py",
+    "scripts/readonly.py",
+    "scripts/mcp_stdio.py",
+    "scripts/desktop.py",
     "scripts/engine.py",
     "scripts/intake.py",
     "scripts/ledger.py",
@@ -567,7 +570,7 @@ def main():
     parser = kb.parser(register)
     parser.add_argument("--version", action="version", version=f"Better Personal RAG {kb.VERSION}")
     o = parser.parse_args()
-    if o.cmd == "search":
+    if o.cmd in ("search", "mcp", "gui"):
         return kb.main(o)
     home = (o.home or engine.default_home()).resolve()
     need(not home.is_relative_to(ROOT), "Keep --home outside the source checkout.")

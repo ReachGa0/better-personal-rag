@@ -36,6 +36,11 @@ function switchTo(buttons, index) {
   });
 }
 
+const methods = all('.methods button');
+methods.forEach((method, n) => method.addEventListener('click', () => switchTo(methods, n)));
+switchTo(methods, 0);
+select('.methods').hidden = false;
+
 const dates = all('.dates button');
 dates.forEach((date, n) => date.addEventListener('click', () => switchTo(dates, n)));
 switchTo(dates, 2);

@@ -12,6 +12,7 @@
 !/README.zh-CN.md
 !/AGENTS.md
 !/Start-BPR.cmd
+!/Search-BPR.cmd
 !/bpr.py
 !/skills/better-personal-rag/
 !/skills/better-personal-rag/SKILL.md
@@ -26,6 +27,9 @@
 !/skills/better-personal-rag/scripts/intake.py
 !/skills/better-personal-rag/scripts/kb.py
 !/skills/better-personal-rag/scripts/folder.py
+!/skills/better-personal-rag/scripts/readonly.py
+!/skills/better-personal-rag/scripts/mcp_stdio.py
+!/skills/better-personal-rag/scripts/desktop.py
 !/skills/better-personal-rag/scripts/launcher.py
 !/skills/better-personal-rag/scripts/ledger.py
 !/skills/better-personal-rag/scripts/retrieval.py

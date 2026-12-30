@@ -16,7 +16,7 @@ from ledger import Excerpts, identifier, load, loads, need, plain, read, string,
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve()
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 
 def brief_row(row):
@@ -122,6 +122,13 @@ def parser(register=None):
     search.add_argument("terms", nargs="+", help="1–6 literals required across the path and text")
     search.add_argument("--limit", type=int, default=5, help="Maximum notes to return (1–50)")
     search.add_argument("--exact", action="store_true", help="Match case as typed")
+    gui = sub.add_parser("gui", help="Open the optional local search window (Tk)")
+    gui.add_argument("folder", nargs="?", help="Notes folder, or use --library PATH before gui")
+    mcp = sub.add_parser("mcp", allow_abbrev=False,
+                         help="Read-only MCP search over stdio, one explicit root")
+    mcp.add_argument("folder", nargs="?", help="Notes folder, or use --library PATH before mcp")
+    mcp.add_argument("--excerpts", action="store_true",
+                     help="Allow short note excerpts or Agent summaries to reach the MCP client")
     for name in ("status", "check"):
         sub.add_parser(name, help="Verify files and display runtime and index status")
     sub.add_parser("index", help="Refresh the semantic index").add_argument(
@@ -240,10 +247,50 @@ def commands(o, items=None):
     return tasks
 
 
+def offline(root, uid, requests):
+    """Query one checked snapshot without consulting any binding, runtime or service."""
+    import asyncio
+
+    lock = root / ".v4-write.lock"
+    need(not os.path.lexists(lock), "Library busy. Check the write lock.")
+    original = engine.fingerprint(root)
+    m, ids = load(root, expect=uid)
+
+    async def run():
+        lex = engine.Lexicon(ids)
+        excerpts = Excerpts()
+        return [
+            {"results": await engine.query(None, root, m, lex, q, excerpts)} for q in requests
+        ]
+
+    out = asyncio.run(run())
+    need(
+        engine.fingerprint(root) == original and not os.path.lexists(lock),
+        "Library changed during the query. Retry.",
+    )
+    return out
+
+
 def main(o=None):
     if o is None:
         o = parser().parse_args()
     brief = vars(o).pop("brief")
+    if o.cmd in ("mcp", "gui"):
+        need(o.home is None and not brief, "These interfaces take no --home or --brief.")
+        need(o.library is None or o.folder is None, "Choose a notes folder or --library PATH.")
+        if o.cmd == "gui":
+            from desktop import run
+
+            return run(o.library or o.folder, o.library is not None)
+        from mcp_stdio import serve
+        from readonly import Scope
+
+        need(o.library or o.folder, "Specify a notes folder or use --library PATH mcp.")
+        try:
+            scope = Scope(o.library or o.folder, library=o.library is not None, excerpts=o.excerpts)
+        except Exception:
+            raise ValueError("MCP search root unavailable. Check the path and library mode.") from None
+        return serve(scope)
     if o.cmd == "search":
         from folder import search
 
@@ -351,28 +398,13 @@ def main(o=None):
     if local_only or (
         requests and not ready and all(q.mode in ("auto", "literal") or q.exact for q in requests)
     ):
-        import asyncio
-
-        original = engine.fingerprint(root)
-        m, ids = load(root, expect=home_id)
         if not local_only:
             print(
                 "No local model. Using literal and Chinese term search only. 未运行向量检索",
                 file=sys.stderr,
             )
 
-        async def offline():
-            lex = engine.Lexicon(ids)
-            excerpts = Excerpts()
-            return [
-                {"results": await engine.query(None, root, m, lex, q, excerpts)} for q in requests
-            ]
-
-        out = asyncio.run(offline())
-        need(
-            engine.fingerprint(root) == original and not (root / ".v4-write.lock").exists(),
-            "Library changed during the query. Retry.",
-        )
+        out = offline(root, home_id, requests)
         emit(
             out[0]["results"]
             if o.cmd == "recall"
