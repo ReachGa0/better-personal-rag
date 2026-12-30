@@ -127,6 +127,183 @@ class TemporaryVault(unittest.TestCase):
         return subprocess.run(cmd, capture_output=True, input=stdin, timeout=30)
 
 
+class FolderSearch(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="Search ")
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name).resolve()
+        self.notes = self.base / "My notes"
+        self.notes.mkdir()
+
+    def search(self, *terms, root=None, flags=(), ok=True):
+        cmd = [
+            sys.executable, "-I", "-B", "-X", "utf8", str(setup.ROOT / "bpr.py"),
+            *flags, "search", str(self.notes if root is None else root), *terms,
+        ]
+        r = subprocess.run(cmd, cwd=self.base, capture_output=True, timeout=30)
+        if not ok:
+            self.assertNotEqual(r.returncode, 0)
+            self.assertFalse(r.stdout)
+            return r.stderr.decode("utf8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_in_place_without_a_library_or_sidecars(self):
+        sub = self.notes / "草稿"
+        sub.mkdir()
+        path = sub / "Export.MD"
+        original = "# CSV\r\n\r\n保留空行，使用 UTF-8。\r\n".encode("utf-8-sig")
+        path.write_bytes(original)
+        before = path.stat().st_mtime_ns
+        result = self.search("保留空行")
+        self.assertIs(result["verified"], False)
+        self.assertEqual(result["results"], [
+            {"file": "草稿/Export.MD", "line": 3, "excerpt": "保留空行，使用 UTF-8。"}
+        ])
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(path.stat().st_mtime_ns, before)
+        self.assertEqual(set(self.base.rglob("*")), {self.notes, sub, path})
+
+    def test_search_stays_out_of_managed_and_private_folders(self):
+        vault = self.notes / "Managed"
+        vault.mkdir()
+        setup.initialize(vault, True)
+        for rel in ("keep.markdown", ".draft.md", ".git/file.md", "node_modules/page.md",
+                    "Credentials.md", "private/log.md", "other.txt"):
+            path = self.notes / rel
+            path.parent.mkdir(exist_ok=True)
+            path.write_text("CSV", "utf8")
+        result = self.search("CSV")
+        self.assertEqual([x["file"] for x in result["results"]], ["keep.markdown"])
+        self.assertEqual(result["scanned"], 1)
+        self.assertEqual(result["skipped"]["managed"], 1)
+        self.assertNotIn("log.md", json.dumps(result))
+        for bad in (vault, vault / "notes", self.notes / ".git", self.notes / "missing",
+                    "", self.notes.anchor, self.notes / "keep.markdown"):
+            with self.subTest(root=bad):
+                error = self.search("CSV", root=bad, ok=False)
+                self.assertNotIn(str(self.base), error)
+        self.search("CSV", flags=("--library", str(vault)), ok=False)
+        self.search("CSV", flags=("--home", str(self.base / "runtime")), ok=False)
+        self.assertFalse((self.base / "runtime").exists())
+        self.assertFalse((self.notes / "missing").exists())
+
+    def test_links_cannot_expand_the_scope(self):
+        outside = self.base / "other"
+        (outside / "nested").mkdir(parents=True)
+        original = outside / "nested" / "data.md"
+        original.write_text("CSV from another folder", "utf8")
+        (self.notes / "alias.md").hardlink_to(original)
+        alias = self.notes / "shortcut"
+        if os.name == "nt":
+            import _winapi
+
+            _winapi.CreateJunction(str(outside), str(alias))
+        else:
+            alias.symlink_to(outside, target_is_directory=True)
+            (self.notes / "file.md").symlink_to(original)
+            os.mkfifo(self.notes / "pipe.md")
+        self.assertEqual(self.search("CSV")["scanned"], 0)
+        self.search("CSV", root=alias, ok=False)
+        self.search("CSV", root=alias / "nested", ok=False)
+
+    def test_unreadable_and_unsuitable_files_do_not_hide_good_matches(self):
+        for name, content in {
+            "ok.md": b"CSV",
+            "raw.md": b"CSV\x00payload",
+            "bad.md": b"\xffCSV",
+            "big.md": b"CSV" + b"." * (2 * 1024 * 1024),
+            "blocked.md": b"# Internal use only\nCSV",
+        }.items():
+            (self.notes / name).write_bytes(content)
+        report = self.search("CSV")
+        self.assertEqual(report["scanned"], 1)
+        self.assertEqual([r["file"] for r in report["results"]], ["ok.md"])
+        self.assertEqual(report["skipped"]["oversize"], 1)
+        self.assertEqual(sum(report["skipped"].values()), 4)
+        self.assertNotIn("payload", json.dumps(report))
+
+    def test_discovery_is_bounded_and_does_not_imply_a_decision(self):
+        (self.notes / "idea.md").write_text("# Idea\nAgent: consider CSV export", "utf8")
+        (self.notes / "params.md").write_text("csv api_key=FAKE_TEST_VALUE", "utf8")
+        (self.notes / "long.md").write_text("a" * 3000 + " csv " + "z" * 3000, "utf8")
+        report = self.search("cSv")
+        self.assertEqual(report["matched"], 3)
+        rows = {r["file"]: r for r in report["results"]}
+        self.assertFalse(report["verified"])
+        self.assertNotIn("speaker", rows["idea.md"])
+        self.assertIn("csv", rows["long.md"]["excerpt"])
+        self.assertLessEqual(len(rows["long.md"]["excerpt"]), 240)
+        self.assertIsNone(rows["params.md"]["excerpt"])
+        self.assertNotIn("FAKE_TEST_VALUE", json.dumps(report))
+        brief = self.search("csv", flags=("--brief",))
+        self.assertEqual(len(brief["results"]), 3)
+        self.assertTrue(all(set(r) == {"file", "line"} for r in brief["results"]))
+        self.assertNotIn("consider", json.dumps(brief))
+
+    def test_cropping_cannot_remove_a_credential_label_and_expose_its_value(self):
+        note = self.notes / "setup.md"
+        note.write_text("api_key=" + "FICTITIOUS" * 72 + " csv_example", "utf8")
+        report = self.search("csv_example")
+        self.assertEqual(report["results"], [{"file": "setup.md", "line": 1, "excerpt": None}])
+
+    def test_multiple_terms_rank_and_locate_each_note_once(self):
+        for name, content in {
+            "a.md": "Other\nExport CSV\n在下一行提到 空行",
+            "b.md": "CSV preserves 空行\n# CSV 空行\n# CSV 空行",
+            "c.md": "Export CSV 空行",
+            "csv-空行.md": "Nothing else",
+            "d.md": "CSV only",
+        }.items():
+            (self.notes / name).write_text(content, "utf8")
+        report = self.search("csv", "空行", "--limit", "2")
+        self.assertEqual(report["matched"], 4)
+        self.assertEqual([(r["file"], r["line"]) for r in report["results"]],
+                         [("b.md", 2), ("c.md", 1)])
+        rows = self.search("csv", "空行")["results"]
+        self.assertEqual(rows[2]["file"], "a.md")
+        self.assertEqual(rows[3], {"file": "csv-空行.md", "line": None})
+        self.assertEqual(self.search("csv", "空行", "--exact")["results"], rows[3:])
+        self.assertEqual(self.search(".*")["results"], [])
+
+    def test_current_content_and_code_identifiers(self):
+        broad = self.notes / "001.md"
+        broad.write_text("# ERR_420 in a different project", "utf8")
+        path = self.notes / "bug.md"
+        path.write_text("ERR_421\nFirst fix for ERR_42", "utf8")
+        first = self.search("err_42", "--limit", "1")
+        self.assertEqual(first["results"][0]["excerpt"], "First fix for ERR_42")
+        path.write_text("Now ERR_50", "utf8")
+        self.assertEqual(self.search("ERR_50")["results"][0]["line"], 1)
+        path.rename(self.notes / "resolved.md")
+        self.assertEqual(self.search("ERR_50")["results"][0]["file"], "resolved.md")
+        (self.notes / "resolved.md").unlink()
+        self.assertEqual(self.search("ERR_50")["matched"], 0)
+
+    def test_rejects_empty_or_unbounded_queries_and_library_filters(self):
+        for args in ((), (" ",), ("a\nb",), ("x" * 181,), tuple("abcdefg"),
+                     ("x", "--limit", "0"), ("x", "--limit", "51"),
+                     ("x", "--speaker", "user"), ("x", "--as-of", "2025-01-01")):
+            with self.subTest(args=args):
+                self.search(*args, ok=False)
+        self.assertEqual(self.search("absent")["results"], [])
+
+    @unittest.skipUnless(os.name == "nt", "Windows file attributes")
+    def test_windows_hidden_entries_are_not_results(self):
+        import ctypes
+
+        hide = ctypes.windll.kernel32.SetFileAttributesW
+        folder = self.notes / "old"
+        folder.mkdir()
+        (folder / "note.md").write_text("CSV", "utf8")
+        file = self.notes / "note.md"
+        file.write_text("CSV", "utf8")
+        for p in (file, folder):
+            self.assertTrue(hide(str(p), p.lstat().st_file_attributes | 2))
+        self.assertEqual(self.search("CSV")["scanned"], 0)
+        self.search("CSV", root=folder, ok=False)
+
+
 class Portability(TemporaryVault):
     def test_empty_and_idempotent_init(self):
         self.assertEqual(self.recall(), [])
@@ -502,6 +679,21 @@ class AgentIntegration(TemporaryVault):
         receipt = applied.stdout.decode().split("rollback receipt: ")[1].splitlines()[0]
         cfg = skills / "better-personal-rag/library.local.json"
         self.assertEqual(L.read(cfg)["library_id"], self.uid)
+        binding = cfg.read_bytes()
+        (self.base / "note.md").write_text("Typographic example X-37", "utf8")
+        # An explicit folder lookup must not even depend on an available bound drive.
+        offline = self.dir / "disconnected"
+        self.root.rename(offline)
+        try:
+            found = subprocess.run(
+                [sys.executable, "-I", "-B", str(entry), "--brief", "search", str(self.base), "X-37"],
+                capture_output=True, timeout=30,
+            )
+            self.assertEqual(found.returncode, 0, found.stderr)
+            self.assertEqual(json.loads(found.stdout)["results"], [{"file": "note.md", "line": 1}])
+            self.assertEqual(cfg.read_bytes(), binding)
+        finally:
+            offline.rename(self.root)
         result = subprocess.run(
             [sys.executable, "-I", "-B", str(entry), "status"], capture_output=True, timeout=30
         )
@@ -537,6 +729,7 @@ class AgentIntegration(TemporaryVault):
         self.assertEqual(run("rollback", receipt, "--apply").returncode, 0)
         self.assertEqual(rule.read_bytes(), original)
         self.assertFalse(cfg.exists())
+        self.assertFalse((entry.parent / "folder.py").exists())
 
     def test_skill_examples_and_role_mapping(self):
         refs = setup.SKILL / "references"

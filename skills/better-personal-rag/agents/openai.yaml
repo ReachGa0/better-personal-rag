@@ -1,6 +1,6 @@
 interface:
   display_name: "Better Personal RAG"
-  short_description: "Find project evidence and save verified methods for reuse"
-  default_prompt: "Use $better-personal-rag to find relevant work in my local library, check the sources, and save any new verified method that I allow you to retain."
+  short_description: "Search Markdown folders and reuse verified project notes"
+  default_prompt: "Use $better-personal-rag to look up a previous fix in my project library, check the source and explain where it still applies."
 policy:
   allow_implicit_invocation: true

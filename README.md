@@ -7,6 +7,7 @@
 **A lightweight personal knowledge base for AI coding agents.** Keep a verified fix, the test that proved it and a working code example together. When the same bug turns up in another project, your agent can find the original evidence and check which decision still applies.
 
 - **Local-first and offline.** Python 3.11+ is enough to save and search notes. No server, extra packages, account or model required.
+- **Search your existing Markdown folder.** Run [`python -I -B bpr.py search "../notes" "ERR_42"`](#using-existing-notes) for a read-only search. Keep your editor and file layout. No import or index required.
 - **Carry one Markdown folder.** Copy your notes, sources and examples together. If you use semantic search, [rebuild the index](#move-your-library) on the new machine.
 - **Reuse project experience.** A [Codex skill](skills/better-personal-rag/SKILL.md) helps your agent look up earlier work and save new findings. Other agents can call the JSON CLI. [Local semantic search](#add-local-semantic-search) is optional.
 
@@ -46,11 +47,29 @@ The last command shows the UTF-8 example and its source without executing any co
 
 ## Using existing notes
 
-**Keep editing your existing files where they are.** Better Personal RAG stores selected excerpts in its own Markdown library and verifies each saved copy against a manifest. It does not index an existing folder in place. Point `init` at a new folder. Editing registered files in place breaks verification.
+**Search an existing folder in place with v1.1.0.** From the extracted repository, try this on the bundled Markdown guides. It works before `init`, with no model, network connection or running service.
+
+```sh
+python -I -B bpr.py search skills/better-personal-rag/references "timeline_warning"
+```
+
+You should see `provenance.md` and `retrieval.md` with line numbers. Replace the folder and words to search your own notes. The second command returns locations without excerpts.
+
+```sh
+python -I -B bpr.py search "../my notes" "CSV" "empty rows"
+python -I -B bpr.py --brief search "../my notes" "ERR_42" --limit 10
+```
+
+- **What it finds.** All 1–6 literal terms must appear in the same note, counting its relative path and text. Quote phrases containing spaces. Each term can have up to 180 characters. Matching ignores case unless you add `--exact`. A line with more terms ranks higher, followed by complete identifiers and Markdown headings.
+- **What you get.** One best location per file, up to 5 files by default (`--limit 1` through `50`). JSON reports `scanned`, `matched` before the limit and counts of `skipped` entries. Lines start at 1. A path-only match has `line: null`. Excerpts are at most 240 characters and may be suppressed. Check the original before relying on a match.
+- **What stays on disk.** Each search reads the folder and subfolders again, so edits, renames and deletions show up on the next run. It writes no index, cache or metadata. Time depends on the number and size of files and the speed of the drive.
+- **Scope.** Use a narrow, trusted folder of UTF-8 `.md` or `.markdown` files up to 2 MiB each. The scan skips hidden entries, links, `node_modules`, managed libraries, some sensitive names and marked content. It does not interpret `.gitignore`. File names and excerpts may still be private. Review the folder before sharing results with an agent.
+
+Folder results have `verified: false`. They carry no verified speaker, decision or version. Use `--library PATH recall` for managed records, speaker and date filters or optional semantic search. Use `init` only on a new or empty directory. Editing registered copies directly breaks verification.
 
 | If you have… | How to use it |
 | --- | --- |
-| A Markdown notebook or project folder | Pick the lines that document a result. [Save a finding](#save-a-finding) with its source and optional example. The original folder stays editable. |
+| A Markdown notebook or project folder | Search it directly. To keep evidence for later, [save a finding](#save-a-finding) with the relevant lines and an optional example in a separate library. |
 | PDFs, slides or Word documents | First extract an authorized text excerpt. The CLI reads UTF-8 evidence and has no built-in document converter or OCR. |
 | A desktop notes app or an MCP client | Keep your editor. This release provides a CLI, JSON output and a Codex skill. It has no note editor, folder watcher or built-in MCP server. |
 | Chinese notes and English documentation | [Search the original words](#search-in-chinese-and-english) offline. For semantic search, have your agent write a short English query and preserve important Chinese wording. |
@@ -166,7 +185,7 @@ python -I -B bpr.py --library ../my-library activate --apply
 
 This installs `~/.agents/skills/better-personal-rag/` and adds a marked block to `AGENTS.md` under `CODEX_HOME` or `~/.codex`. It can affect future projects in that profile. Keep the printed rollback receipt private. Start a new Codex session to pick up the instructions.
 
-- **At project start** the skill asks focused questions, batches independent lookups and checks evidence before reusing examples.
+- **At project start** the skill asks focused questions, batches independent lookups and checks evidence before reusing examples. For a folder-only lookup, name the folder to search. The skill can use it even when the bound drive is offline.
 - **At handoff** it looks for an authorized, transferable result. It checks for duplicates, previews the note and minimal evidence, saves an agent summary, then searches again to verify the record.
 - **For your words** use the deliberate [quotation and decision workflow](skills/better-personal-rag/references/provenance.md). Automatic capture cannot create a user decision. A user question, a suggestion and a verified test have different meanings.
 
@@ -190,7 +209,7 @@ Repeat the original directory options and runtime location. Replace `RECEIPT` wi
 
 ## Search and extend
 
-The default view covers current source notes and agent summaries. Add a speaker or type when looking for decisions. Use `--all` for all types and `--history` for inactive revisions. Put global options such as `--brief` **before** the command.
+For [read-only folder search](#using-existing-notes), use `search` without `--library` or `--home`. For managed libraries, `recall` defaults to current source notes and agent summaries. Add a speaker or type when looking for decisions. Use `--all` for all types and `--history` for inactive revisions. Put global options such as `--brief` **before** the command.
 
 | Question | Arguments after `python -I -B bpr.py --library ../bpr-demo` |
 | --- | --- |

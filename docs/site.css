@@ -184,6 +184,7 @@ summary::-webkit-details-marker { display: none }
 summary .ic { color: var(--blue) }
 details[open] summary .ic { transform: rotate(180deg) }
 details p { padding: 0 22px 24px 0 }
+details .snippet { margin: -6px 0 18px; overflow-wrap: anywhere }
 details a { white-space: nowrap }
 footer { border-top: 1px solid var(--line); background: var(--paper) }
 .foot { justify-content: space-between; gap: 22px; padding-block: 34px }

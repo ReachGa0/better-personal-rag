@@ -16,7 +16,7 @@ import engine
 import kb
 import warm
 
-VERSION = "v1.0.0"
+VERSION = "v" + kb.VERSION
 TITLE = f"Better Personal RAG · {VERSION}"
 BG = "#f2f5f6"
 TEXT = "#162f3c"

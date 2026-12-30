@@ -16,6 +16,7 @@ from ledger import Excerpts, identifier, load, loads, need, plain, read, string,
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve()
+VERSION = "1.1.0"
 
 
 def brief_row(row):
@@ -49,7 +50,7 @@ def emit(value, brief=False):
             value = [brief_row(r) for r in value]
         elif "body" in value:
             value = brief_row(value)
-        else:
+        elif "items" in value:
             value = {
                 "engine": value["engine"],
                 "items": [
@@ -109,8 +110,18 @@ def parser(register=None):
     p.add_argument(
         "--home", type=Path, help="Local runtime, model and index folder (default BPR_HOME)"
     )
-    p.add_argument("--brief", action="store_true", help="Compact JSON for recall, batch and show")
+    p.add_argument("--brief", action="store_true", help="Compact JSON or locations only for search")
     sub = p.add_subparsers(dest="cmd", required=True)
+    search = sub.add_parser(
+        "search",
+        help="Search an existing Markdown folder, read-only",
+        description="Read local UTF-8 .md and .markdown files up to 2 MiB each. "
+        "No binding or index. Use --brief before search to omit excerpts.",
+    )
+    search.add_argument("folder", help="Explicit folder to scan, including subfolders")
+    search.add_argument("terms", nargs="+", help="1–6 literals required across the path and text")
+    search.add_argument("--limit", type=int, default=5, help="Maximum notes to return (1–50)")
+    search.add_argument("--exact", action="store_true", help="Match case as typed")
     for name in ("status", "check"):
         sub.add_parser(name, help="Verify files and display runtime and index status")
     sub.add_parser("index", help="Refresh the semantic index").add_argument(
@@ -233,9 +244,15 @@ def main(o=None):
     if o is None:
         o = parser().parse_args()
     brief = vars(o).pop("brief")
+    if o.cmd == "search":
+        from folder import search
+
+        need(o.library is None and o.home is None, "Use search without --library or --home.")
+        emit(search(o, brief), brief)
+        return
     need(
         not brief or o.cmd in ("recall", "batch", "show"),
-        "--brief is available only for recall, batch and show.",
+        "Use --brief with search, recall, batch or show.",
     )
     action = "evidence" if getattr(o, "evidence", False) else o.cmd
     root, uid, home = config(o)

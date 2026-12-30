@@ -26,6 +26,7 @@ FILES = (
     "references/provenance.md",
     "references/retrieval.md",
     "scripts/kb.py",
+    "scripts/folder.py",
     "scripts/engine.py",
     "scripts/intake.py",
     "scripts/ledger.py",
@@ -564,8 +565,10 @@ def register(sub):
 
 def main():
     parser = kb.parser(register)
-    parser.add_argument("--version", action="version", version="Better Personal RAG 1.0.0")
+    parser.add_argument("--version", action="version", version=f"Better Personal RAG {kb.VERSION}")
     o = parser.parse_args()
+    if o.cmd == "search":
+        return kb.main(o)
     home = (o.home or engine.default_home()).resolve()
     need(not home.is_relative_to(ROOT), "Keep --home outside the source checkout.")
     if o.cmd == "rollback":
@@ -587,7 +590,7 @@ def main():
     if o.cmd not in ("init", "prepare", "warm", "activate"):
         kb.main(o)
         return
-    need(not o.brief, "Use --brief with recall, batch or show.")
+    need(not o.brief, "Use --brief with search, recall, batch or show.")
     if o.cmd == "init":
         if not os.path.lexists(library):
             library.mkdir(parents=True)

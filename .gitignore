@@ -25,6 +25,7 @@
 !/skills/better-personal-rag/scripts/engine.py
 !/skills/better-personal-rag/scripts/intake.py
 !/skills/better-personal-rag/scripts/kb.py
+!/skills/better-personal-rag/scripts/folder.py
 !/skills/better-personal-rag/scripts/launcher.py
 !/skills/better-personal-rag/scripts/ledger.py
 !/skills/better-personal-rag/scripts/retrieval.py

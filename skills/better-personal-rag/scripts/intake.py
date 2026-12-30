@@ -34,14 +34,24 @@ FORMATS = set(
     "txt md csv log py mjs js cjs ts json yaml yml h c cpp hpp rs go sql css scss java kt swift ino v sv vhd m sh ps1 toml tex r rb vue jsx tsx svelte".split()
 )
 LEVELS = {"软件测试", "实物实测", "文档核对", "计算复核", "失败复现", "演示验证"}
+EXCLUDED_SOURCE = re.compile(
+    r"(?:^|[./_-])(?:env|secrets?|credentials?|tokens?|auth|cookie|passwords?|private|session|chat|rollout|transcript)(?:[./_-]|$)|聊天|对话|凭证|会议原文|个人信息",
+    re.I,
+)
 COMMON = "project title title_en summary_en revision aliases event_at time_basis valid_from valid_until expected_version supersedes proof example"
 RESTRICTED = re.compile(
     r"(?:不得|禁止|请勿|勿|不可|严禁)(?:外传|转发|公开|外发|分享|传播|披露)|未公开资料|内部资料|内部专用|仅[供限](?:(?:本|该|我们)组|(?:本|该|我们)?(?:组内|内部|实验室|课题组|项目组|团队|个人))|内部使用|机密|confidential\b|internal\s+(?:use\s+)?only\b|do not (?:share|distribute)\b",
     re.I,
 )
-SENSITIVE = re.compile(
+CREDENTIAL = re.compile(
     r'(?:\btoken|session[_-]?id|cookie|private[_-]?key)["\x27]?\s*[:=]\s*\S+|'
-    r'-----BEGIN [^\n]*PRIVATE KEY|(?:sk-(?:proj-|ant-)?|gh[pousr]_|github_pat_|xox[bpar]-|AKIA)[\w-]{12,}|(?:authorization\s*:\s*|bearer\s+|(?:password|passwd|secret|api[_-]?key|access[_-]?token|client[_-]?secret|密码|密钥|令牌)["\x27]?\s*[:=]\s*)\S+|https?://[^/\s]+:[^/\s]+@|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\b1[3-9][0-9]{9}\b|(?<![a-z0-9])[a-z]:[\\/]|file://|\\\\[^\\\s]+\\|/(?:Users|home|root|mnt|Volumes)/',
+    r'(?:sk-(?:proj-|ant-)?|gh[pousr]_|github_pat_|xox[bpar]-|AKIA)[\w-]{12,}|'
+    r'(?:authorization\s*:\s*|bearer\s+|(?:password|passwd|secret|api[_-]?key|access[_-]?token|client[_-]?secret|密码|密钥|令牌)["\x27]?\s*[:=]\s*)\S+',
+    re.I,
+)
+SENSITIVE = re.compile(
+    CREDENTIAL.pattern
+    + r'|-----BEGIN [^\n]*PRIVATE KEY|https?://[^/\s]+:[^/\s]+@|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\b1[3-9][0-9]{9}\b|(?<![a-z0-9])[a-z]:[\\/]|file://|\\\\[^\\\s]+\\|/(?:Users|home|root|mnt|Volumes)/',
     re.I,
 )
 VOICE = re.compile(
@@ -102,11 +112,7 @@ def extract(base, item, example, root):
     need(
         ext in FORMATS
         and "." in f
-        and not re.search(
-            r"(?:^|[./_-])(?:env|secrets?|credentials?|tokens?|auth|cookie|passwords?|private|session|chat|rollout|transcript)(?:[./_-]|$)|聊天|对话|凭证|会议原文|个人信息",
-            f,
-            re.I,
-        ),
+        and not EXCLUDED_SOURCE.search(f),
         "File type or name excluded from capture.",
     )
     a, b = item["first"], item["last"]
