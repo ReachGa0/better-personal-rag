@@ -4,10 +4,11 @@
 import os
 from types import SimpleNamespace
 
+import engine
 import folder
 import intake
 import kb
-from ledger import DATE, DEFAULT_TYPES, need, plain, read, string
+from ledger import DATE, DEFAULT_TYPES, Shelf, need, plain, read, string
 
 SPEAKERS = ("user", "agent", "source", "other", "unknown")
 FIELDS = "id speaker type event_at recorded_at version active adoption timeline_warning".split()
@@ -21,8 +22,9 @@ class Scope:
         self.root = folder.selected(str(path), library=library)
         self.identity = self.root.stat()
         if library:
-            self.uid = read(plain(self.root / "vault.json"))["library_id"]
-            need(string(self.uid), "Invalid library ID.")
+            uid = read(plain(self.root / "vault.json"))["library_id"]
+            need(string(uid), "Invalid library ID.")
+            self.shelf = Shelf(self.root, uid)
 
     def check(self):
         current = folder.selected(str(self.root), library=self.library)
@@ -46,6 +48,8 @@ class Scope:
         return result
 
     def records(self, term, limit, args):
+        import asyncio
+
         # Parse fixed defaults only. A query such as "--history" must stay literal.
         o = kb.parser().parse_args(["recall", "--all", "--mode", "literal"])
         o.words, o.limit = [term], limit
@@ -55,7 +59,18 @@ class Scope:
         if "as_of" in args:
             need(string(args["as_of"]) and DATE.fullmatch(args["as_of"]), "Invalid date.")
             o.as_of = args["as_of"]
-        hits = kb.offline(self.root, self.uid, kb.commands(o))[0]["results"]
+        kb.commands(o)
+        # Retain the existing in-memory shelf only for this explicitly opened
+        # library. Refresh inventory first. engine.query rechecks hit evidence.
+        lock = self.root / ".v4-write.lock"
+        need(not os.path.lexists(lock), "Library busy.")
+        shelf = self.shelf
+        manifest, rows = shelf.refresh()
+        if shelf.search is None:
+            shelf.search = engine.Lexicon(rows)
+        hits = asyncio.run(engine.query(None, self.root, manifest, shelf.search, o, shelf.excerpts))
+        need(engine.fingerprint(self.root) == shelf.digest and not os.path.lexists(lock),
+             "Library changed during search.")
         results = []
         for hit in hits:
             row = {key: hit[key] for key in FIELDS if key in hit}

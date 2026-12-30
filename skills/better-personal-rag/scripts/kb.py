@@ -247,30 +247,6 @@ def commands(o, items=None):
     return tasks
 
 
-def offline(root, uid, requests):
-    """Query one checked snapshot without consulting any binding, runtime or service."""
-    import asyncio
-
-    lock = root / ".v4-write.lock"
-    need(not os.path.lexists(lock), "Library busy. Check the write lock.")
-    original = engine.fingerprint(root)
-    m, ids = load(root, expect=uid)
-
-    async def run():
-        lex = engine.Lexicon(ids)
-        excerpts = Excerpts()
-        return [
-            {"results": await engine.query(None, root, m, lex, q, excerpts)} for q in requests
-        ]
-
-    out = asyncio.run(run())
-    need(
-        engine.fingerprint(root) == original and not os.path.lexists(lock),
-        "Library changed during the query. Retry.",
-    )
-    return out
-
-
 def main(o=None):
     if o is None:
         o = parser().parse_args()
@@ -398,13 +374,28 @@ def main(o=None):
     if local_only or (
         requests and not ready and all(q.mode in ("auto", "literal") or q.exact for q in requests)
     ):
+        import asyncio
+
+        original = engine.fingerprint(root)
+        m, ids = load(root, expect=home_id)
         if not local_only:
             print(
                 "No local model. Using literal and Chinese term search only. 未运行向量检索",
                 file=sys.stderr,
             )
 
-        out = offline(root, home_id, requests)
+        async def offline():
+            lex = engine.Lexicon(ids)
+            excerpts = Excerpts()
+            return [
+                {"results": await engine.query(None, root, m, lex, q, excerpts)} for q in requests
+            ]
+
+        out = asyncio.run(offline())
+        need(
+            engine.fingerprint(root) == original and not (root / ".v4-write.lock").exists(),
+            "Library changed during the query. Retry.",
+        )
         emit(
             out[0]["results"]
             if o.cmd == "recall"

@@ -470,6 +470,29 @@ class ReadOnlyInterfaces(unittest.TestCase):
         with self.assertRaises(ValueError):
             scope.search(dict(query="CSV"))
 
+    def test_session_reuses_parsed_records_but_rechecks_evidence_and_identity(self):
+        import readonly
+
+        scope = readonly.Scope(self.library, library=True)
+        query = dict(query="CSV", speaker="user")
+        with mock.patch.object(L, "load", wraps=L.load) as full:
+            self.assertEqual(scope.search(query)["results"][0]["id"], "demo-v2")
+            old = scope.search(dict(query, as_of="2025-01-03"))
+            self.assertEqual(old["results"][0]["id"], "demo-v1")
+            self.assertEqual(full.call_count, 1)
+        evidence = self.library / "资料/示范/原件/demo-v2.md"
+        info, original = evidence.stat(), evidence.read_bytes()
+        evidence.write_bytes(original.replace(b"CSV", b"TSV"))
+        os.utime(evidence, ns=(info.st_atime_ns, info.st_mtime_ns))
+        with self.assertRaises(ValueError):
+            scope.search(query)
+        evidence.write_bytes(original)
+        self.assertEqual(scope.search(query)["results"][0]["id"], "demo-v2")
+        manifest = self.library / "vault.json"
+        manifest.write_text(L.data(dict(L.read(manifest), library_id=str(uuid.uuid4()))), "utf8")
+        with self.assertRaises(ValueError):
+            scope.search(query)
+
     def test_desktop_uses_plain_locations_and_explicit_previews(self):
         import desktop
         import readonly

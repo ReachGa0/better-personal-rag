@@ -159,14 +159,14 @@ The saved note is an agent summary. Check the readback and the source excerpt. C
 | Need | What you can do | Offline tests |
 | --- | --- | ---: |
 | [Search Markdown in place](#using-existing-notes) | Read only eligible files, skip links and check excerpt boundaries. | 10/10 |
-| [Use the optional interfaces](#read-only-mcp-server) | Check the stdio protocol, fixed source, metadata filters, preview rules and desktop result formatting. | 9/9 |
+| [Use the optional interfaces](#read-only-mcp-server) | Check the stdio protocol, fixed source, metadata filters, preview rules, evidence checks and desktop result formatting. | 10/10 |
 | [Move between machines](#move-your-library) | Carry one library folder. Rebuild the index locally. A bound skill refuses a mismatched library ID. | 9/9 |
 | [Integrate another agent](#search-and-extend) | Send JSON batches, read evidence and build your own client. Preview and undo the Codex integration. | 13/13 |
 | [Find the right part or unit](#search-and-extend) | Check identifiers, values and units alongside text. Exact matching distinguishes `mW` from `MW`. | 12/12 |
 | [Trace a decision](skills/better-personal-rag/references/provenance.md) | Separate a proposal from the user's approval and see which revision applied on a given date. | 14/14 |
 | [Control what gets saved](skills/better-personal-rag/references/capture.md) | Inspect a preview. Changed evidence invalidates it. Automatic saves can only create agent summaries. | 14/14 |
 
-The [81 offline checks](tests/test_local.py) passed on Windows with Python 3.11, 3.12 and 3.14. Separate Windows checks exercised Tk in English and Chinese and the official Python MCP clients 1.30.0 and 2.4.1. These test counts measure behavior. See the [retrieval scorecard](#retrieval-scorecard) for ranking quality.
+The [82 offline checks](tests/test_local.py) passed on Windows with Python 3.11, 3.12 and 3.14. Separate Windows checks exercised Tk in English and Chinese and the official Python MCP clients 1.30.0 and 2.4.1. These test counts measure behavior. See the [retrieval scorecard](#retrieval-scorecard) for ranking quality.
 
 ## Choose how much to install
 
@@ -179,6 +179,10 @@ For local retrieval-augmented generation (RAG), the CLI retrieves evidence from 
 | **Semantic search** | [Basic Memory 1.1.0](https://pypi.org/project/basic-memory/1.1.0/), FastEmbed 0.10.0, quantized BGE-small-en-v1.5 and SQLite | Initial network download. About 349 MiB for the observed virtual environment and model files, before Python itself, installer caches and indexes. |
 | **Faster repeated queries** | The same semantic engine, kept warm on demand | About 438.4 MiB of worker memory when ready in the reported run. Stop it whenever you need the memory. |
 | **Agent workflow** | An optional Codex skill plus a marked section in your profile | Works with either search mode. Your chosen agent may have separate costs and data policies. |
+
+**MCP on a managed library.** In one Windows run with Python 3.14.4 and [4,096 synthetic records](bench/corpus.py), the first query took 1.60 s. The next eight had a median of **42 ms**. The MCP process used about **72 MiB** of resident memory after the run. To try a similar workload, generate a disposable library with `python -I -B bench/corpus.py ../bpr-test --pages 4096`. In one stdio session, look up nine different inventory codes such as `INV-00001` with previews off. Timing covers each tool round trip after the handshake.
+
+Ordinary folders are rescanned. On a separate set of 4,096 newly created Markdown files of 532 bytes each, the first scan took **11 s** and the median across nine queries was **485 ms**. File size, drive speed and filesystem caching matter. Neither timing measures AI response time.
 
 ### Create your library
 
@@ -364,7 +368,9 @@ On Windows the runtime defaults to `%LOCALAPPDATA%\Better Personal RAG`. Elsewhe
 
 ## Privacy and limits
 
-Close the GUI and MCP client before a move. Recheck the new path and update the client config. These interfaces check the selected source during a session. They do not remember the identity of a removable drive across restarts.
+The GUI and MCP scan ordinary folders on each search. For a managed library they keep parsed records in process memory after the first search, even with excerpts off. They check the file inventory and revalidate evidence for hits on each query. No local index is written by these interfaces.
+
+Close the window and stop the MCP process before unplugging a drive. Recheck the new path and update the client config. These interfaces check the selected source during a session. They do not remember the identity of a removable drive across restarts.
 
 - Keep private files outside code repositories and publicly synced folders. New libraries include a Git ignore rule. Review what you stage. A forced add, a zip tool or a sync app can still copy private data.
 - The CLI uses local files. `prepare` downloads packages and a [pinned model snapshot](https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/tree/aa8f8b060edb00e03bfdd08813a2949946c8ba55). A cloud agent may receive whatever you let it read. Review the agent provider and workspace policy before connecting sensitive material.
