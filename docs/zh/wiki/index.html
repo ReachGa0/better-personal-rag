@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <title>便携个人 Wiki 与本地 Markdown 文件夹 | Better Personal RAG</title>
+  <meta name="description" content="用普通 Markdown 文件建立个人 Wiki，直接修改本地笔记，用双链关联资料，换电脑前检查备份和链接。无需数据库服务。">
+  <meta name="theme-color" content="#f6faff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="便携个人 Wiki 与本地 Markdown 文件夹 | Better Personal RAG">
+  <meta property="og:description" content="用普通 Markdown 文件建立个人 Wiki，直接修改本地笔记，用双链关联资料，换电脑前检查备份和链接。无需数据库服务。">
+  <meta property="og:url" content="https://reachga0.github.io/better-personal-rag/zh/wiki/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Better Personal RAG">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://reachga0.github.io/better-personal-rag/share-zh.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="672">
+  <meta property="og:image:alt" content="给 AI 编程助手的随身知识库。用本地 Markdown 保存修复代码和测试结果，换个项目也能离线查找。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://reachga0.github.io/better-personal-rag/share-zh.jpg">
+  <meta name="twitter:image:alt" content="给 AI 编程助手的随身知识库。用本地 Markdown 保存修复代码和测试结果，换个项目也能离线查找。">
+  <link rel="canonical" href="https://reachga0.github.io/better-personal-rag/zh/wiki/">
+  <link rel="alternate" hreflang="en" href="https://reachga0.github.io/better-personal-rag/wiki/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://reachga0.github.io/better-personal-rag/zh/wiki/">
+  <link rel="alternate" hreflang="x-default" href="https://reachga0.github.io/better-personal-rag/wiki/">
+  <link rel="icon" href="../../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"便携个人 Wiki 与本地 Markdown 文件夹","description":"用普通 Markdown 文件建立个人 Wiki，直接修改本地笔记，用双链关联资料，换电脑前检查备份和链接。无需数据库服务。","url":"https://reachga0.github.io/better-personal-rag/zh/wiki/","inLanguage":"zh-Hans","about":{"@type":"SoftwareApplication","name":"Better Personal RAG","softwareVersion":"1.3.1","url":"https://reachga0.github.io/better-personal-rag/"},"image":"https://reachga0.github.io/better-personal-rag/move-zh.webp"}</script>
+</head>
+<body class="reading" id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header>
+  <div class="wrap head">
+    <a class="brand" href="../"><img src="../../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <nav aria-label="使用指南">
+      <a href="../notes/">笔记</a>
+      <a href="../wiki/" aria-current="page">便携 Wiki</a>
+      <a href="../agent-memory/">AI 记忆</a>
+    </nav>
+    <div class="tools">
+      <a id="locale" href="../../wiki/" lang="en" hreflang="en"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.1" ry="9"/><path d="M3 12h18"/></svg>English</a>
+      <a class="repo" href="https://github.com/ReachGa0/better-personal-rag" aria-label="GitHub"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.794 23.385c.6.11.82-.26.82-.578 0-.285-.011-1.04-.016-2.042-3.338.726-4.042-1.61-4.042-1.61-.546-1.386-1.332-1.755-1.332-1.755-1.09-.746.083-.73.083-.73 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.49.997.108-.776.419-1.304.762-1.604-2.665-.304-5.466-1.333-5.466-5.931 0-1.31.467-2.381 1.235-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.231a11.5 11.5 0 0 1 6.008 0c2.29-1.553 3.297-1.231 3.297-1.231.653 1.652.242 2.873.119 3.176.77.84 1.233 1.91 1.233 3.221 0 4.61-2.806 5.624-5.479 5.921.431.371.814 1.103.814 2.224 0 1.605-.014 2.898-.014 3.292 0 .32.216.694.825.576A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="intro" aria-labelledby="headline">
+    <div class="wrap hero">
+      <div class="lead">
+        <a class="topic" href="../">← 首页 &nbsp; / &nbsp; 便携 Markdown Wiki</a>
+        <h1 id="headline">带走文件夹，<br>也带走你的 Wiki。</h1>
+        <p>把出行手册或常用操作写成普通文件。继续用喜欢的编辑器修改，再到工作台里沿着链接查阅。</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip">Windows x64</a>
+          <a class="button secondary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip">下载源码</a>
+        </div>
+        <div class="checks"><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1">v1.3.1 · 10.9 MiB · 未签名 · 校验值</a></div>
+      </div>
+      <a class="media" href="../../move-zh.webp"><img src="../../move-zh.webp" width="1475" height="928" alt="在另一份笔记副本里打开有双向链接的页面。"></a>
+    </div>
+  </section>
+  <div class="wrap">
+    <section class="lesson" id="start">
+      <h2>先把两篇笔记连起来</h2>
+      <div>
+        <p>在测试目录保存一篇名为 <code>装备清单.md</code> 的笔记。再建一篇 <code>出行计划.md</code>，写入下面这一行并保存。</p>
+        <pre><code>出发前，核对一下 [[装备清单]]。</code></pre>
+        <p>点击链接打开清单，再从反向链接返回出行计划。如果有重名页面，可以写相对笔记根目录的路径，如 <code>[[旅行/装备清单.md]]</code>。其他编辑器即使不渲染双链，也能读出原文。</p>
+      </div>
+    </section>
+    <section class="lesson" id="try">
+      <h2>带走之前，先试一次副本</h2>
+      <div>
+        <p>保存笔记，关闭正在使用目录的程序。复制整个文件夹，保留子目录结构。用便携程序打开<b>副本</b>，或解压源码，用带 Tk 的 Python 3.11+ 运行 <code>python3 -I -B bpr.py notes</code>。</p>
+        <p>再点一次链接，搜索“出发前”。确认副本能用后再处理原件。请自行备份，同一时间只在一处写入。程序没有后台同步服务。</p>
+      </div>
+    </section>
+    <section class="lesson" id="files">
+      <h2>移动的如果是 Agent 正式库</h2>
+      <div>
+        <p>普通笔记无须导入。正式库还包含 <code>vault.json</code>、证据和历史记录，需要一起复制。移动后核对库身份，更新各客户端的路径。运行环境和可重建索引留在电脑上。</p>
+        <p>参阅<a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#换电脑或移动硬盘">迁移检查清单</a>。移动硬盘和 NAS 的权限与锁行为有差异，尚未做物理移动盘和 NAS 锁定实测。</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="../"><img src="../../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <div><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md">使用文档</a><a href="https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml">离线测试</a><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE">AGPL-3.0-or-later</a></div>
+  </div>
+</footer>
+</body>
+</html>

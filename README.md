@@ -4,7 +4,13 @@
 
 **A lightweight personal knowledge base for writing, organizing and searching local Markdown notes.** Start with an empty folder or open the one you already use. Take it to another computer by copying the files. Works offline without an account, a database server, a model or an import step.
 
-**[Download for Windows x64](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip)** · [Source ZIP for Windows, macOS and Linux](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip) · [简体中文](README.zh-CN.md) · [Release & checksum](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.0)
+**[Download for Windows x64](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip)** · [Source ZIP for Windows, macOS and Linux](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip) · [简体中文](README.zh-CN.md) · [Release & checksum](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1)
+
+| Start here | What happens |
+| --- | --- |
+| [Personal knowledge base](https://reachga0.github.io/better-personal-rag/notes/) | Open existing files. Write a daily note, filter by tag and jump to the matching line. |
+| [Portable Markdown wiki](https://reachga0.github.io/better-personal-rag/wiki/) | Connect plain files with `[[links]]`. Copy the whole folder, open it elsewhere and follow a backlink. |
+| [AI agent memory](https://reachga0.github.io/better-personal-rag/agent-memory/) | Let multiple assistants search the same notes via [read-only MCP](#optional-mcp-bundle). The [Codex skill](#connect-codex) can keep verified fixes across projects in a separate library with permission. |
 
 ![The notes window with folders and tags on the left, recent notes in the middle and a Markdown page with two backlinks on the right](docs/notes-en.webp)
 
@@ -12,9 +18,9 @@
 
 ## Write notes
 
-**Windows 10/11 x64.** Extract the entire [portable ZIP](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip) and open `Better Personal RAG.exe`. Keep `_internal` next to it. No installer, Python setup or administrator access required. The build is unsigned. Verify the SHA-256 in the [release notes](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.0) before running it. The desktop download includes writing and read-only search. For the CLI, MCP or Skill, use the source ZIP.
+**Windows 10/11 x64.** Extract the entire [portable ZIP](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip) and open `Better Personal RAG.exe`. Keep `_internal` next to it. No installer, Python setup or administrator access required. The build is unsigned. Verify the SHA-256 in the [release notes](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1) before running it. The desktop download includes writing and read-only search. Use the source ZIP for the CLI and skill. Read-only MCP works with the [separate bundle](#optional-mcp-bundle) or the source.
 
-**From source.** Extract the [source ZIP](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip). With Python 3.11+ and Tk, double-click `Notes-BPR.cmd` on Windows, or run `python3 -I -B bpr.py notes` beside `bpr.py`. The editor, [read-only window](#desktop-search) and [semantic search](#add-local-semantic-search) are optional. The CLI works without Tk or extra packages.
+**From source.** Extract the [source ZIP](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip). With Python 3.11+ and Tk, double-click `Notes-BPR.cmd` on Windows, or run `python3 -I -B bpr.py notes` beside `bpr.py`. The editor, [read-only window](#desktop-search) and [semantic search](#add-local-semantic-search) are optional. The CLI works without Tk or extra packages.
 
 1. **Open a notes folder.** Use a private folder separate from the app. Choose **New note**. Type `# Reading list`, then add a second line with `A book on maps #reading`. Save with Ctrl+S. Look for `Reading list.md` in the folder.
 2. **Connect ideas.** In another note write `[[Reading list]]`. After saving, follow the link or open **Backlinks** on the original. A duplicate title can be qualified by the relative filename, such as `[[Books/Maps.md]]`.
@@ -26,6 +32,8 @@ The first line sets the title. Renaming the heading keeps the filename stable. *
 
 - **Search existing files offline.** Run [`python -I -B bpr.py search "../notes" "ERR_42"`](#using-existing-notes) or give your AI assistant read-only access through [local MCP](#read-only-mcp-server). Only the chosen folder is in scope. Excerpts are off by default over MCP.
 - **Reuse a verified project fix.** With permission, the [Codex Skill](skills/better-personal-rag/SKILL.md) saves the method, evidence and example in a **separate managed library**. Look up who proposed a change, who approved it and which version applied at a given date. The notes editor cannot modify that library.
+
+**What did we try last time?** Project A exported frame 10 before frame 2. Project B has the same problem. [Run the example](#save-a-finding) to save the tested fix, then retrieve its code and test output. The record identifies the agent as the author. A suggestion needs separate evidence of user approval. No background recorder is involved.
 
 ### Optional semantic search results
 
@@ -96,7 +104,7 @@ For a live project, keep the working files separate from the saved record. When 
 
 ## Desktop search
 
-Choose **Read-only search** in the portable app. From source, [download the source ZIP](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip), extract it and open **`Search-BPR.cmd`** on Windows. Or run the first command below on any desktop with Python 3.11+ and Tk. The second command opens the [demo library](#try-it-with-just-python) after you create it.
+Choose **Read-only search** in the portable app. From source, [download the source ZIP](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip), extract it and open **`Search-BPR.cmd`** on Windows. Or run the first command below on any desktop with Python 3.11+ and Tk. The second command opens the [demo library](#try-it-with-just-python) after you create it.
 
 ```sh
 python -I -B bpr.py gui
@@ -106,6 +114,20 @@ python -I -B bpr.py --library ../bpr-demo gui
 - Choose **Notes folder**. Try `skills/better-personal-rag/references` from the source ZIP. Enter `timeline_warning` and press Enter. Look for `provenance.md` and `retrieval.md`. Select a result to copy text, then edit in your usual editor.
 - Choose **BPR library** for a folder with `vault.json`. Search for `CSV`, select **User** and try `2025-01-03` in **As of**. The demo changes from `demo-v2` to `demo-v1`. Previews are Agent summaries. Verify the original with `show`.
 - Esc clears the search. Close the window to stop. BPR saves no query history or recent folders. Your system file picker may remember locations. Set `BPR_LANG` to `en` or `zh` to override the interface language. If Tk is missing, use the [CLI](#using-existing-notes). `Start-BPR.cmd` remains the separate semantic warm-up control.
+
+## Optional MCP bundle
+
+**[Download the MCPB](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb)** · [SHA-256](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1) · [Client setup and examples](https://reachga0.github.io/better-personal-rag/agent-memory/)
+
+This unsigned, approximately 62 KiB download is for clients that support Python MCP bundles. It needs Python 3.11+ on the client's PATH (`python` on Windows, `python3` elsewhere). The Windows notebook runs independently. There is no pip install, model, API key or listening port.
+
+1. Check the hash, then use the client's **Install Extension** or equivalent to select the file. [Claude Desktop instructions](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop). For clients without bundle support use [stdio](#read-only-mcp-server).
+2. Pick a dedicated local folder containing only notes you want that client to search. Leave **Managed library** off for Markdown. Enable it only for an initialized BPR library with `vault.json`. The two modes never fall back to each other.
+3. Try a harmless marker such as `ERR_42` in a test note. Ask for the file and line via `search_notes`. In library mode, try the date and speaker example below. To share with another client, authorize it separately and select the same source.
+
+The bundle has **one read-only tool**. It returns locations and counts or record metadata, never note text. There is no excerpt switch. Client settings may retain the folder path. Results, filenames and queries may reach your provider. Close clients before moving a drive, then confirm the path again. Remove the extension from each client to disconnect it. Your files stay in place.
+
+To rebuild from a trusted checkout, choose a new output path outside it and run `python -I -B tools/build_mcpb.py ../notes.mcpb`. The [manifest](mcpb/manifest.json) has no default directory. The builder includes only the license and the required source files alongside it.
 
 ## Read-only MCP server
 
@@ -120,6 +142,14 @@ An AI assistant with a local **stdio** client can start BPR on demand. No Python
     }
   }
 }
+```
+
+**[Codex](https://developers.openai.com/codex/mcp/)** uses TOML. Add this table to your private client configuration, replacing both paths. For clients using the [portable Copilot configuration](https://code.visualstudio.com/docs/agents/reference/mcp-configuration), use the JSON above. Keep real paths out of shared project settings. Choose one setup per client.
+
+```toml
+[mcp_servers.notes]
+command = "python"
+args = ["-I", "-B", "/absolute/path/bpr.py", "mcp", "/absolute/path/notes"]
 ```
 
 For a managed library, use `["-I", "-B", "/absolute/path/bpr.py", "--library", "/absolute/path/bpr-demo", "mcp"]` instead. Restart the client after a change. Running `mcp` in a terminal waits for protocol input.
@@ -178,14 +208,14 @@ The saved note is an agent summary. Check the readback and the source excerpt. C
 | --- | --- | ---: |
 | [Write notes](#write-notes) | Test name collisions, encoding, moves, tags, links, conflict handling and guarded saves. | 16/16 |
 | [Search Markdown in place](#using-existing-notes) | Read only eligible files, skip links and check excerpt boundaries. | 10/10 |
-| [Use the optional interfaces](#read-only-mcp-server) | Check the stdio protocol, fixed source, metadata filters, preview rules, evidence checks and desktop result formatting. | 10/10 |
+| [Use the optional interfaces](#read-only-mcp-server) | Check stdio, access boundaries, filters, evidence, MCPB packaging, relocation and desktop output. | 13/13 |
 | [Move between machines](#move-your-library) | Carry one library folder. Rebuild the index locally. A bound skill refuses a mismatched library ID. | 9/9 |
 | [Integrate another agent](#search-and-extend) | Send JSON batches, read evidence and build your own client. Preview and undo the Codex integration. | 13/13 |
 | [Find the right part or unit](#search-and-extend) | Check identifiers, values and units alongside text. Exact matching distinguishes `mW` from `MW`. | 12/12 |
 | [Trace a decision](skills/better-personal-rag/references/provenance.md) | Separate a proposal from the user's approval and see which revision applied on a given date. | 14/14 |
 | [Control what gets saved](skills/better-personal-rag/references/capture.md) | Inspect a preview. Changed evidence invalidates it. Automatic saves can only create agent summaries. | 14/14 |
 
-The [98 offline checks](tests/test_local.py) passed on Windows with Python 3.11, 3.12 and 3.14. The [desktop check](tests/test_window.py) also ran on Windows. Separate checks covered English and Chinese Tk windows. The v1.2.0 MCP interface was tested with the official Python clients 1.30.0 and 2.4.1. These test counts measure behavior. See the [retrieval scorecard](#retrieval-scorecard) for ranking quality.
+The [101 offline checks](tests/test_local.py) passed on Windows with Python 3.11, 3.12 and 3.14, alongside the [desktop check](tests/test_window.py). We validated the bundle with MCPB 2.1.2 and tested two simultaneous folder clients and a library session using the official TypeScript SDK 1.32.3. These were protocol tests on synthetic data. Individual desktop client installation screens were not tested. See the [retrieval scorecard](#retrieval-scorecard) for ranking quality.
 
 ## Choose how much to install
 
@@ -196,15 +226,21 @@ For local retrieval-augmented generation (RAG), the CLI retrieves evidence from 
 | **Portable lookup and capture** | Python standard library, Markdown, JSON and text excerpts | No extra packages or resident process. Exact text, metadata, identifiers and Chinese term matching. |
 | **Portable desktop on Windows x64** | Write notes and search files or a managed library. | About 10.9 MiB zipped, including Python and Tk. No installation. |
 | **Optional GUI or MCP** | Tk for both desktop windows. Python standard library for stdio. | Runs only while open or connected. No web server, model or extra pip package. |
+| **Optional MCPB** | Existing Python 3.11+ and a compatible client | About 62 KiB separately. Each client starts its own read-only process. |
 | **Semantic search** | [Basic Memory 1.1.0](https://pypi.org/project/basic-memory/1.1.0/), FastEmbed 0.10.0, quantized BGE-small-en-v1.5 and SQLite | Initial network download. About 349 MiB for the observed virtual environment and model files, before Python itself, installer caches and indexes. |
 | **Faster repeated queries** | The same semantic engine, kept warm on demand | About 438.4 MiB of worker memory when ready in the reported run. Stop it whenever you need the memory. |
 | **Agent workflow** | An optional Codex skill plus a marked section in your profile | Works with either search mode. Your chosen agent may have separate costs and data policies. |
 
 **Desktop notes measured on Windows 11.** We ran the source with Python 3.14.4. Each run used 4,096 freshly generated local notes of 496 bytes each. The first 12 appeared in about 0.17 s. Reading the full folder took about 15 s. We then searched for nine distinct identifiers in the window. Median full-text search times in the final two runs were **578 and 654 ms**. Process memory reached about 61 MiB. Refresh and search together took 1.58 and 1.96 s. File size, storage and filesystem cache affect these times. Removable drives and NAS storage may be slower.
 
-**MCP on a managed library.** In one Windows run with Python 3.14.4 and [4,096 synthetic records](bench/corpus.py), the first query took 1.60 s. The next eight had a median of **42 ms**. The MCP process used about **72 MiB** of resident memory after the run. To try a similar workload, generate a disposable library with `python -I -B bench/corpus.py ../bpr-test --pages 4096`. In one stdio session, look up nine different inventory codes such as `INV-00001` with previews off. Timing covers each tool round trip after the handshake.
+**Read-only MCPB on Windows 11.** We ran the v1.3.1 bundle with Python 3.14.4. Each session searched nine distinct inventory codes, starting with `INV-00001`. Timings cover the stdio round trip after the handshake and exclude AI response time.
 
-Ordinary folders are rescanned. On a separate set of 4,096 newly created Markdown files of 532 bytes each, the first scan took **11 s** and the median across nine queries was **485 ms**. File size, drive speed and filesystem caching matter. Neither timing measures AI response time.
+| Local test data | First query | Next 8, median | Server memory after search |
+| --- | ---: | ---: | ---: |
+| 4,096 ordinary Markdown notes, 532 bytes each | 10.66 s | 443 ms | 20 MiB |
+| 4,096 [managed records](bench/corpus.py) | 1.18 s | 41 ms | 71 MiB |
+
+The ordinary folder was freshly generated and is scanned on each query. The managed library had been read earlier. Its session reuses an in-memory search structure. These single-machine samples have different filesystem cache conditions. Generate a separate test library with `python -I -B bench/corpus.py ../bpr-test --pages 4096`.
 
 ### Create your library
 
@@ -394,7 +430,7 @@ On Windows the runtime defaults to `%LOCALAPPDATA%\Better Personal RAG`. Elsewhe
 
 **Notes.** Explicit saves write into the selected ordinary folder. The app keeps titles, tags, lists and links in process memory. There is no folder watcher, history database, upload or saved recent-folder list. OS dialogs and sync tools may retain their own records. Filters cannot detect every secret. Syntax coloring is off above 96,000 characters.
 
-Read-only search and MCP scan ordinary folders on each search. For a managed library they keep parsed records in process memory after the first search, even with excerpts off. They check the file inventory and revalidate evidence for hits on each query. No local index is written by these interfaces.
+Read-only search and MCP scan ordinary folders on each search. For a managed library they keep parsed records in process memory after the first search, even with excerpts off. They check the file inventory and revalidate evidence for hits on each query. No local index is written by these interfaces. With excerpts off they also skip ordinary notes that appear to contain credentials. Filters can miss sensitive data or exclude a safe file.
 
 Close the window and stop the MCP process before unplugging a drive. Recheck the new path and update the client config. These interfaces check the selected source during a session. They do not remember the identity of a removable drive across restarts.
 

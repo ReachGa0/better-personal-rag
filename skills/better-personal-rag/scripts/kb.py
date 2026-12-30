@@ -16,7 +16,7 @@ from ledger import Excerpts, identifier, load, loads, need, plain, read, string,
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve()
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 
 
 def brief_row(row):

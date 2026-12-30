@@ -348,6 +348,88 @@ html:lang(zh) .explain, html:lang(zh) .start-grid p, html:lang(zh) details p { l
   .scene { min-height: 395px }
   .decisions { padding: 18px 14px }
 }
+/* Navigation between the notebook, portable wiki and AI guides. */
+.paths { border-bottom: 1px solid var(--line) }
+.choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding-block: 25px }
+.choices a { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 16px; padding: 5px clamp(17px,2vw,30px) }
+.choices a + a { border-left: 1px solid var(--line) }
+.choices a:first-child { padding-left: 0 }
+.choices a:last-child { padding-right: 0 }
+.choices .ic { color: var(--blue) }
+.choices a > span:last-child { font-size: 26px; color: var(--blue); transition: transform .18s }
+.choices a:hover > span:last-child { transform: translateX(3px) }
+.choices strong, .choices small { display: block }
+.choices strong { font-size: 17px; font-weight: 650; line-height: 1.35 }
+.choices small { font-size: 14px; color: var(--body); margin-top: 4px; line-height: 1.45 }
+.reading nav [aria-current] { color: var(--deep); text-decoration: underline; text-underline-offset: 7px }
+.reading .hero { grid-template-columns: 43% minmax(0,53%) }
+.reading .lead { min-width: 0 }
+.reading .topic { display: inline-block; font-size: 15px; font-weight: 620; color: var(--deep) }
+.reading h1, html:lang(zh) .reading h1 { font-size: clamp(44px,4vw,61px); line-height: 1.1; margin: 15px 0 22px; text-wrap: balance }
+html:lang(zh) .reading h1 { line-height: 1.23 }
+.reading .lead p { font-size: 18px }
+.reading .actions { flex-wrap: wrap }
+.reading .checks { max-width: none }
+.reading .checks a { color: var(--deep) }
+.reading .media { display: block; min-width: 0 }
+.media img { display: block; width: 100%; height: auto; border-radius: 13px; box-shadow: 0 15px 46px -18px #20477c66 }
+.evidence { text-align: left; background: white; border: 1px solid #cbdcf1; border-radius: 20px; padding: clamp(22px,2.8vw,42px); box-shadow: 0 18px 42px -29px #17467d80; width: 100%; min-width: 0; margin: 0 }
+.evidence strong { font-size: 22px; line-height: 1.35; display: block }
+.evidence p { margin-top: 7px; font-size: 15px }
+.evidence .pick { display: grid; grid-template-columns: repeat(3,1fr); margin: 24px 0 18px; gap: 7px }
+.pick input { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0 }
+.pick label { display: block; cursor: pointer; text-align: center; color: var(--deep); padding: 10px 6px; font-weight: 600; line-height: 1.45; background: var(--paper); border: 1px solid var(--line); border-radius: 9px }
+.pick input:focus-visible + label { outline: 3px solid #407aee; outline-offset: 3px }
+.pick input:checked + label { background: var(--ink); color: white; border-color: var(--ink) }
+.pick .answer { grid-column: 1 / -1; margin-top: 10px; padding: 20px; border-radius: 12px; background: #edf5ff; min-height: 145px }
+.pick .answer b { color: var(--deep); font-size: 17px; font-weight: 630 }
+.pick .answer p { color: var(--ink); line-height: 1.5; font-size: 17px; margin: 8px 0 }
+.pick .answer code { font-size: 14px; color: var(--body) }
+#record-a:not(:checked) ~ .a, #record-b:not(:checked) ~ .b, #record-c:not(:checked) ~ .c { display: none }
+.lesson { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.55fr); gap: 9%; padding: clamp(41px,5vw,76px) 0; scroll-margin-top: 12px }
+.lesson + .lesson { border-top: 1px solid var(--line) }
+.lesson h2 { font-size: clamp(28px,2.5vw,39px); line-height: 1.22 }
+.lesson p, .lesson li { font-size: 17px; line-height: 1.72; color: var(--body) }
+.lesson b { color: var(--ink); font-weight: 630 }
+.lesson p + p, .lesson p + pre, .lesson pre + p { margin-top: 17px }
+.lesson pre { color: #f0f6ff; padding: 18px 22px; background: var(--ink); border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere }
+.lesson code { font-size: 14px }
+.lesson p a, .evidence p a { text-decoration: underline; text-underline-offset: .18em }
+.lesson kbd { white-space: nowrap; background: var(--paper); padding: 2px 6px; font: 14px var(--mono); color: var(--ink); border: solid var(--line); border-width: 1px 1px 2px; border-radius: 5px }
+@media (max-width: 1020px) {
+  .choices a { gap: 10px; padding-inline: 14px }
+  .choices strong { font-size: 16px }
+  .choices small { font-size: 13px }
+  .choices .ic { width: 22px }
+  .reading h1, html:lang(zh) .reading h1 { font-size: 41px }
+  .reading .lead p { font-size: 16px }
+  .lesson { gap: 6% }
+}
+@media (max-width: 760px) {
+  .reading .hero { padding: 38px 0; gap: 30px }
+  .reading .media { width: 100% }
+  .reading header nav { display: flex; justify-content: space-between; column-gap: 8px; row-gap: 0 }
+  .reading header nav a { font-size: 14px }
+  .choices { display: block; padding-block: 5px }
+  .choices a + a { border: none; border-top: 1px solid var(--line) }
+  .choices a { gap: 16px; padding: 17px 0 }
+  .lesson { display: block; padding-block: 32px }
+  .lesson h2 { margin-bottom: 16px }
+  .lesson p, .lesson li { font-size: 16px }
+  .lesson pre { padding: 15px }
+  .evidence { padding: 20px }
+  .evidence strong { font-size: 20px }
+  .pick .answer { padding: 14px; min-height: 152px }
+}
+@media (max-width: 400px) {
+  .reading h1, html:lang(zh) .reading h1 { font-size: 34px }
+  .reading .button { padding-inline: 12px }
+  .reading .checks { font-size: 12px }
+  .reading header nav a, .pick label { font-size: 13px }
+  .pick .answer p { font-size: 15px }
+  .reading .tools { gap: 11px }
+  .evidence { padding: 16px }
+}
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
   *, *::before, *::after { animation: none !important; transition: none !important }

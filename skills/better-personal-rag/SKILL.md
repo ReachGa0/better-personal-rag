@@ -1,6 +1,6 @@
 ---
 name: better-personal-rag
-description: Find local Markdown notes, fixes, examples and decisions in an authorized folder or project library. Use for project startup, debugging, checking sources and help with optional desktop notes or read-only MCP. Save verified methods only when retention is authorized. Respect separate opt-outs for lookup and storage.
+description: Find local Markdown notes or reuse verified fixes, decisions and examples across projects. Use for project startup, debugging, source checks and help with the optional desktop wiki or read-only MCP and MCPB. Save only with retention permission. Honor independent lookup and storage opt-outs.
 license: AGPL-3.0-or-later
 ---
 
@@ -28,7 +28,7 @@ Use the returned relative file and line to check the source within scope. Omit `
 
 The [desktop notes app](references/retrieval.md#desktop-notes) is an optional human editor. Explain it when asked. Use `search` for a folder lookup. Do not open an editor or change a note as part of retrieval or capture. A heading, tag, file date or backlink never establishes the speaker, user approval or the applicable version. Follow links only within the approved scope and verify the actual source.
 
-Use an already authorized `search_notes` MCP connection only for its known source. Follow the [interface guide](references/retrieval.md#optional-interfaces). Never infer the root from a tool name, enable previews, change client settings or launch a window on your own. A read-only request stays read-only. If the connection cannot show sufficient evidence, state that limit. Never use another route to bypass a restriction.
+Use an already authorized `search_notes` MCP connection only for its known source. Follow the [interface guide](references/retrieval.md#optional-interfaces). The optional MCPB returns locations or metadata only. Permission belongs to the selected source and client. Never infer the root from a tool name, enable previews, change client settings or launch a window on your own. A read-only request stays read-only. If the connection cannot show sufficient evidence, state that limit. Never use another route to bypass a restriction.
 
 ## Managed library
 

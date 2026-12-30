@@ -6,11 +6,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
   <title>Better Personal RAG | 轻量个人知识库与离线 Markdown 笔记</title>
-  <meta name="description" content="轻量级个人知识库和本地 Markdown 笔记工具。支持离线全文搜索、标签、双向链接、今日笔记和 Windows 便携版。可选只读 MCP 让 AI 助手检索资料和复用项目经验。">
+  <meta name="description" content="轻量级个人知识库和便携 Markdown Wiki。写本地笔记、离线全文搜索、复制文件夹换电脑。可选 MCPB 只读扩展让不同 AI 助手查同一份笔记，Codex Skill 可保留已验证的跨项目经验。">
   <meta name="theme-color" content="#f6faff">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Better Personal RAG | 轻量个人知识库与离线 Markdown 笔记">
-  <meta property="og:description" content="轻量级个人知识库和本地 Markdown 笔记工具。支持离线全文搜索、标签、双向链接、今日笔记和 Windows 便携版。可选只读 MCP 让 AI 助手检索资料和复用项目经验。">
+  <meta property="og:description" content="轻量级个人知识库和便携 Markdown Wiki。写本地笔记、离线全文搜索、复制文件夹换电脑。可选 MCPB 只读扩展让不同 AI 助手查同一份笔记，Codex Skill 可保留已验证的跨项目经验。">
   <meta property="og:url" content="https://reachga0.github.io/better-personal-rag/zh/">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:site_name" content="Better Personal RAG">
@@ -29,7 +29,7 @@
   <link rel="alternate" hreflang="x-default" href="https://reachga0.github.io/better-personal-rag/">
   <link rel="icon" href="../mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../site.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Better Personal RAG","codeRepository":"https://github.com/ReachGa0/better-personal-rag","programmingLanguage":"Python","license":"https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE","url":"https://reachga0.github.io/better-personal-rag/zh/","description":"轻量级个人知识库和本地 Markdown 笔记工具。支持离线全文搜索、标签、双向链接、今日笔记和 Windows 便携版。可选只读 MCP 让 AI 助手检索资料和复用项目经验。","inLanguage":"zh-Hans","runtimePlatform":"Windows x64 / Python 3.11+","version":"1.3.0","downloadUrl":"https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip","codeSampleType":"full solution","image":"https://reachga0.github.io/better-personal-rag/notes-zh.webp"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Better Personal RAG","codeRepository":"https://github.com/ReachGa0/better-personal-rag","programmingLanguage":"Python","license":"https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE","url":"https://reachga0.github.io/better-personal-rag/zh/","description":"轻量级个人知识库和便携 Markdown Wiki。写本地笔记、离线全文搜索、复制文件夹换电脑。可选 MCPB 只读扩展让不同 AI 助手查同一份笔记，Codex Skill 可保留已验证的跨项目经验。","inLanguage":"zh-Hans","runtimePlatform":"Windows x64 / Python 3.11+","version":"1.3.1","downloadUrl":"https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip","codeSampleType":"full solution","image":"https://reachga0.github.io/better-personal-rag/notes-zh.webp"}</script>
   <script defer src="../site.js"></script>
 </head>
 <body id="top">
@@ -54,19 +54,19 @@
   <section class="intro" aria-labelledby="headline">
     <div class="wrap hero">
       <div class="lead">
-        <a class="release" href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.0"><span>v1.3.0</span>开源版<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+        <a class="release" href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1"><span>v1.3.1</span>开源版<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
         <h1 id="headline">写下的笔记<br>随身带走</h1>
         <p>把一个文件夹变成你的轻量个人知识库。写 Markdown、关联想法、离线查全文。需要时，也可以让 AI 助手只读检索。</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Windows 便携版</a>
-          <a class="button secondary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip">下载源码</a>
+          <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Windows 便携版</a>
+          <a class="button secondary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip">下载源码</a>
         </div>
         <ul class="benefits">
           <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>解压即用</li>
           <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>支持离线</li>
           <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>无需账号</li>
         </ul>
-        <div class="checks"><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.0">x64 · 10.9 MiB · 未签名 · 校验值</a><span>·</span><a href="#start">各平台指南</a></div>
+        <div class="checks"><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1">x64 · 10.9 MiB · 未签名 · 校验值</a><span>·</span><a href="#start">各平台指南</a></div>
       </div>
       <div class="showcase" aria-label="示例笔记本" role="group">
         <div class="preview">
@@ -91,6 +91,11 @@
       </div>
     </div>
   </section>
+  <div class="paths"><div class="wrap choices">
+    <a href="./notes/"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1 0-4h13M4 19V5a2 2 0 0 1 2-2m2 5h7m-7 4h4"/></svg><span><strong>个人知识库</strong><small>整理笔记，搜到原文</small></span><span aria-hidden="true">›</span></a>
+    <a href="./wiki/"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm5-4h8m-3-3 3 3-3 3"/></svg><span><strong>便携 Markdown Wiki</strong><small>移动文件夹，保留链接</small></span><span aria-hidden="true">›</span></a>
+    <a href="./agent-memory/"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h8a3 3 0 0 1 3 3v4M7 17h5M4 4h4v6H3V4h1Zm12 10h5v6h-5zM3 14h5v6H3z"/></svg><span><strong>AI 助手记忆</strong><small>复用修复方法，只读接入 MCP</small></span><span aria-hidden="true">›</span></a>
+  </div></div>
   <section id="demo" class="wrap block story" aria-labelledby="story-heading">
     <div class="title-row">
       <div>
@@ -143,7 +148,7 @@ order = <strong>sorted</strong>(frames, key=<b>lambda</b> x:
     <div class="wrap block">
       <div class="title-row">
         <h2 id="quick-heading">从一个文件夹开始</h2>
-        <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载源码 ZIP</a>
+        <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载源码 ZIP</a>
       </div>
       <div class="routes">
         <div class="methods" role="group" aria-label="选择检索入口" hidden>
@@ -154,7 +159,7 @@ order = <strong>sorted</strong>(frames, key=<b>lambda</b> x:
         <div class="methods-content">
           <div id="route-window">
             <h3>写下第一篇笔记</h3>
-            <p>Windows x64 可用<a href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip">便携版</a>。完整解压，保留 <code>_internal</code>，双击 <code>Better Personal RAG.exe</code>。使用源码时，Windows 双击 <code>Notes-BPR.cmd</code>，各平台也可用带 Tk 的 Python 3.11+ 运行下方命令。</p>
+            <p>Windows x64 可用<a href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip">便携版</a>。完整解压，保留 <code>_internal</code>，双击 <code>Better Personal RAG.exe</code>。使用源码时，Windows 双击 <code>Notes-BPR.cmd</code>，各平台也可用带 Tk 的 Python 3.11+ 运行下方命令。</p>
             <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>notes</span></code><button class="copy" type="button" aria-label="复制窗口启动命令" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
             <p>选择独立的私人目录，新建笔记，按 Ctrl+S 保存。按 Ctrl+K 输入关键词，回车查全文。Mac 使用 Command 键。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#开始写笔记">使用说明</a></p>
           </div>
@@ -168,7 +173,7 @@ order = <strong>sorted</strong>(frames, key=<b>lambda</b> x:
             <h3>让助手只读检索</h3>
             <p>解压源码包，在本机 stdio 客户端里配置 <code>bpr.py</code> 和一个可信文件夹的绝对路径。只有 <code>search_notes</code> 一个工具。用以下参数试搜随附指南。</p>
             <div class="snippet"><code><span>{"query":</span> <span>"timeline_warning",</span> <span>"limit":</span> <span>2}</span></code><button class="copy" type="button" aria-label="复制工具参数" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
-            <p>默认不提供摘录。文件名和命中情况仍可能发给 AI 服务商。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#只读-mcp-服务">MCP 配置示例</a></p>
+            <p>可选 <a href="./agent-memory/#connect">MCPB 扩展</a>只返回位置或记录元数据。文件名可能发给模型服务商。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#只读-mcp-服务">MCP 配置示例</a></p>
           </div>
         </div>
       </div>
@@ -254,7 +259,7 @@ order = <strong>sorted</strong>(frames, key=<b>lambda</b> x:
       </details>
       <details>
         <summary>AI 助手如何使用资料库？<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <p>可选 MCP 服务通过本机 stdio 只读检索指定来源。JSON 命令行还支持批量查询。Codex Skill 可在获准后归档已验证的经验，区分 Agent 建议与用户决定。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#检索与扩展">接入说明<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+        <p>在 Windows 便携程序之外，可以给每个助手单独配置 <a href="./agent-memory/">只读 MCP 或 MCPB</a>，选择同一目录。Codex Skill 可在获准后保存验证过的经验，保留用户决定与 Agent 建议的区别。</p>
       </details>
       <details>
         <summary>数据会离开本机吗？<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>

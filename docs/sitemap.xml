@@ -2,4 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://reachga0.github.io/better-personal-rag/</loc></url>
   <url><loc>https://reachga0.github.io/better-personal-rag/zh/</loc></url>
+  <url><loc>https://reachga0.github.io/better-personal-rag/notes/</loc></url>
+  <url><loc>https://reachga0.github.io/better-personal-rag/wiki/</loc></url>
+  <url><loc>https://reachga0.github.io/better-personal-rag/agent-memory/</loc></url>
+  <url><loc>https://reachga0.github.io/better-personal-rag/zh/notes/</loc></url>
+  <url><loc>https://reachga0.github.io/better-personal-rag/zh/wiki/</loc></url>
+  <url><loc>https://reachga0.github.io/better-personal-rag/zh/agent-memory/</loc></url>
 </urlset>

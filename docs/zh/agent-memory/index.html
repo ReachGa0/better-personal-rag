@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <title>本地 AI 助手记忆库、只读 MCP 与 Codex Skill | Better Personal RAG</title>
+  <meta name="description" content="多个 AI 助手通过只读 MCP 查询同一批 Markdown 笔记。用单独的正式库按日期、说话人查用户决定、Agent 建议与验证过的示例。">
+  <meta name="theme-color" content="#f6faff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="本地 AI 助手记忆库、只读 MCP 与 Codex Skill | Better Personal RAG">
+  <meta property="og:description" content="多个 AI 助手通过只读 MCP 查询同一批 Markdown 笔记。用单独的正式库按日期、说话人查用户决定、Agent 建议与验证过的示例。">
+  <meta property="og:url" content="https://reachga0.github.io/better-personal-rag/zh/agent-memory/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Better Personal RAG">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://reachga0.github.io/better-personal-rag/share-zh.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="672">
+  <meta property="og:image:alt" content="给 AI 编程助手的随身知识库。用本地 Markdown 保存修复代码和测试结果，换个项目也能离线查找。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://reachga0.github.io/better-personal-rag/share-zh.jpg">
+  <meta name="twitter:image:alt" content="给 AI 编程助手的随身知识库。用本地 Markdown 保存修复代码和测试结果，换个项目也能离线查找。">
+  <link rel="canonical" href="https://reachga0.github.io/better-personal-rag/zh/agent-memory/">
+  <link rel="alternate" hreflang="en" href="https://reachga0.github.io/better-personal-rag/agent-memory/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://reachga0.github.io/better-personal-rag/zh/agent-memory/">
+  <link rel="alternate" hreflang="x-default" href="https://reachga0.github.io/better-personal-rag/agent-memory/">
+  <link rel="icon" href="../../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"本地 AI 助手记忆库、只读 MCP 与 Codex Skill","description":"多个 AI 助手通过只读 MCP 查询同一批 Markdown 笔记。用单独的正式库按日期、说话人查用户决定、Agent 建议与验证过的示例。","url":"https://reachga0.github.io/better-personal-rag/zh/agent-memory/","inLanguage":"zh-Hans","about":{"@type":"SoftwareApplication","name":"Better Personal RAG","softwareVersion":"1.3.1","url":"https://reachga0.github.io/better-personal-rag/"},"image":"https://reachga0.github.io/better-personal-rag/share-zh.jpg"}</script>
+</head>
+<body class="reading" id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header>
+  <div class="wrap head">
+    <a class="brand" href="../"><img src="../../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <nav aria-label="使用指南">
+      <a href="../notes/">笔记</a>
+      <a href="../wiki/">便携 Wiki</a>
+      <a href="../agent-memory/" aria-current="page">AI 记忆</a>
+    </nav>
+    <div class="tools">
+      <a id="locale" href="../../agent-memory/" lang="en" hreflang="en"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.1" ry="9"/><path d="M3 12h18"/></svg>English</a>
+      <a class="repo" href="https://github.com/ReachGa0/better-personal-rag" aria-label="GitHub"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.794 23.385c.6.11.82-.26.82-.578 0-.285-.011-1.04-.016-2.042-3.338.726-4.042-1.61-4.042-1.61-.546-1.386-1.332-1.755-1.332-1.755-1.09-.746.083-.73.083-.73 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.49.997.108-.776.419-1.304.762-1.604-2.665-.304-5.466-1.333-5.466-5.931 0-1.31.467-2.381 1.235-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.231a11.5 11.5 0 0 1 6.008 0c2.29-1.553 3.297-1.231 3.297-1.231.653 1.652.242 2.873.119 3.176.77.84 1.233 1.91 1.233 3.221 0 4.61-2.806 5.624-5.479 5.921.431.371.814 1.103.814 2.224 0 1.605-.014 2.898-.014 3.292 0 .32.216.694.825.576A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="intro" aria-labelledby="headline">
+    <div class="wrap hero">
+      <div class="lead">
+        <a class="topic" href="../">← 首页 &nbsp; / &nbsp; AI 助手记忆库</a>
+        <h1 id="headline">谁说的？<br>当时怎么定的？</h1>
+        <p>让不同助手查到同一批本地笔记。要跨项目复用经验，还可以把个人决定、助手建议和实测示例分开保存，按日期找回当时生效的版本。</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb">下载 MCPB</a>
+          <a class="button secondary" href="#connect">配置客户端</a>
+        </div>
+        <div class="checks"><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1">v1.3.1 · 62 KiB · Python 3.11+ · 未签名 · 校验值</a></div>
+      </div>
+      <div class="evidence">
+        <strong id="question">导出 CSV 时要加 BOM 吗？</strong>
+        <p>虚构示例 · 选择日期，查看当时的依据。</p>
+        <div class="pick" role="radiogroup" aria-labelledby="question">
+          <input type="radio" name="record" id="record-a" aria-describedby="proof-a"><label for="record-a">1 月 1 日</label>
+          <input type="radio" name="record" id="record-b" aria-describedby="proof-b" checked><label for="record-b">1 月 2 日</label>
+          <input type="radio" name="record" id="record-c" aria-describedby="proof-c"><label for="record-c">1 月 5 日</label>
+          <div class="answer a" id="proof-a"><b>Agent 建议</b><p>建议导出的 CSV 加上 UTF-8 BOM。</p><code>demo-proposal</code></div>
+          <div class="answer b" id="proof-b"><b>用户决定</b><p>同意这个建议，导出的 CSV 带上 BOM。</p><code>demo-v1</code></div>
+          <div class="answer c" id="proof-c"><b>用户修订</b><p>发给 API 的 CSV 改为不带 BOM。</p><code>demo-v2</code></div>
+        </div>
+        <p>2025 年 · <a href="#history">在本地复现这次查询</a></p>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <section class="lesson" id="connect">
+      <h2>只连接一个目录</h2>
+      <div>
+        <p><b>Claude Desktop 等支持 Python MCPB 的客户端</b>可以在核对校验值后，用“安装扩展”打开 <a href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb">MCPB 文件</a>。确认 PATH 中有 Python 3.11+。选一个独立的本地文件夹。普通 Markdown 不勾选“正式库”。可以在测试笔记里写下 <code>ERR_42</code>，让助手找出它在哪个文件的第几行。</p>
+        <p><b>使用 Codex</b> 时，解压<a href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip">源码包</a>，在个人配置中加入下面这段，把两处路径改为绝对路径。必要时将命令改为 <code>python3</code>。其他 stdio 客户端可参考 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#只读-mcp-服务">JSON 配置</a>。</p>
+        <pre><code>[mcp_servers.notes]
+command = "python"
+args = ["-I", "-B", "/path/bpr.py", "mcp", "/path/notes"]</code></pre>
+        <p>每个客户端选一种方式，分别授权。扩展只有 <code>search_notes</code> 这一个只读工具，只返回位置或记录元数据。文件名、查询词也可能发给云端模型，请把敏感资料放在目录外。移动前先断开客户端。</p>
+      </div>
+    </section>
+    <section class="lesson" id="history">
+      <h2>查一条过去的决定</h2>
+      <div>
+        <p>在解压后的源码目录运行第一行，建立独立演示库。选择演示库并勾选“正式库”。请助手用下面的 JSON 参数调用 <code>search_notes</code>。</p>
+        <pre><code>python -I -B bpr.py --library ../bpr-demo init --demo
+
+{"query":"CSV","speaker":"user","as_of":"2025-01-03"}</code></pre>
+        <p>会找到 <code>demo-v1</code>。去掉日期再查，会得到 <code>demo-v2</code>。按东八区当日结束时计算。日期和说话人筛选只适用于正式库，普通目录按字面查找。复用决定之前，请在本地<a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#只用-python-试一次">核对原始证据</a>。</p>
+      </div>
+    </section>
+    <section class="lesson" id="capture">
+      <h2>把修复方法带到下个项目</h2>
+      <div>
+        <p>MCP 只能查。写入有单独的流程，可以用 Python 3.11+ 在源码目录试一次。</p>
+        <pre><code>python -I -B examples/capture.py</code></pre>
+        <p>示例验证如何让第 2 帧排在第 10 帧之前，再把代码和测试输出存入临时库并读回。作者标为 Agent。希望项目收尾时也这样做，可以先查阅<a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#接入-codex">可选 Codex Skill</a>，明确授权范围。程序不会在后台录制对话。</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="../"><img src="../../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <div><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md">使用文档</a><a href="https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml">离线测试</a><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE">AGPL-3.0-or-later</a></div>
+  </div>
+</footer>
+</body>
+</html>

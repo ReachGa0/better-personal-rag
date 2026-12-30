@@ -1,6 +1,6 @@
 interface:
   display_name: "Better Personal RAG"
-  short_description: "Search local Markdown notes and reuse verified project fixes"
+  short_description: "Find local Markdown notes and reuse verified fixes across projects"
   default_prompt: "Use $better-personal-rag to look up a previous fix in my project library, check the source and explain where it still applies."
 policy:
   allow_implicit_invocation: true

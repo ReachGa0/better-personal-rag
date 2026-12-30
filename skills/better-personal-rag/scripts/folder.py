@@ -27,6 +27,7 @@ def linked_or_hidden(info):
 
 
 def excluded(name):
+    name = unicodedata.normalize("NFKC", name)
     return (
         not string(name) or UNSAFE.search(name) or name.startswith(".") or name.casefold() == "node_modules"
         or EXCLUDED_SOURCE.search(name) or SENSITIVE.search(name)
@@ -168,7 +169,7 @@ def match_note(name, text, terms, brief):
     return (-best[0], -best[1], -best[2], name.casefold(), name), hit
 
 
-def search(o, brief):
+def search(o, brief, *, hide_credentials=False):
     need(1 <= o.limit <= 50, "Use a limit between 1 and 50.")
     need(
         1 <= len(o.terms) <= 6 and all(string(t) and len(t) <= 180 for t in o.terms),
@@ -191,6 +192,12 @@ def search(o, brief):
             continue
         scanned += 1
         match = match_note(path.relative_to(root).as_posix(), text, terms, brief)
+        if match and hide_credentials:
+            # Only inspect candidates, before counting a hit. A filtered match must
+            # not change any counter a caller could use to infer its presence.
+            normalized = unicodedata.normalize("NFKC", text)
+            if CREDENTIAL.search(normalized) or RESTRICTED.search(normalized) or UNSAFE.search(normalized):
+                continue
         if match:
             matched += 1
             insort(results, match)

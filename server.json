@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ReachGa0/better-personal-rag",
+  "title": "Better Personal RAG",
+  "description": "Read-only search of one local Markdown folder or project library. No note text. Python 3.11+.",
+  "repository": {
+    "url": "https://github.com/ReachGa0/better-personal-rag",
+    "source": "github"
+  },
+  "version": "1.3.1",
+  "websiteUrl": "https://reachga0.github.io/better-personal-rag/agent-memory/",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb",
+      "fileSha256": "08c8c2bd5f0cc5fce63a4f1a480a708e1e5d5569032bdadca28b708fa2858718",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <title>Portable personal wiki in a local Markdown folder | Better Personal RAG</title>
+  <meta name="description" content="Make a personal wiki from plain files. Use local links, keep the editor you like and verify a copied folder offline. No database server needed.">
+  <meta name="theme-color" content="#f6faff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Portable personal wiki in a local Markdown folder | Better Personal RAG">
+  <meta property="og:description" content="Make a personal wiki from plain files. Use local links, keep the editor you like and verify a copied folder offline. No database server needed.">
+  <meta property="og:url" content="https://reachga0.github.io/better-personal-rag/wiki/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Better Personal RAG">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://reachga0.github.io/better-personal-rag/share-en.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="672">
+  <meta property="og:image:alt" content="Better Personal RAG keeps fixes, code and tests in local Markdown for an AI coding agent to search offline.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://reachga0.github.io/better-personal-rag/share-en.jpg">
+  <meta name="twitter:image:alt" content="Better Personal RAG keeps fixes, code and tests in local Markdown for an AI coding agent to search offline.">
+  <link rel="canonical" href="https://reachga0.github.io/better-personal-rag/wiki/">
+  <link rel="alternate" hreflang="en" href="https://reachga0.github.io/better-personal-rag/wiki/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://reachga0.github.io/better-personal-rag/zh/wiki/">
+  <link rel="alternate" hreflang="x-default" href="https://reachga0.github.io/better-personal-rag/wiki/">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Portable personal wiki in a local Markdown folder","description":"Make a personal wiki from plain files. Use local links, keep the editor you like and verify a copied folder offline. No database server needed.","url":"https://reachga0.github.io/better-personal-rag/wiki/","inLanguage":"en","about":{"@type":"SoftwareApplication","name":"Better Personal RAG","softwareVersion":"1.3.1","url":"https://reachga0.github.io/better-personal-rag/"},"image":"https://reachga0.github.io/better-personal-rag/move-en.webp"}</script>
+</head>
+<body class="reading" id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap head">
+    <a class="brand" href="../"><img src="../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <nav aria-label="Guides">
+      <a href="../notes/">Notes</a>
+      <a href="../wiki/" aria-current="page">Wiki</a>
+      <a href="../agent-memory/">AI memory</a>
+    </nav>
+    <div class="tools">
+      <a id="locale" href="../zh/wiki/" lang="zh-Hans" hreflang="zh-Hans"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.1" ry="9"/><path d="M3 12h18"/></svg>中文</a>
+      <a class="repo" href="https://github.com/ReachGa0/better-personal-rag" aria-label="GitHub"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.794 23.385c.6.11.82-.26.82-.578 0-.285-.011-1.04-.016-2.042-3.338.726-4.042-1.61-4.042-1.61-.546-1.386-1.332-1.755-1.332-1.755-1.09-.746.083-.73.083-.73 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.49.997.108-.776.419-1.304.762-1.604-2.665-.304-5.466-1.333-5.466-5.931 0-1.31.467-2.381 1.235-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.231a11.5 11.5 0 0 1 6.008 0c2.29-1.553 3.297-1.231 3.297-1.231.653 1.652.242 2.873.119 3.176.77.84 1.233 1.91 1.233 3.221 0 4.61-2.806 5.624-5.479 5.921.431.371.814 1.103.814 2.224 0 1.605-.014 2.898-.014 3.292 0 .32.216.694.825.576A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="intro" aria-labelledby="headline">
+    <div class="wrap hero">
+      <div class="lead">
+        <a class="topic" href="../">← Home &nbsp; / &nbsp; Portable Markdown wiki</a>
+        <h1 id="headline">A wiki you can take with you.</h1>
+        <p>A field guide or a personal handbook can be a folder of plain files. Keep writing in your favorite editor and follow links in the notebook.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip">Windows x64</a>
+          <a class="button secondary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip">Source ZIP</a>
+        </div>
+        <div class="checks"><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1">v1.3.1 · 10.9 MiB · Unsigned · SHA-256</a></div>
+      </div>
+      <a class="media" href="../move-en.webp"><img src="../move-en.webp" width="1475" height="928" alt="A linked page opened in a second copy of the example notebook."></a>
+    </div>
+  </section>
+  <div class="wrap">
+    <section class="lesson" id="start">
+      <h2>Make two pages</h2>
+      <div>
+        <p>In a test folder, save a page named <code>Field kit.md</code>. Then save a second page called <code>Trip plan.md</code> with the following line.</p>
+        <pre><code>Before leaving, check [[Field kit]].</code></pre>
+        <p>Click the link to open the kit. Its backlinks lead to the trip plan. If names repeat, use a path relative to the notebook root, such as <code>[[Travel/Field kit.md]]</code>. Other editors can read the text even if they don’t render wiki links.</p>
+      </div>
+    </section>
+    <section class="lesson" id="try">
+      <h2>Check a copy before you travel</h2>
+      <div>
+        <p>Save edits and close any clients using the folder. Copy the whole folder, preserving subdirectories. Open the <b>copy</b> with the portable app or run <code>python3 -I -B bpr.py notes</code> from the extracted source with Python 3.11+ and Tk.</p>
+        <p>Follow the link again and search for <code>Before leaving</code>. Keep the original until you have verified your backup. Use one writer at a time. There’s no sync daemon.</p>
+      </div>
+    </section>
+    <section class="lesson" id="files">
+      <h2>Moving an agent library?</h2>
+      <div>
+        <p>An ordinary folder needs no import. A managed library also has <code>vault.json</code>, evidence and history. Move it as a unit, verify its identity and update any paths in your clients. Keep the local runtime and regenerable index on the machine.</p>
+        <p>Read the <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#move-your-library">migration checklist</a>. A removable drive or NAS has its own permissions and locking behavior. Physical drives and NAS locking have not been tested.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="../"><img src="../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <div><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md">Documentation</a><a href="https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml">Offline tests</a><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE">AGPL-3.0-or-later</a></div>
+  </div>
+</footer>
+</body>
+</html>

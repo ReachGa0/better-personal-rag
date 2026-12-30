@@ -43,7 +43,7 @@ class Scope:
             result = self.records(term, limit, args)
         else:
             o = SimpleNamespace(folder=str(self.root), terms=[term], exact=False, limit=limit)
-            result = folder.search(o, brief=not self.excerpts)
+            result = folder.search(o, brief=not self.excerpts, hide_credentials=not self.excerpts)
         self.check()
         return result
 

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <title>Local AI agent memory for Markdown notes, MCP and Codex | Better Personal RAG</title>
+  <meta name="description" content="Share one notes folder with AI assistants through a read-only MCP server. Keep dated user decisions, agent suggestions and verified code in a separate library.">
+  <meta name="theme-color" content="#f6faff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Local AI agent memory for Markdown notes, MCP and Codex | Better Personal RAG">
+  <meta property="og:description" content="Share one notes folder with AI assistants through a read-only MCP server. Keep dated user decisions, agent suggestions and verified code in a separate library.">
+  <meta property="og:url" content="https://reachga0.github.io/better-personal-rag/agent-memory/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Better Personal RAG">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://reachga0.github.io/better-personal-rag/share-en.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="672">
+  <meta property="og:image:alt" content="Better Personal RAG keeps fixes, code and tests in local Markdown for an AI coding agent to search offline.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://reachga0.github.io/better-personal-rag/share-en.jpg">
+  <meta name="twitter:image:alt" content="Better Personal RAG keeps fixes, code and tests in local Markdown for an AI coding agent to search offline.">
+  <link rel="canonical" href="https://reachga0.github.io/better-personal-rag/agent-memory/">
+  <link rel="alternate" hreflang="en" href="https://reachga0.github.io/better-personal-rag/agent-memory/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://reachga0.github.io/better-personal-rag/zh/agent-memory/">
+  <link rel="alternate" hreflang="x-default" href="https://reachga0.github.io/better-personal-rag/agent-memory/">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Local AI agent memory for Markdown notes, MCP and Codex","description":"Share one notes folder with AI assistants through a read-only MCP server. Keep dated user decisions, agent suggestions and verified code in a separate library.","url":"https://reachga0.github.io/better-personal-rag/agent-memory/","inLanguage":"en","about":{"@type":"SoftwareApplication","name":"Better Personal RAG","softwareVersion":"1.3.1","url":"https://reachga0.github.io/better-personal-rag/"},"image":"https://reachga0.github.io/better-personal-rag/share-en.jpg"}</script>
+</head>
+<body class="reading" id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap head">
+    <a class="brand" href="../"><img src="../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <nav aria-label="Guides">
+      <a href="../notes/">Notes</a>
+      <a href="../wiki/">Wiki</a>
+      <a href="../agent-memory/" aria-current="page">AI memory</a>
+    </nav>
+    <div class="tools">
+      <a id="locale" href="../zh/agent-memory/" lang="zh-Hans" hreflang="zh-Hans"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.1" ry="9"/><path d="M3 12h18"/></svg>中文</a>
+      <a class="repo" href="https://github.com/ReachGa0/better-personal-rag" aria-label="GitHub"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.794 23.385c.6.11.82-.26.82-.578 0-.285-.011-1.04-.016-2.042-3.338.726-4.042-1.61-4.042-1.61-.546-1.386-1.332-1.755-1.332-1.755-1.09-.746.083-.73.083-.73 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.49.997.108-.776.419-1.304.762-1.604-2.665-.304-5.466-1.333-5.466-5.931 0-1.31.467-2.381 1.235-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.231a11.5 11.5 0 0 1 6.008 0c2.29-1.553 3.297-1.231 3.297-1.231.653 1.652.242 2.873.119 3.176.77.84 1.233 1.91 1.233 3.221 0 4.61-2.806 5.624-5.479 5.921.431.371.814 1.103.814 2.224 0 1.605-.014 2.898-.014 3.292 0 .32.216.694.825.576A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="intro" aria-labelledby="headline">
+    <div class="wrap hero">
+      <div class="lead">
+        <a class="topic" href="../">← Home &nbsp; / &nbsp; AI agent memory</a>
+        <h1 id="headline">Who decided that, and when?</h1>
+        <p>Let assistants find the same local notes. For long-term project memory, keep decisions, suggestions and working examples separate. Check which version applied on a given day.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb">Get MCPB</a>
+          <a class="button secondary" href="#connect">Client setup</a>
+        </div>
+        <div class="checks"><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1">v1.3.1 · 62 KiB · Python 3.11+ · Unsigned · SHA-256</a></div>
+      </div>
+      <div class="evidence">
+        <strong id="question">Should the CSV include a BOM?</strong>
+        <p>Fictional example · Pick a date to check the evidence.</p>
+        <div class="pick" role="radiogroup" aria-labelledby="question">
+          <input type="radio" name="record" id="record-a" aria-describedby="proof-a"><label for="record-a">Jan 1</label>
+          <input type="radio" name="record" id="record-b" aria-describedby="proof-b" checked><label for="record-b">Jan 2</label>
+          <input type="radio" name="record" id="record-c" aria-describedby="proof-c"><label for="record-c">Jan 5</label>
+          <div class="answer a" id="proof-a"><b>Agent proposal</b><p>I suggest exporting CSV with a UTF-8 BOM.</p><code>demo-proposal</code></div>
+          <div class="answer b" id="proof-b"><b>User decision</b><p>Approved. Add a BOM to the CSV export.</p><code>demo-v1</code></div>
+          <div class="answer c" id="proof-c"><b>User revision</b><p>Omit the BOM for CSV files sent to the API.</p><code>demo-v2</code></div>
+        </div>
+        <p>2025 · <a href="#history">Run this lookup locally</a></p>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <section class="lesson" id="connect">
+      <h2>Connect one folder</h2>
+      <div>
+        <p><b>For Claude Desktop and other Python MCPB clients</b>, verify the checksum and use Install Extension to select the <a href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb">MCPB file</a>. It needs Python 3.11+ on PATH. Pick a dedicated local folder. Leave <b>Managed library</b> off for ordinary Markdown. Use a test file with <code>ERR_42</code> and ask which file and line contain it.</p>
+        <p><b>For Codex</b>, extract the <a href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip">source ZIP</a>. Replace both paths below with absolute paths in your private client settings. Use <code>python3</code> where needed. For other stdio clients, see <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#read-only-mcp-server">JSON configuration</a>.</p>
+        <pre><code>[mcp_servers.notes]
+command = "python"
+args = ["-I", "-B", "/path/bpr.py", "mcp", "/path/notes"]</code></pre>
+        <p>Choose one connection per client. Authorize each one separately. The extension exposes only <code>search_notes</code>. It returns locations or record metadata. Even filenames and search terms may reach a cloud model. Keep secrets out. Disconnect in the client before moving the folder.</p>
+      </div>
+    </section>
+    <section class="lesson" id="history">
+      <h2>Ask about a past decision</h2>
+      <div>
+        <p>From the extracted source, create a separate demo library. Select it with <b>Managed library</b> on. Ask the assistant to call <code>search_notes</code> with the JSON as arguments.</p>
+        <pre><code>python -I -B bpr.py --library ../bpr-demo init --demo
+
+{"query":"CSV","speaker":"user","as_of":"2025-01-03"}</code></pre>
+        <p>Expect <code>demo-v1</code>. Leave out the date for <code>demo-v2</code>. Dates end at UTC+08:00. These filters require a managed library. An ordinary folder only supports literal search. Check the <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#try-it-with-just-python">original evidence locally</a> before reusing a decision.</p>
+      </div>
+    </section>
+    <section class="lesson" id="capture">
+      <h2>Keep a fix for the next project</h2>
+      <div>
+        <p>MCP can look up records. Saving is a separate action. Try the self-contained example in the source ZIP with Python 3.11+.</p>
+        <pre><code>python -I -B examples/capture.py</code></pre>
+        <p>It tests how to sort frame 2 before frame 10, then saves and retrieves the code and output in a temporary library. The record credits the agent. To repeat this workflow at project handoff, review the <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#connect-codex">optional Codex Skill</a> and authorize the scope first. Nothing records conversations in the background.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="../"><img src="../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <div><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md">Documentation</a><a href="https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml">Offline tests</a><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE">AGPL-3.0-or-later</a></div>
+  </div>
+</footer>
+</body>
+</html>

@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 import uuid
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -564,6 +565,115 @@ class ReadOnlyInterfaces(unittest.TestCase):
 
     def call(self, **args):
         return self.request("tools/call", dict(name="search_notes", arguments=args), 3)
+
+    def bundle(self):
+        output = self.base / "notes.mcpb"
+        subprocess.run([sys.executable, "-I", "-B", setup.ROOT / "tools/build_mcpb.py", output],
+                       check=True, cwd=self.base, stdout=subprocess.PIPE, timeout=20)
+        install = self.base / "Bundle 移动"
+        with zipfile.ZipFile(output) as z:
+            self.assertEqual(set(z.namelist()), {"LICENSE", "manifest.json"} | {
+                f"server/{name}.py" for name in
+                "main engine folder intake kb ledger mcp_stdio readonly retrieval".split()
+            })
+            self.assertEqual(len(z.namelist()), 11)
+            z.extractall(install)
+        manifest = L.read(install / "manifest.json")
+        self.assertEqual(manifest["version"], kb.VERSION)
+        choice = manifest["user_config"]["source"]
+        self.assertTrue(choice["required"])
+        self.assertNotIn("default", choice)
+        self.assertEqual(choice["type"], "directory")
+        self.assertIs(manifest["user_config"]["managed"]["default"], False)
+        self.assertEqual([t["name"] for t in manifest["tools"]], ["search_notes"])
+        return install, manifest["server"]["mcp_config"]
+
+    def test_bundle_opens_only_selected_folder(self):
+        install, config = self.bundle()
+        (self.notes / "extra.md").write_text("CSV\nＡＰＩ＿ＫＥＹ＝FAKE_TEST_VALUE\n", "utf8")
+        (self.notes / "hidden.md").write_text("Ｃｏｎｆｉｄｅｎｔｉａｌ CSV", "utf8")
+        (self.notes / "fake＠example.org.md").write_text("CSV", "utf8")
+        for index, authority in enumerate(("://reader:FAKE_TEST_VALUE@", "：／／reader：FAKE_TEST_VALUE＠")):
+            link = "https" + authority + "example.invalid/"
+            (self.notes / f"link-{index}.md").write_text("CSV\n" + link, "utf8")
+        args = [s.replace("${__dirname}", str(install)) for s in config["args"]]
+        env = {k: v.replace("${user_config.source}", str(self.notes)).replace(
+            "${user_config.managed}", "false") for k, v in config["env"].items()}
+        msgs = self.handshake() + [self.request("tools/list", i=2), self.call(query="CSV"),
+                                   self.call(query="CSV", excerpts=True),
+                                   self.call(query="CSV", root=str(self.base)),
+                                   self.call(query="FAKE_TEST_VALUE"), self.call(query="no_such_marker")]
+        run = subprocess.run([sys.executable, *args], cwd=self.base, env=dict(os.environ, **env),
+                             input=b"".join(json.dumps(m).encode() + b"\n" for m in msgs),
+                             capture_output=True, timeout=20)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertFalse(run.stderr)
+        self.assertNotIn(b"demo-sentinel", run.stdout)
+        self.assertNotIn(str(self.base).encode(), run.stdout)
+        init, listing, match, extra, redirect, sensitive, absent = [
+            L.loads(line)["result"] for line in run.stdout.splitlines()
+        ]
+        self.assertFalse(sensitive["isError"])
+        self.assertEqual(sensitive, absent)
+        self.assertEqual(init["serverInfo"]["version"], kb.VERSION)
+        tool, = listing["tools"]
+        self.assertTrue(tool["annotations"]["readOnlyHint"])
+        self.assertEqual(L.loads(match["content"][0]["text"])["results"], [{"file": "记录.md", "line": 2}])
+        self.assertTrue(extra["isError"] and redirect["isError"])
+        self.assertFalse(list(install.rglob("*.pyc")))
+
+    def test_bundle_rejects_ambiguous_sources(self):
+        install, config = self.bundle()
+        args = [s.replace("${__dirname}", str(install)) for s in config["args"]]
+        # Treat the entire synthetic profile as out of scope.
+        parent = self.base / "Users"
+        home = parent / "tester"
+        broad = home / "Documents"
+        broad.mkdir(parents=True)
+        for value, mode in [
+            ("", "false"), (self.notes.name, "false"), ("${user_config.source}", "false"),
+            (self.notes / "..", "false"), (self.base.anchor, "false"),
+            (self.library, "false"), (self.library / "notes", "false"), (self.notes, "true"),
+            (self.notes, "maybe"), (self.base / "absent", "false"), (home, "false"),
+            (parent, "false"), (broad, "false"), (install, "false"), (install / "server", "false"),
+        ]:
+            with self.subTest(source=str(value), mode=mode):
+                env = dict(os.environ, HOME=str(home), USERPROFILE=str(home),
+                           BPR_MCPB_SOURCE=str(value), BPR_MCPB_MANAGED=mode)
+                r = subprocess.run([sys.executable, *args], cwd=self.base, env=env, input=b"",
+                                   capture_output=True, timeout=20)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertEqual(r.stdout, b"")
+                self.assertNotIn(b"Traceback", r.stderr)
+                self.assertNotIn(str(self.base).encode(), r.stderr)
+
+    def test_bundle_managed_history_and_relocation(self):
+        install, config = self.bundle()
+        moved = install.rename(self.base / "Second install")
+        out = self.base / "rebuild.mcpb"
+        subprocess.run([sys.executable, "-I", "-B", setup.ROOT / "tools/build_mcpb.py", out],
+                       check=True, stdout=subprocess.PIPE, timeout=20)
+        self.assertEqual(out.read_bytes(), (self.base / "notes.mcpb").read_bytes())
+        library = self.library.rename(self.base / "Moved 示范")
+        args = [s.replace("${__dirname}", str(moved)) for s in config["args"]]
+        env = {k: v.replace("${user_config.source}", str(library)).replace(
+            "${user_config.managed}", "true") for k, v in config["env"].items()}
+        calls = self.handshake() + [self.call(query="CSV", speaker="user"),
+                                    self.call(query="CSV", speaker="user", as_of="2025-01-03"),
+                                    self.call(query="CSV", speaker="agent")]
+        snapshots = {p: p.read_bytes() for p in library.rglob("*") if p.is_file()}
+        r = subprocess.run([sys.executable, *args], cwd=self.base, env=dict(os.environ, **env),
+                           input=b"".join(json.dumps(m).encode() + b"\n" for m in calls),
+                           capture_output=True, timeout=20)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(r.stderr)
+        rows = [L.loads(L.loads(item)["result"]["content"][0]["text"])["results"][0]
+                for item in r.stdout.splitlines()[1:]]
+        self.assertEqual([a["id"] for a in rows], ["demo-v2", "demo-v1", "demo-proposal"])
+        self.assertEqual([a["speaker"] for a in rows], ["用户", "用户", "Agent"])
+        self.assertFalse(any({"body", "file", "title", "speaker_name", "source", "agent_summary"}
+                             & row.keys() for row in rows))
+        self.assertEqual({p: p.read_bytes() for p in library.rglob("*") if p.is_file()}, snapshots)
 
     def test_stdio_legacy_locations_only(self):
         messages = self.handshake() + [self.request("tools/list", i=2), self.call(query="笔记")]

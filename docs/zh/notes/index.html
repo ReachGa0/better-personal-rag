@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <title>离线 Markdown 笔记与轻量个人知识库 | Better Personal RAG</title>
+  <meta name="description" content="直接打开已有的 Markdown 目录，记录读书摘录与今日笔记，按标签筛选、离线全文搜索并跳转到原文行。无需注册或导入。">
+  <meta name="theme-color" content="#f6faff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="离线 Markdown 笔记与轻量个人知识库 | Better Personal RAG">
+  <meta property="og:description" content="直接打开已有的 Markdown 目录，记录读书摘录与今日笔记，按标签筛选、离线全文搜索并跳转到原文行。无需注册或导入。">
+  <meta property="og:url" content="https://reachga0.github.io/better-personal-rag/zh/notes/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Better Personal RAG">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://reachga0.github.io/better-personal-rag/share-zh.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="672">
+  <meta property="og:image:alt" content="给 AI 编程助手的随身知识库。用本地 Markdown 保存修复代码和测试结果，换个项目也能离线查找。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://reachga0.github.io/better-personal-rag/share-zh.jpg">
+  <meta name="twitter:image:alt" content="给 AI 编程助手的随身知识库。用本地 Markdown 保存修复代码和测试结果，换个项目也能离线查找。">
+  <link rel="canonical" href="https://reachga0.github.io/better-personal-rag/zh/notes/">
+  <link rel="alternate" hreflang="en" href="https://reachga0.github.io/better-personal-rag/notes/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://reachga0.github.io/better-personal-rag/zh/notes/">
+  <link rel="alternate" hreflang="x-default" href="https://reachga0.github.io/better-personal-rag/notes/">
+  <link rel="icon" href="../../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"离线 Markdown 笔记与轻量个人知识库","description":"直接打开已有的 Markdown 目录，记录读书摘录与今日笔记，按标签筛选、离线全文搜索并跳转到原文行。无需注册或导入。","url":"https://reachga0.github.io/better-personal-rag/zh/notes/","inLanguage":"zh-Hans","about":{"@type":"SoftwareApplication","name":"Better Personal RAG","softwareVersion":"1.3.1","url":"https://reachga0.github.io/better-personal-rag/"},"image":"https://reachga0.github.io/better-personal-rag/notes-zh.webp"}</script>
+</head>
+<body class="reading" id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header>
+  <div class="wrap head">
+    <a class="brand" href="../"><img src="../../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <nav aria-label="使用指南">
+      <a href="../notes/" aria-current="page">笔记</a>
+      <a href="../wiki/">便携 Wiki</a>
+      <a href="../agent-memory/">AI 记忆</a>
+    </nav>
+    <div class="tools">
+      <a id="locale" href="../../notes/" lang="en" hreflang="en"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.1" ry="9"/><path d="M3 12h18"/></svg>English</a>
+      <a class="repo" href="https://github.com/ReachGa0/better-personal-rag" aria-label="GitHub"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.794 23.385c.6.11.82-.26.82-.578 0-.285-.011-1.04-.016-2.042-3.338.726-4.042-1.61-4.042-1.61-.546-1.386-1.332-1.755-1.332-1.755-1.09-.746.083-.73.083-.73 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.49.997.108-.776.419-1.304.762-1.604-2.665-.304-5.466-1.333-5.466-5.931 0-1.31.467-2.381 1.235-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.231a11.5 11.5 0 0 1 6.008 0c2.29-1.553 3.297-1.231 3.297-1.231.653 1.652.242 2.873.119 3.176.77.84 1.233 1.91 1.233 3.221 0 4.61-2.806 5.624-5.479 5.921.431.371.814 1.103.814 2.224 0 1.605-.014 2.898-.014 3.292 0 .32.216.694.825.576A12 12 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="intro" aria-labelledby="headline">
+    <div class="wrap hero">
+      <div class="lead">
+        <a class="topic" href="../">← 首页 &nbsp; / &nbsp; 个人知识库</a>
+        <h1 id="headline">记得一句话，<br>就能找到原文。</h1>
+        <p>读书摘录、学习笔记和项目资料可以继续放在原来的文件夹里。想找回一段内容时，搜几个还记得的字。</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip">Windows x64</a>
+          <a class="button secondary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip">下载源码</a>
+        </div>
+        <div class="checks"><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1">v1.3.1 · 10.9 MiB · 未签名 · 校验值</a></div>
+      </div>
+      <a class="media" href="../../notes-zh.webp"><img src="../../notes-zh.webp" width="1475" height="928" alt="读书笔记旁的标签、双向链接和反向引用列表。"></a>
+    </div>
+  </section>
+  <div class="wrap">
+    <section class="lesson" id="start">
+      <h2>把一段摘录存下来</h2>
+      <div>
+        <p><b>哪本书提到了旧港口地图？</b> 打开一个专门放笔记的文件夹，点“新建笔记”或按 <kbd>Ctrl+N</kbd>。试着粘贴这条虚构的读书笔记，再按 <kbd>Ctrl+S</kbd> 保存。</p>
+        <pre><code># 河口地图集
+第 38 页 · 把旧港口地图和现在的海岸线对照一下。
+#阅读  [[沿江散步]]</code></pre>
+        <p>点“今日笔记”可以续写当天的记录。保存后，目录里会出现普通 Markdown 文件。未保存的草稿只留在窗口中。</p>
+      </div>
+    </section>
+    <section class="lesson" id="try">
+      <h2>再回到那一行</h2>
+      <div>
+        <p>按 <kbd>Ctrl+K</kbd>，按标题、路径或 <code>#阅读</code> 筛选。输入“旧港口地图”再按回车，就能搜索已保存的正文。点中结果，查看那一行的上下文。</p>
+        <p>在别的编辑器改过文件，按 <kbd>F5</kbd> 刷新。保存时如果遇到外部修改冲突，可以保留原文件，把草稿另存一份。macOS 上用 Command 代替 Ctrl。</p>
+      </div>
+    </section>
+    <section class="lesson" id="files">
+      <h2>笔记留在哪里</h2>
+      <div>
+        <p>程序与笔记分开放置，请自行备份。工作台读取单篇不超过 2 MiB 的 UTF-8 <code>.md</code> 和 <code>.markdown</code> 文件，跳过隐藏项、链接和部分敏感文件。图片、PDF 页面不参与全文检索。</p>
+        <p>笔记以明文保存，不需要账号，也没有内置同步或加密。想把资料连起来，可看<a href="../wiki/">便携 Wiki</a>。要让助手只读查询，可看<a href="../agent-memory/">AI 接入指南</a>。</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="../"><img src="../../mark.svg" alt="" width="38" height="38">Better Personal RAG</a>
+    <div><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md">使用文档</a><a href="https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml">离线测试</a><a href="https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE">AGPL-3.0-or-later</a></div>
+  </div>
+</footer>
+</body>
+</html>

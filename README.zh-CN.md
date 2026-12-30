@@ -4,7 +4,13 @@
 
 **轻量级个人知识库，用 Markdown 写笔记、整理资料、离线全文搜索。** 可以从空文件夹开始，也可以直接打开已有笔记。换电脑时把文件夹复制过去就行。无需账号、导入、数据库服务或大模型。
 
-**[下载 Windows x64 便携版](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip)** · [Windows、macOS、Linux 源码包](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip) · [English](README.md) · [版本说明与校验值](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.0)
+**[下载 Windows x64 便携版](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip)** · [Windows、macOS、Linux 源码包](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip) · [English](README.md) · [版本说明与校验值](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1)
+
+| 使用场景 | 可以先试什么 |
+| --- | --- |
+| [个人知识库](https://reachga0.github.io/better-personal-rag/zh/notes/) | 打开已有笔记，写下今天的收获，按标签筛选，搜索后跳到原文。 |
+| [便携 Markdown Wiki](https://reachga0.github.io/better-personal-rag/zh/wiki/) | 用 `[[链接]]` 连接普通文件。复制整个文件夹，在另一台电脑上打开，沿反向链接找到原文。 |
+| [AI 助手长期记忆](https://reachga0.github.io/better-personal-rag/zh/agent-memory/) | 多个助手通过[只读 MCP](#可选-mcp-扩展包)查同一份笔记。获准后，[Codex Skill](#接入-codex) 可以把验证过的修复方法存入独立正式库，供其他项目复用。 |
 
 ![笔记工作台，左侧用文件夹和标签分类，中间是最近编辑的笔记，右侧可以写 Markdown、跳转引用和查看反向链接](docs/notes-zh.webp)
 
@@ -12,9 +18,9 @@
 
 ## 开始写笔记
 
-**Windows 10/11 x64** 用户可以[下载便携版](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip)，完整解压，双击 `Better Personal RAG.exe`。保留旁边的 `_internal` 文件夹。无需安装 Python，也不用管理员权限。程序未签名，请先核对[发布页](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.0)上的 SHA-256。便携版提供笔记工作台和只读搜索。命令行、MCP 和 Skill 使用源码包。
+**Windows 10/11 x64** 用户可以[下载便携版](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip)，完整解压，双击 `Better Personal RAG.exe`。保留旁边的 `_internal` 文件夹。无需安装 Python，也不用管理员权限。程序未签名，请先核对[发布页](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1)上的 SHA-256。便携版提供笔记工作台和只读搜索。命令行和 Skill 使用源码包。只读 MCP 可选[独立扩展包](#可选-mcp-扩展包)或源码。
 
-**运行源码版。** 解压[源码包](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip)，准备带 Tk 的 Python 3.11+。Windows 双击 `Notes-BPR.cmd`，其他系统在 `bpr.py` 所在目录运行 `python3 -I -B bpr.py notes`。编辑器、[只读窗口](#图形搜索)和[语义检索](#加上本地语义检索)都按需使用。不用图形界面时，命令行只需 Python 标准库。
+**运行源码版。** 解压[源码包](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip)，准备带 Tk 的 Python 3.11+。Windows 双击 `Notes-BPR.cmd`，其他系统在 `bpr.py` 所在目录运行 `python3 -I -B bpr.py notes`。编辑器、[只读窗口](#图形搜索)和[语义检索](#加上本地语义检索)都按需使用。不用图形界面时，命令行只需 Python 标准库。
 
 1. **打开笔记文件夹。** 选一个独立于程序的私人目录，点“新建笔记”。第一行写 `# 读书清单`，下一行写 `找一本讲地图的书 #阅读`。按 Ctrl+S 保存，文件夹里就有了 `读书清单.md`。
 2. **把内容串起来。** 另一篇笔记里写 `[[读书清单]]`。保存后可以点击跳转，原文下方也会出现反向链接。重名时用相对文件名，例如 `[[读书/地图.md]]`。
@@ -26,6 +32,8 @@
 
 - **查已有笔记。** 运行 [`python -I -B bpr.py search "../notes" "ERR_42"`](#怎样使用已有笔记)，或通过[本机 MCP](#只读-mcp-服务)给助手只读权限。检索范围限定在指定目录，MCP 默认不返回摘录。
 - **跨项目复用已验证的经验。** 获准后，[Codex Skill](skills/better-personal-rag/SKILL.md) 可以把方法、证据和示例收进**独立的正式库**。以后能查明谁提出建议、用户是否采纳、当时哪一版生效。笔记工作台无法修改正式库。
+
+**“这个问题上次怎么解决的？”** 项目 A 导出图片时，第 10 帧排在第 2 帧前面。项目 B 又遇到同样的问题。可以[运行随附示例](#试一次入库)，保存验证过的方法，再调出代码和测试结果。记录会注明这是 Agent 的归纳。要认定用户已经采纳，还需要独立的确认依据。程序不会在后台录制对话。
 
 ### 可选语义引擎的检索成绩
 
@@ -96,7 +104,7 @@ python -I -B bpr.py --brief search "../我的笔记" "ERR_42" --limit 10
 
 ## 图形搜索
 
-便携版直接点“只读搜索”。源码版可[下载源码包](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip)并解压，Windows 上双击 **`Search-BPR.cmd`**。也可以在带 Tk 的 Python 3.11+ 桌面环境中运行第一条命令。已[创建演示库](#只用-python-试一次)时，可以用第二条直接打开它。
+便携版直接点“只读搜索”。源码版可[下载源码包](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip)并解压，Windows 上双击 **`Search-BPR.cmd`**。也可以在带 Tk 的 Python 3.11+ 桌面环境中运行第一条命令。已[创建演示库](#只用-python-试一次)时，可以用第二条直接打开它。
 
 ```sh
 python -I -B bpr.py gui
@@ -106,6 +114,20 @@ python -I -B bpr.py --library ../bpr-demo gui
 - 选择**笔记文件夹**。可以先试源码包里的 `skills/better-personal-rag/references`，输入 `timeline_warning` 并回车。应该能看到 `provenance.md` 和 `retrieval.md`。结果可以选中复制，修改笔记继续用原来的编辑器。
 - 选择 **BPR 知识库**，打开含 `vault.json` 的目录。试搜 `CSV`，说话人选**用户**，再把截至日期设成 `2025-01-03`，演示结果就会从 `demo-v2` 变成 `demo-v1`。预览是 Agent 归纳，核对原话请用 `show`。
 - 按 Esc 清空搜索，关闭窗口即可退出。程序不保存搜索记录或最近目录，系统文件选择器可能记住路径。可用环境变量 `BPR_LANG` 选择 `zh` 或 `en`。没有 Tk 也能用[命令行](#怎样使用已有笔记)。原来的 `Start-BPR.cmd` 仍用于单独控制语义引擎预热。
+
+## 可选 MCP 扩展包
+
+**[下载 MCPB](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb)** · [核对 SHA-256](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1) · [客户端配置与示例](https://reachga0.github.io/better-personal-rag/zh/agent-memory/)
+
+这是单独下载的未签名扩展包，约 62 KiB，适用于支持 Python MCP 扩展的客户端。客户端需要在 PATH 中找到 Python 3.11+，Windows 使用 `python`，其他平台使用 `python3`。Windows 便携笔记程序可独立运行。扩展无需额外的 pip 包、模型、API 密钥或监听端口。
+
+1. 核对校验值后，在客户端的“安装扩展”入口选择文件。[Claude Desktop 安装说明](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)。不支持 MCPB 的客户端可用下方的 [stdio 配置](#只读-mcp-服务)。
+2. 选一个只放授权笔记的本地目录。普通 Markdown 文件夹保持“正式库”关闭。仅在选择含 `vault.json` 的 BPR 正式库时勾选此项。两种模式不会相互回退。
+3. 在测试笔记里写入虚构编号 `ERR_42`，让助手调用 `search_notes` 查找文件和行号。正式库可试下方的说话人和日期筛选。要给另一个客户端查询，单独授权并选择同一目录。
+
+扩展只有**一个只读工具**。普通笔记返回相对位置和计数，正式库返回记录元数据。扩展不提供正文摘录开关。客户端可能记住目录路径，也可能把结果、文件名和查询发给模型服务商。移动硬盘前关闭各客户端，换盘后重新核对路径。在各客户端移除扩展即可断开，原文件保持不变。
+
+需要自行打包时，在可信源码目录运行 `python -I -B tools/build_mcpb.py ../notes.mcpb`，目标必须是仓库外的新文件。[清单](mcpb/manifest.json)没有默认目录，构建器只将清单、许可证和指定的源码文件放入扩展。
 
 ## 只读 MCP 服务
 
@@ -120,6 +142,14 @@ python -I -B bpr.py --library ../bpr-demo gui
     }
   }
 }
+```
+
+**[Codex](https://developers.openai.com/codex/mcp/)** 使用 TOML。替换两个绝对路径后，把下表加到个人配置里。使用 [Copilot 便携配置格式](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)的客户端可用上方的 JSON。每个客户端选一种接入方式，真实路径请勿提交到共享项目。
+
+```toml
+[mcp_servers.notes]
+command = "python"
+args = ["-I", "-B", "/absolute/path/bpr.py", "mcp", "/absolute/path/notes"]
 ```
 
 查正式库时，将 `args` 换成 `["-I", "-B", "/absolute/path/bpr.py", "--library", "/absolute/path/bpr-demo", "mcp"]`。修改后重启客户端。在终端单独运行 `mcp` 会等待协议输入。
@@ -178,14 +208,14 @@ python -I -B bpr.py --library ../my-library show RECORD_ID --evidence
 | --- | --- | ---: |
 | [笔记工作台](#开始写笔记) | 核对重名、编码、目录迁移、标签和双链、冲突及写入保护。 | 16/16 |
 | [直接搜索 Markdown](#怎样使用已有笔记) | 只查合格文件、跳过链接、限制摘录范围。 | 10/10 |
-| [使用可选入口](#只读-mcp-服务) | 检查 stdio 协议、目录限制、元数据筛选、预览规则、证据复核和桌面结果显示格式。 | 10/10 |
+| [使用可选入口](#只读-mcp-服务) | 检查 stdio 协议、目录限制、筛选、证据、MCPB 打包与迁移、桌面结果显示。 | 13/13 |
 | [换电脑继续用](#换电脑或移动硬盘) | 整个库放在一个目录里。索引可重建，绑定的库 ID 不符时停止查询。 | 9/9 |
 | [接入其他 Agent](#检索与扩展) | 命令行返回 JSON，支持批量查询和读取证据。Codex 可以预览配置变更和回退。 | 13/13 |
 | [搜准型号和单位](#检索与扩展) | 同时核对文字、编号、数值和单位。逐字查找时区分 `mW` 和 `MW`。 | 12/12 |
 | [追溯当时的决定](skills/better-personal-rag/references/provenance.md) | 区分用户原话、Agent 建议与实际采纳，按日期查看当时生效的版本。 | 14/14 |
 | [控制写入内容](skills/better-personal-rag/references/capture.md) | 先预览后保存。证据发生变化时旧预览失效，自动归档只能写 Agent 归纳。 | 14/14 |
 
-Windows 上的 Python 3.11、3.12、3.14 分别通过了 [98 项离线测试](tests/test_local.py)。另测了[桌面操作](tests/test_window.py)和中英文 Tk 窗口。v1.2.0 的 MCP 接口实测用过官方 Python MCP 客户端 1.30.0 和 2.4.1。上表统计的是功能测试，检索命中率见[检索成绩单](#检索成绩单)。
+Windows 上的 Python 3.11、3.12、3.14 分别通过了 [101 项离线测试](tests/test_local.py)和[桌面操作检查](tests/test_window.py)。扩展用 MCPB 2.1.2 校验，用官方 TypeScript SDK 1.32.3 同时连接两个普通笔记客户端，另测了正式库会话。协议测试使用虚构数据，未逐个实测桌面客户端的安装界面。检索命中率见[检索成绩单](#检索成绩单)。
 
 ## 需要装多少东西
 
@@ -196,15 +226,21 @@ Windows 上的 Python 3.11、3.12、3.14 分别通过了 [98 项离线测试](te
 | **便携查询和归档** | Python 标准库、Markdown、JSON、文本证据 | 零额外依赖，无常驻进程。支持原文、元数据、标识符和中文词组检索。 |
 | **Windows x64 便携版** | 解压后直接写笔记、搜文件和只读查正式库。 | 约 10.9 MiB 压缩包，包含 Python 和 Tk，无需安装。 |
 | **可选图形窗口或 MCP** | 两个窗口都用 Tk，stdio 只用 Python 标准库。 | 只在开窗或连接时运行，无需网页服务、模型或额外 pip 包。 |
+| **可选 MCPB** | 已有 Python 3.11+ 和兼容客户端 | 另下约 62 KiB，只读。每个客户端启动自己的进程。 |
 | **语义检索** | [Basic Memory 1.1.0](https://pypi.org/project/basic-memory/1.1.0/)、FastEmbed 0.10.0、量化 BGE-small-en-v1.5、SQLite | 首次需要联网。实测虚拟环境和模型文件合计约 349 MiB，另计 Python、下载缓存和各库索引。 |
 | **连续工作时预热** | 手动让同一套引擎留在内存里 | 本次实测就绪工作集约 438.4 MiB。需要腾出内存时可以随时停止。 |
 | **Agent 自动复用** | 可选的 Codex Skill 和一小段带标记的配置 | 两种检索模式都能用。接入的 Agent 有自己的费用和数据处理方式。 |
 
 **桌面工作台实测。** 在 Windows 11 上用 Python 3.14.4 运行源码。每轮新建 4,096 篇本地合成笔记，每篇 496 字节。打开目录后，首批 12 篇约 0.17 秒可见，全部读完约 15 秒。随后在窗口中分别检索 9 个不同的编号。最终两轮的全文查找中位数为 **578 和 654 毫秒**，进程工作集约 61 MiB。刷新并重新查找用了 1.58 和 1.96 秒。文件大小、磁盘和系统缓存都会影响耗时，移动硬盘和 NAS 可能更慢。
 
-**MCP 查询正式库。** 在 Windows 和 Python 3.14.4 下，用 [4,096 条模拟记录](bench/corpus.py)测试。首查 1.60 秒，后续 8 次中位数 **42 毫秒**，查完后 MCP 进程的驻留内存约 **72 MiB**。想做类似测试，可运行 `python -I -B bench/corpus.py ../bpr-test --pages 4096` 生成独立测试库。在同一个 stdio 会话里关闭摘录，依次查 9 个不同的库存编号，例如 `INV-00001`。计时从握手后每次工具请求发出算到收到结果。
+**Windows 11 上的只读 MCPB 实测。** 用 Python 3.14.4 运行 v1.3.1 扩展包内的服务，每个会话从 `INV-00001` 开始，依次查 9 个不同的库存编号。计时覆盖握手后每次 stdio 的请求和响应，不含 AI 作答。
 
-普通文件夹每次都会重扫。另一组测试用了 4,096 篇刚生成的 Markdown 短笔记，每篇 532 字节，首查约 **11 秒**，9 次查询的中位数为 **485 毫秒**。文件大小、磁盘速度和系统缓存都会影响实测结果。两组时间均不含 AI 作答。
+| 本地模拟数据 | 首次查询 | 后续 8 次中位数 | 查询后服务进程驻留内存 |
+| --- | ---: | ---: | ---: |
+| 4,096 篇普通 Markdown 笔记，每篇 532 字节 | 10.66 秒 | 443 毫秒 | 20 MiB |
+| 4,096 条[正式库记录](bench/corpus.py) | 1.18 秒 | 41 毫秒 | 71 MiB |
+
+普通文件夹刚生成，每次查询都会重新扫描。正式库此前已读取过，同一会话内会复用内存中的检索结构。以上是单机样本，两组的文件系统缓存条件不同。可运行 `python -I -B bench/corpus.py ../bpr-test --pages 4096` 生成独立测试库。
 
 ### 创建个人库
 
@@ -394,7 +430,7 @@ Windows 默认把运行环境放在 `%LOCALAPPDATA%\Better Personal RAG`。其�
 
 **工作台。** 只在选定的普通目录内显式保存。标签、标题、笔记列表和链接关系留在进程内存里，无后台监听或历史数据库。搜索与编辑过滤只能减少意外暴露，不能判断所有隐私。应用不会上传文件或保存最近目录，系统文件选择器和同步软件可能留下记录。大文件仍可编辑，超过 96,000 个字符时关闭语法高亮。
 
-只读窗口和 MCP 每次都会重新扫描普通文件夹。查询正式库后，进程会在内存里保留已解析的记录，即使关闭摘录也一样。每次查询都会核对文件清单和命中记录的证据。这两个入口不向磁盘写入索引。
+只读窗口和 MCP 每次都会重新扫描普通文件夹。查询正式库后，进程会在内存里保留已解析的记录，即使关闭摘录也一样。每次查询都会核对文件清单和命中记录的证据。这两个入口不向磁盘写入索引。 关闭摘录时，还会过滤普通笔记里疑似凭据的内容。过滤可能漏检或误判。
 
 拔盘前请关闭图形窗口并停止 MCP 进程。换盘后重新核对路径并更新客户端配置。两个入口会在会话内检查所选来源，重启后不会记住上一次移动盘的身份。
 

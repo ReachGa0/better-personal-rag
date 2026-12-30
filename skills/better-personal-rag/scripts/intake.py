@@ -44,6 +44,7 @@ RESTRICTED = re.compile(
     re.I,
 )
 CREDENTIAL = re.compile(
+    r'://[^:/\s]*:[^/\s]+@|'
     r'(?:\btoken|session[_-]?id|cookie|private[_-]?key)["\x27]?\s*[:=]\s*\S+|'
     r'(?:sk-(?:proj-|ant-)?|gh[pousr]_|github_pat_|xox[bpar]-|AKIA)[\w-]{12,}|'
     r'(?:authorization\s*:\s*|bearer\s+|(?:password|passwd|secret|api[_-]?key|access[_-]?token|client[_-]?secret|密码|密钥|令牌)["\x27]?\s*[:=]\s*)\S+',
@@ -51,7 +52,7 @@ CREDENTIAL = re.compile(
 )
 SENSITIVE = re.compile(
     CREDENTIAL.pattern
-    + r'|-----BEGIN [^\n]*PRIVATE KEY|https?://[^/\s]+:[^/\s]+@|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\b1[3-9][0-9]{9}\b|(?<![a-z0-9])[a-z]:[\\/]|file://|\\\\[^\\\s]+\\|/(?:Users|home|root|mnt|Volumes)/',
+    + r'|-----BEGIN [^\n]*PRIVATE KEY|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\b1[3-9][0-9]{9}\b|(?<![a-z0-9])[a-z]:[\\/]|file://|\\\\[^\\\s]+\\|/(?:Users|home|root|mnt|Volumes)/',
     re.I,
 )
 VOICE = re.compile(

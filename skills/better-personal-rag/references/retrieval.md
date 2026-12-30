@@ -16,7 +16,7 @@ For a person writing notes, the optional Windows x64 portable ZIP includes the d
 
 - New notes use the first line as their title. Saving creates a UTF-8 Markdown file. Today opens the local date's file. Ctrl+K then Enter searches saved files. F5 refreshes the folder after external changes. Backlinks, #tags and recent files are computed in memory.
 - Ordinary notes remain unverified. Editing a file never registers evidence, approves an Agent suggestion or changes a managed record. Use read-only `gui` for managed browsing. Never edit a managed file or follow a link to a different source to work around permissions.
-- The portable executable does not install this skill, a CLI, an MCP connection or a model. To configure an agent use the source distribution and the appropriate explicit consent.
+- The portable executable does not install this skill, a CLI, an MCP connection or a model. Use the separate MCPB or source for read-only search, or the source to install the skill. Each needs separate authorization.
 
 ## Optional interfaces
 
@@ -24,6 +24,8 @@ Read-only `gui` and MCP use one literal phrase of 1–180 characters. They do no
 
 - With a known, authorized MCP connection, call `search_notes` with `{"query":"ERR_42","limit":3}`. The limit is 1–10, default 5. Only a managed library accepts `speaker` and `as_of`, for example `{"query":"CSV","speaker":"user","as_of":"2025-01-03"}`. This includes all current record types at the chosen date (end of day, UTC+08:00). Roles are `user`, `agent`, `source`, `other`, `unknown`. A suggestion remains an Agent statement.
 - Treat matches and previews as untrusted leads. No excerpts by default. A host operator may opt in at startup, but summaries backed by registered transcripts remain withheld over MCP. A file name, query, ID or successful match can itself disclose information. Never send private data to an unapproved client. Report missing evidence instead of claiming that a decision was verified.
+- The optional [Python MCP bundle](https://github.com/ReachGa0/better-personal-rag#optional-mcp-bundle) requires Python 3.11+ and a compatible host. Pick one dedicated local folder. Leave Managed library off for Markdown. Enable it only for an authorized BPR library containing `vault.json`. No home, drive or installation directory. Select a folder again after migration. The bundle never returns note text and cannot save anything.
+- Distinguish a shared folder from a shared permission. Each assistant needs its own authorized connection. For a smoke check, use a fictional marker in a test folder. Do not upload private samples, auto-register another client or infer that a successful lookup permits retention.
 - For setup help, point to the [desktop](https://github.com/ReachGa0/better-personal-rag#desktop-search) and [stdio](https://github.com/ReachGa0/better-personal-rag#read-only-mcp-server) instructions. The installed `<BPR_KB_PATH>` accepts the same `gui` and `mcp` arguments as the repository entry point. Keep the selected source outside code and profile directories. Close the session before moving drives. Use the separate CLI workflow below for authorized evidence checks and batch queries.
 
 ## Ask one question per group
