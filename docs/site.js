@@ -36,6 +36,11 @@ function switchTo(buttons, index) {
   });
 }
 
+const scenes = all('.tour button');
+scenes.forEach((button, n) => button.addEventListener('click', () => switchTo(scenes, n)));
+switchTo(scenes, 0);
+select('.tour').hidden = false;
+
 const methods = all('.methods button');
 methods.forEach((method, n) => method.addEventListener('click', () => switchTo(methods, n)));
 switchTo(methods, 0);
@@ -71,7 +76,6 @@ play.addEventListener('click', () => {
   if (play.dataset.state === 'pause') showStep(current, false);
   else showStep(play.dataset.state === 'replay' ? 0 : current, true);
 });
-select('#watch').addEventListener('click', () => showStep(0, true));
 function pauseDemo() {
   if (story.classList.contains('playing')) showStep(current, false);
 }

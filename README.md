@@ -2,14 +2,32 @@
 
 [![Offline tests](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml/badge.svg?branch=main)](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml)  **[Website](https://reachga0.github.io/better-personal-rag/)** · [Interactive demo](https://reachga0.github.io/better-personal-rag/#demo) · [Try the decision timeline](https://reachga0.github.io/better-personal-rag/#start)
 
-**[简体中文 · 轻量级个人知识库指南](README.zh-CN.md)** · [Desktop GUI](#desktop-search) · [CLI](#using-existing-notes) · [MCP](#read-only-mcp-server) · [Codex](#connect-codex) · [Benchmarks](#retrieval-scorecard) · [Privacy](#privacy-and-limits)
+**A lightweight personal knowledge base for writing, organizing and searching local Markdown notes.** Start with an empty folder or open the one you already use. Take it to another computer by copying the files. Works offline without an account, a database server, a model or an import step.
 
-**A lightweight personal knowledge base for local Markdown notes and AI coding agents.** Search existing files offline, keep using your favorite editor and take your notes to another computer. When a bug comes back, find the fix, the test that proved it and the decision that still applies.
+**[Download for Windows x64](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip)** · [Source ZIP for Windows, macOS and Linux](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip) · [简体中文](README.zh-CN.md) · [Release & checksum](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.0)
 
-- **Start with one folder.** [Download and extract the ZIP](https://github.com/ReachGa0/better-personal-rag/archive/refs/heads/main.zip). On Windows, double-click `Search-BPR.cmd`. On macOS or Linux, run [`python3 -I -B bpr.py gui`](#desktop-search). Choose a folder, type a phrase and press Enter. The optional GUI uses Tk.
-- **Offline full-text search.** Python 3.11+ and its standard library are enough for [`python -I -B bpr.py search "../notes" "ERR_42"`](#using-existing-notes). No import, server, account, index or model required.
-- **Portable by design.** Carry your Markdown files as they are. For [project memory](#try-it-with-just-python), keep sources, working examples and revision history in a separate folder. [Move it as a unit](#move-your-library).
-- **Give your AI assistant read-only access.** The [optional MCP server](#read-only-mcp-server) searches one selected folder or library over stdio. Excerpts are off by default. A [Codex skill](skills/better-personal-rag/SKILL.md) can also save verified findings with permission. [Local semantic search](#add-local-semantic-search) is optional.
+![The notes window with folders and tags on the left, recent notes in the middle and a Markdown page with two backlinks on the right](docs/notes-en.webp)
+
+[Write notes](#write-notes) · [Read-only search](#desktop-search) · [CLI](#using-existing-notes) · [MCP](#read-only-mcp-server) · [Codex](#connect-codex) · [Benchmarks](#retrieval-scorecard) · [Privacy](#privacy-and-limits)
+
+## Write notes
+
+**Windows 10/11 x64.** Extract the entire [portable ZIP](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip) and open `Better Personal RAG.exe`. Keep `_internal` next to it. No installer, Python setup or administrator access required. The build is unsigned. Verify the SHA-256 in the [release notes](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.0) before running it. The desktop download includes writing and read-only search. For the CLI, MCP or Skill, use the source ZIP.
+
+**From source.** Extract the [source ZIP](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip). With Python 3.11+ and Tk, double-click `Notes-BPR.cmd` on Windows, or run `python3 -I -B bpr.py notes` beside `bpr.py`. The editor, [read-only window](#desktop-search) and [semantic search](#add-local-semantic-search) are optional. The CLI works without Tk or extra packages.
+
+1. **Open a notes folder.** Use a private folder separate from the app. Choose **New note**. Type `# Reading list`, then add a second line with `A book on maps #reading`. Save with Ctrl+S. Look for `Reading list.md` in the folder.
+2. **Connect ideas.** In another note write `[[Reading list]]`. After saving, follow the link or open **Backlinks** on the original. A duplicate title can be qualified by the relative filename, such as `[[Books/Maps.md]]`.
+3. **Find it again.** Ctrl+K filters titles, paths and tags like `#reading`. Press Enter to search saved text. Select a result to jump to the matching line. The panel shows up to 50 files. Use Ctrl+N for a new note and F5 to refresh after external changes. On Mac use Command in place of Ctrl.
+
+The first line sets the title. Renaming the heading keeps the filename stable. **Today** reopens `YYYY-MM-DD.md` for your local date. The app reads UTF-8 `.md` and `.markdown` files up to 2 MiB each. It skips hidden or linked files, managed libraries, some sensitive filenames, restricted markings and apparent credentials. Keep backups. Files are plain text, and unsaved drafts live only in the window. Saving checks for external edits and offers a separate copy on conflict.
+
+## Use the same notes with an AI assistant
+
+- **Search existing files offline.** Run [`python -I -B bpr.py search "../notes" "ERR_42"`](#using-existing-notes) or give your AI assistant read-only access through [local MCP](#read-only-mcp-server). Only the chosen folder is in scope. Excerpts are off by default over MCP.
+- **Reuse a verified project fix.** With permission, the [Codex Skill](skills/better-personal-rag/SKILL.md) saves the method, evidence and example in a **separate managed library**. Look up who proposed a change, who approved it and which version applied at a given date. The notes editor cannot modify that library.
+
+### Optional semantic search results
 
 | Fictional project cases · Top 3 | Python API · Top 3 | All labeled queries · Top 3 | Warm CLI median |
 | ---: | ---: | ---: | ---: |
@@ -71,21 +89,21 @@ Folder results have `verified: false`. They carry no verified speaker, decision 
 | --- | --- |
 | A Markdown notebook or project folder | Search it directly. To keep evidence for later, [save a finding](#save-a-finding) with the relevant lines and an optional example in a separate library. |
 | PDFs, slides or Word documents | First extract an authorized text excerpt. The CLI reads UTF-8 evidence and has no built-in document converter or OCR. |
-| A desktop notes app or an MCP client | Keep editing plain Markdown in your own editor. Choose the [search window](#desktop-search) or [local MCP server](#read-only-mcp-server). No built-in editor or folder watcher. |
+| A desktop notes app or an MCP client | Edit plain Markdown in [Notes](#write-notes) or your own editor. Use the [search window](#desktop-search) or [local MCP](#read-only-mcp-server) for read-only access. |
 | Chinese notes and English documentation | [Search the original words](#search-in-chinese-and-english) offline. For semantic search, have your agent write a short English query and preserve important Chinese wording. |
 
 For a live project, keep the working files separate from the saved record. When a finding changes, add a revision so earlier evidence stays available.
 
 ## Desktop search
 
-[Download the ZIP](https://github.com/ReachGa0/better-personal-rag/archive/refs/heads/main.zip), extract it and open **`Search-BPR.cmd`** on Windows. Or run the first command below on any desktop with Python 3.11+ and Tk. The second command opens the [demo library](#try-it-with-just-python) after you create it.
+Choose **Read-only search** in the portable app. From source, [download the source ZIP](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip), extract it and open **`Search-BPR.cmd`** on Windows. Or run the first command below on any desktop with Python 3.11+ and Tk. The second command opens the [demo library](#try-it-with-just-python) after you create it.
 
 ```sh
 python -I -B bpr.py gui
 python -I -B bpr.py --library ../bpr-demo gui
 ```
 
-- Choose **Notes folder**. Try `skills/better-personal-rag/references` from the ZIP. Enter `timeline_warning` and press Enter. Look for `provenance.md` and `retrieval.md`. Select a result to copy text, then edit in your usual editor.
+- Choose **Notes folder**. Try `skills/better-personal-rag/references` from the source ZIP. Enter `timeline_warning` and press Enter. Look for `provenance.md` and `retrieval.md`. Select a result to copy text, then edit in your usual editor.
 - Choose **BPR library** for a folder with `vault.json`. Search for `CSV`, select **User** and try `2025-01-03` in **As of**. The demo changes from `demo-v2` to `demo-v1`. Previews are Agent summaries. Verify the original with `show`.
 - Esc clears the search. Close the window to stop. BPR saves no query history or recent folders. Your system file picker may remember locations. Set `BPR_LANG` to `en` or `zh` to override the interface language. If Tk is missing, use the [CLI](#using-existing-notes). `Start-BPR.cmd` remains the separate semantic warm-up control.
 
@@ -111,7 +129,7 @@ For a managed library, use `["-I", "-B", "/absolute/path/bpr.py", "--library", "
 | Folder · `{"query":"ERR_42","limit":3}` | Relative paths, line numbers and counts. Treat hits as unverified. |
 | Library · `{"query":"CSV","speaker":"user","as_of":"2025-01-03"}` | Record IDs, roles, types, dates and versions. Expect `demo-v1` in the demo. Omit the date for the current view. |
 
-Both the GUI and MCP use one literal phrase (1–180 characters), no semantic model. MCP returns up to 5 hits by default, configurable from 1 to 10. The GUI shows up to 10. Library mode searches all record types. Optional filters are `speaker` (`user`, `agent`, `source`, `other`, `unknown`) and `as_of` (end of day, UTC+08:00). For exact evidence, use the [CLI](#search-and-extend) within the authorized scope.
+The read-only GUI and MCP use one literal phrase (1–180 characters), no semantic model. MCP returns up to 5 hits by default, configurable from 1 to 10. The GUI shows up to 10. Library mode searches all record types. Optional filters are `speaker` (`user`, `agent`, `source`, `other`, `unknown`) and `as_of` (end of day, UTC+08:00). For exact evidence, use the [CLI](#search-and-extend) within the authorized scope.
 
 **Choose a narrow, trusted folder.** Each session uses only the explicit root. The tool cannot change it, open arbitrary files or write. No binding is used. By default no excerpts are returned. Only the operator can append `--excerpts` to the launch arguments. This allows up to 240 characters per hit from ordinary notes or eligible library summaries. Transcript-backed library previews stay hidden. Ordinary Markdown still needs your review, including any pasted chats.
 
@@ -158,6 +176,7 @@ The saved note is an agent summary. Check the readback and the source excerpt. C
 
 | Need | What you can do | Offline tests |
 | --- | --- | ---: |
+| [Write notes](#write-notes) | Test name collisions, encoding, moves, tags, links, conflict handling and guarded saves. | 16/16 |
 | [Search Markdown in place](#using-existing-notes) | Read only eligible files, skip links and check excerpt boundaries. | 10/10 |
 | [Use the optional interfaces](#read-only-mcp-server) | Check the stdio protocol, fixed source, metadata filters, preview rules, evidence checks and desktop result formatting. | 10/10 |
 | [Move between machines](#move-your-library) | Carry one library folder. Rebuild the index locally. A bound skill refuses a mismatched library ID. | 9/9 |
@@ -166,7 +185,7 @@ The saved note is an agent summary. Check the readback and the source excerpt. C
 | [Trace a decision](skills/better-personal-rag/references/provenance.md) | Separate a proposal from the user's approval and see which revision applied on a given date. | 14/14 |
 | [Control what gets saved](skills/better-personal-rag/references/capture.md) | Inspect a preview. Changed evidence invalidates it. Automatic saves can only create agent summaries. | 14/14 |
 
-The [82 offline checks](tests/test_local.py) passed on Windows with Python 3.11, 3.12 and 3.14. Separate Windows checks exercised Tk in English and Chinese and the official Python MCP clients 1.30.0 and 2.4.1. These test counts measure behavior. See the [retrieval scorecard](#retrieval-scorecard) for ranking quality.
+The [98 offline checks](tests/test_local.py) passed on Windows with Python 3.11, 3.12 and 3.14. The [desktop check](tests/test_window.py) also ran on Windows. Separate checks covered English and Chinese Tk windows. The v1.2.0 MCP interface was tested with the official Python clients 1.30.0 and 2.4.1. These test counts measure behavior. See the [retrieval scorecard](#retrieval-scorecard) for ranking quality.
 
 ## Choose how much to install
 
@@ -175,10 +194,13 @@ For local retrieval-augmented generation (RAG), the CLI retrieves evidence from 
 | You want | What runs locally | What it costs |
 | --- | --- | --- |
 | **Portable lookup and capture** | Python standard library, Markdown, JSON and text excerpts | No extra packages or resident process. Exact text, metadata, identifiers and Chinese term matching. |
-| **Optional GUI or MCP** | Tk for the search window. Python standard library for stdio. | Runs only while open or connected. No web server, model or extra pip package. |
+| **Portable desktop on Windows x64** | Write notes and search files or a managed library. | About 10.9 MiB zipped, including Python and Tk. No installation. |
+| **Optional GUI or MCP** | Tk for both desktop windows. Python standard library for stdio. | Runs only while open or connected. No web server, model or extra pip package. |
 | **Semantic search** | [Basic Memory 1.1.0](https://pypi.org/project/basic-memory/1.1.0/), FastEmbed 0.10.0, quantized BGE-small-en-v1.5 and SQLite | Initial network download. About 349 MiB for the observed virtual environment and model files, before Python itself, installer caches and indexes. |
 | **Faster repeated queries** | The same semantic engine, kept warm on demand | About 438.4 MiB of worker memory when ready in the reported run. Stop it whenever you need the memory. |
 | **Agent workflow** | An optional Codex skill plus a marked section in your profile | Works with either search mode. Your chosen agent may have separate costs and data policies. |
+
+**Desktop notes measured on Windows 11.** We ran the source with Python 3.14.4. Each run used 4,096 freshly generated local notes of 496 bytes each. The first 12 appeared in about 0.17 s. Reading the full folder took about 15 s. We then searched for nine distinct identifiers in the window. Median full-text search times in the final two runs were **578 and 654 ms**. Process memory reached about 61 MiB. Refresh and search together took 1.58 and 1.96 s. File size, storage and filesystem cache affect these times. Removable drives and NAS storage may be slower.
 
 **MCP on a managed library.** In one Windows run with Python 3.14.4 and [4,096 synthetic records](bench/corpus.py), the first query took 1.60 s. The next eight had a median of **42 ms**. The MCP process used about **72 MiB** of resident memory after the run. To try a similar workload, generate a disposable library with `python -I -B bench/corpus.py ../bpr-test --pages 4096`. In one stdio session, look up nine different inventory codes such as `INV-00001` with previews off. Timing covers each tool round trip after the handshake.
 
@@ -356,6 +378,8 @@ To check the hit rate without downloading a model, read `results.queries.skill.r
 
 ## Move your library
 
+**Plain notes.** Save and close the window. Copy your notes folder with its subfolders, preserving relative paths. Choose **Open a notes folder** on the new computer. Keep the program separate and include `_internal` when moving the Windows app. The following instructions apply to a managed library.
+
 | Take with you | Keep on the host |
 | --- | --- |
 | The entire library folder with `vault.json`, `notes/`, `资料/` and its Git guard | The runtime, model, SQLite indexes, local skill binding and rollback receipts |
@@ -368,25 +392,38 @@ On Windows the runtime defaults to `%LOCALAPPDATA%\Better Personal RAG`. Elsewhe
 
 ## Privacy and limits
 
-The GUI and MCP scan ordinary folders on each search. For a managed library they keep parsed records in process memory after the first search, even with excerpts off. They check the file inventory and revalidate evidence for hits on each query. No local index is written by these interfaces.
+**Notes.** Explicit saves write into the selected ordinary folder. The app keeps titles, tags, lists and links in process memory. There is no folder watcher, history database, upload or saved recent-folder list. OS dialogs and sync tools may retain their own records. Filters cannot detect every secret. Syntax coloring is off above 96,000 characters.
+
+Read-only search and MCP scan ordinary folders on each search. For a managed library they keep parsed records in process memory after the first search, even with excerpts off. They check the file inventory and revalidate evidence for hits on each query. No local index is written by these interfaces.
 
 Close the window and stop the MCP process before unplugging a drive. Recheck the new path and update the client config. These interfaces check the selected source during a session. They do not remember the identity of a removable drive across restarts.
 
 - Keep private files outside code repositories and publicly synced folders. New libraries include a Git ignore rule. Review what you stage. A forced add, a zip tool or a sync app can still copy private data.
 - The CLI uses local files. `prepare` downloads packages and a [pinned model snapshot](https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/tree/aa8f8b060edb00e03bfdd08813a2949946c8ba55). A cloud agent may receive whatever you let it read. Review the agent provider and workspace policy before connecting sensitive material.
 - Notes, index contents, bindings, backup receipts and terminal output can contain private information. They are **not encrypted by BPR**. Use access controls and appropriate disk encryption. Never paste raw `status`, `preview`, `show` or logs into a public issue. Keep custom profiles and runtime folders private. `library.local.json` contains paths and an ID. `backups/*/restore.json` can restore prior profile text from Base64. For sensitive searches use `batch -` via stdin to avoid putting questions in shell history.
-- This is a managed Markdown library. Register evidence through the capture workflow. Editing registered files in place breaks integrity checks. The manifest detects mismatches but cannot prove who authored a statement. A library must come from a trusted source.
+- In a managed library, use the manifest. Register evidence through the capture workflow. Editing registered files in place breaks integrity checks. The manifest detects mismatches but cannot prove who authored a statement. A library must come from a trusted source.
 - Designed for one writer. No multi-user permission system, sync service, OCR or built-in chat model. The model benchmark and manual migration checks ran on Windows. [Offline CI](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml) covers Windows, Ubuntu and macOS with temporary data. The hidden-attribute test runs only on Windows. Physical removable drives, NAS locking and model performance on other systems remain unverified.
 
 ### Troubleshooting
 
 | Symptom | Action |
 | --- | --- |
+| A file does not appear | Check UTF-8, extension, the 2 MiB cap and privacy exclusions. Press F5 after external changes. Before moving between machines save, close and verify the drive. |
 | Empty results | Check the speaker, type, date and active version. Try a distinctive literal term. Use `--all --history` deliberately. |
 | Model download interrupted | Verify network access, Python or uv, then retry `prepare`. Literal lookup remains available without the model. |
 | `check` succeeds but `index_current` is false | Run `prepare` for a new location. For a stale prepared index, stop the worker and run `index --full`. |
 | A write was interrupted | Preserve the folder, stop other writers and run `check`. Inspect the reported files and backup before recovery. Never delete a lock blindly. |
 | `committed_index_pending` | The record is already on disk. Check it with `show ID`, repair the local index and search again. Do not write a duplicate. |
+
+### Build the Windows portable app
+
+Packaging only. From the repository root, use the x64 Windows Python.org distribution of Python 3.14 and a fresh virtual environment. The [build script](tools/build_windows.py) requires a new file outside the checkout.
+
+```powershell
+python -I -m venv ../bpr-build
+../bpr-build/Scripts/python.exe -I -m pip install --only-binary=:all: pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.11
+../bpr-build/Scripts/python.exe -I -B tools/build_windows.py ../bpr-portable.zip
+```
 
 ## License and credits
 

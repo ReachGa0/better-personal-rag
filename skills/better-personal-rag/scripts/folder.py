@@ -94,7 +94,7 @@ def documents(root, skipped):
             skipped["unreadable"] += 1
 
 
-def read_note(path, skipped):
+def read_note(path, skipped, *, snapshot=False):
     # Inspect the actual descriptor as well as the directory entry. Limit the read
     # even if the file grows between the size check and the read.
     try:
@@ -124,7 +124,8 @@ def read_note(path, skipped):
     if UNSAFE.search(text) or RESTRICTED.search(text):
         skipped["excluded"] += 1
         return
-    return text.replace("\r\n", "\n").replace("\r", "\n")
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    return (text, raw, final) if snapshot else text
 
 
 def excerpt(line, position):

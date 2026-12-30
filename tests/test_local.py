@@ -127,6 +127,225 @@ class TemporaryVault(unittest.TestCase):
         return subprocess.run(cmd, capture_output=True, input=stdin, timeout=30)
 
 
+class NotesWorkspace(unittest.TestCase):
+    """Only synthetic folders. No Tk display needed for the disk/metadata contract."""
+
+    def setUp(self):
+        import journal
+        self.j = journal
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name).resolve()
+        self.root = self.base / "field notes"
+        self.root.mkdir()
+        self.book = journal.Book(self.root)
+
+    def put(self, name, text):
+        path = self.root / name
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_bytes(text.encode())
+        return path
+
+    def test_add_edit_and_move_preserve_only_markdown(self):
+        first = self.book.save(self.book.new(), "# 学习笔记\n\nhello #学习")
+        self.assertEqual(first.name, "学习笔记.md")
+        second = self.book.save(self.book.new(), "# 学习笔记\n\nnext")
+        self.assertNotEqual(first.name, second.name)
+        updated = self.book.save(first, "New title\n")
+        self.assertEqual(updated.name, first.name)
+        self.assertEqual((self.root / first.name).read_bytes(), b"New title\n")
+        moved = self.base / "on another drive"
+        self.root.rename(moved)
+        self.assertEqual({p.name for p in moved.iterdir()}, {first.name, second.name})
+        self.assertEqual(self.j.Book(moved).open(first.name).text, "New title\n")
+
+    def test_scan_first_batch_is_detached_and_can_be_cancelled(self):
+        for n in range(40):
+            self.put(f"n{n}.md", f"# Entry {n}\n\n#tag")
+        reports = []
+        cards = self.book.scan(progress=lambda n, part: reports.append((n, part)))
+        self.assertEqual(len(cards), 40)
+        count, early = reports[0]
+        self.assertLess(count, 40)
+        self.assertEqual(count, len(early))
+        self.assertEqual(set(early) & set(cards), set(early))
+        self.assertIsNone(self.book.scan(cancel=lambda: True))
+
+    def test_bom_line_ending_spaces_and_external_conflicts(self):
+        path = self.put("nested/log.markdown", "\ufeff# A\r\nx  \r\n")
+        doc = self.book.open("nested/log.markdown")
+        self.assertEqual(doc.text, "# A\nx  \n")
+        doc = self.book.save(doc, doc.text + "end")
+        self.assertEqual(path.read_bytes(), "\ufeff# A\r\nx  \r\nend".encode())
+        info = path.stat()
+        path.write_bytes(path.read_bytes().replace(b"end", b"new"))
+        os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+        with self.assertRaises(self.j.Conflict):
+            self.book.save(doc, "another version")
+        self.assertTrue(path.read_bytes().endswith(b"new"))
+        path.unlink()
+        with self.assertRaises(self.j.Conflict):
+            self.book.save(doc, "no resurrection")
+        self.assertFalse(path.exists())
+
+    def test_today_no_clobber(self):
+        old = self.book.today("2026-01-12")
+        self.assertFalse(list(self.root.iterdir()))
+        day = self.book.save(self.book.today("2026-01-12"), "# Day\n日记")
+        self.assertEqual(day.name, "2026-01-12.md")
+        self.assertEqual(self.book.today("2026-01-12").text, day.text)
+        with self.assertRaises(self.j.Conflict):
+            self.book.save(old, "# Another day")
+        self.assertEqual(len(list(self.root.iterdir())), 1)
+
+    def test_filenames_are_portable_and_not_paths(self):
+        for t in ["../out", "CON", "PRN.md", "LPT3", "a:b/../c", ".hidden", "NUL", "😀" * 105]:
+            doc = self.book.save(self.book.new(), "# " + t + "\n")
+            self.assertEqual(Path(doc.name).name, doc.name)
+            self.assertNotRegex(doc.name, r"(?i)^(?:con|prn|lpt3|nul)\.|^\.|[\\/:*?<>|]")
+            self.assertLess(len(doc.name.encode()), 241)
+            self.assertEqual(doc.text, self.book.open(doc.name).text)
+        for bad in ["../out.md", "D:/out.md", "/out.md", r"..\out.md", "a:out.md",
+                    "b.txt", ".git/b.md", ".hidden.md", "node_modules/hello.md"]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.book.open(bad)
+
+    def test_skip_sensitive_managed_and_unreadable_items(self):
+        self.put("ok.md", "# Good\n#tag")
+        self.put("locked/memo.md", "never")
+        self.put("locked/vault.json", "{}")
+        self.put("nested/.hidden.md", "abc")
+        self.put("bad.md", "password=" + "FAKE" * 3)
+        self.put("internal.md", "confidential")
+        self.put("empty.md", "")
+        self.put("nontext.md", "a\0b")
+        self.put("email.md", "example@example.invalid")
+        notes = self.book.scan()
+        self.assertEqual(set(notes), {"ok.md", "empty.md", "email.md"})
+        self.assertNotIn("example@", repr(notes))
+        with self.assertRaises(ValueError):
+            self.book.open("locked/memo.md")
+        with self.assertRaises(ValueError):
+            self.book.save(self.book.new(), "password=" + "FAKE" * 3)
+        original = self.book.open("ok.md")
+        self.put("vault.json", "{}")
+        with self.assertRaises(ValueError):
+            self.book.save(original, "no")
+        with self.assertRaises(ValueError):
+            self.j.Book(self.root)
+
+    def test_replacement_links_and_hardlinks_are_refused(self):
+        path = self.put("a.md", "# unchanged")
+        doc = self.book.open("a.md")
+        path.rename(self.base / "other.md")
+        try:
+            os.link(self.base / "other.md", path)
+        except OSError:
+            self.skipTest("Hard links unavailable")
+        self.assertFalse(self.book.scan())
+        with self.assertRaises(ValueError):
+            self.book.save(doc, "new")
+        self.assertEqual((self.base / "other.md").read_text("utf8"), "# unchanged")
+        self.root.rename(self.base / "old")
+        self.root.mkdir()
+        with self.assertRaises(ValueError):
+            self.book.save(self.book.new(), "no")
+        self.assertFalse(list(self.root.iterdir()))
+
+    def test_tags_links_and_ambiguous_titles(self):
+        self.put("A.md", "# Alpha\n#阅读 #reading #阅读 [[Beta]] [[目录/另一页.md|别名]]\n"
+                + chr(96) + "#skip [[skip]]" + chr(96) + "\n~~~\n#also-skip [[skip]]\n~~~")
+        self.put("B.md", "# Beta")
+        self.put("目录/另一页.md", "Other")
+        self.put("C.md", "# Third\n[[Alpha]] [[../outside]]")
+        notes = self.book.scan()
+        self.assertEqual(notes["A.md"].tags, ("阅读", "reading"))
+        self.assertEqual(self.j.related(notes, "A.md"), (["B.md", "目录/另一页.md"], ["C.md"]))
+        self.put("D.md", "# Beta")
+        self.assertEqual(self.j.related(self.book.scan(), "A.md")[0], ["目录/另一页.md"])
+
+    def test_failed_commit_keeps_original_and_no_staging_files(self):
+        self.put("paper.md", "one")
+        doc = self.book.open("paper.md")
+        with mock.patch.object(self.j, "_replace", side_effect=OSError("busy")):
+            with self.assertRaises(OSError):
+                self.book.save(doc, "two")
+        self.assertEqual(self.book.open("paper.md").text, "one")
+        self.assertEqual(len(list(self.root.iterdir())), 1)
+
+    def test_oversize_and_non_text_no_write(self):
+        for value in ["x" * (2 * 1024 * 1024 + 1), "a\0b", "   "]:
+            with self.assertRaises(ValueError):
+                self.book.save(self.book.new(), value)
+        self.assertFalse(list(self.root.iterdir()))
+
+    def test_switching_out_subfolder_refuses_writes(self):
+        original = self.put("nested/log.md", "# Old")
+        page = self.book.open("nested/log.md")
+        before = self.root / "nested"
+        moved = self.base / "moved"
+        before.rename(moved)
+        try:
+            if os.name == "nt":
+                import _winapi
+                _winapi.CreateJunction(str(moved), str(before))
+            else:
+                before.symlink_to(moved, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("Directory symlinks unavailable")
+        with self.assertRaises(ValueError):
+            self.book.save(page, "# New")
+        with self.assertRaises(ValueError):
+            self.book.new("nested")
+        self.assertEqual(original.read_bytes(), b"# Old")
+
+    def test_new_content_race_does_not_overwrite(self):
+        original = self.j._create
+        def concurrent_write(stage, path, raw):
+            path.write_bytes(b"other")
+            return original(stage, path, raw)
+        with mock.patch.object(self.j, "_create", side_effect=concurrent_write):
+            with self.assertRaises(self.j.Conflict):
+                self.book.save(self.book.new(), "Collision")
+        self.assertEqual((self.root / "Collision.md").read_bytes(), b"other")
+        self.assertEqual(len(list(self.root.iterdir())), 1)
+
+    def test_link_resolution_never_opens_an_unlisted_file(self):
+        self.put("Known.md", "# Known\n[[../outside]] [[file:folder]] [[missing]] [[https://example.invalid]]")
+        self.put("Reference.md", "[[Known]] [[Known]]")
+        self.put("nested/notes.md", "explanatory example")
+        cards = self.book.scan()
+        self.assertEqual(self.j.related(cards, "Known.md"), ([], ["Reference.md"]))
+        self.assertEqual(self.j.related(cards, "Reference.md"), (["Known.md"], []))
+
+    def test_workbench_does_not_follow_a_binding(self):
+        with mock.patch.object(kb, "config", side_effect=AssertionError("no skill profile")):
+            for option in ("--home", "--library"):
+                with self.assertRaises(ValueError):
+                    kb.main(kb.parser().parse_args([option, str(self.root), "notes"]))
+            with mock.patch.dict(sys.modules, {"workbench": mock.Mock()}) as mods:
+                kb.main(kb.parser().parse_args(["notes", str(self.root)]))
+                mods["workbench"].start.assert_called_once_with(str(self.root))
+
+    def test_retained_markdown_has_no_duplicate_tag_or_code_links(self):
+        self.put("subfolder/Read.md", "# Entry\n[[Subfolder/read]] #test #Test\n~~~python\n#test123\n~~~")
+        notes = self.book.scan()
+        self.assertEqual(notes["subfolder/Read.md"].tags, ("test",))
+        self.assertEqual(self.j.related(notes, "subfolder/Read.md"), ([], []))
+
+    def test_snapshot_refuses_modified_target_during_staging(self):
+        path = self.put("a.md", "old")
+        old = self.book.open("a.md")
+        real = os.fsync
+        def edit(fd):
+            real(fd)
+            path.write_bytes(b"other")
+        with mock.patch("os.fsync", edit), self.assertRaises(self.j.Conflict):
+            self.book.save(old, "ours")
+        self.assertEqual(path.read_bytes(), b"other")
+        self.assertEqual(list(self.root.iterdir()), [path])
+
+
 class FolderSearch(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(prefix="Search ")

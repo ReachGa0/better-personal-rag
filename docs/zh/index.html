@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
-  <title>Better Personal RAG | 轻量级个人知识库与 Markdown 离线搜索</title>
-  <meta name="description" content="轻量级个人知识库，离线全文搜索本地 Markdown 笔记。可选桌面图形窗口和只读 MCP 服务，让 AI 助手复用项目经验，按说话人和日期核对决定。">
+  <title>Better Personal RAG | 轻量个人知识库与离线 Markdown 笔记</title>
+  <meta name="description" content="轻量级个人知识库和本地 Markdown 笔记工具。支持离线全文搜索、标签、双向链接、今日笔记和 Windows 便携版。可选只读 MCP 让 AI 助手检索资料和复用项目经验。">
   <meta name="theme-color" content="#f6faff">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Better Personal RAG | 轻量级个人知识库与 Markdown 离线搜索">
-  <meta property="og:description" content="轻量级个人知识库，离线全文搜索本地 Markdown 笔记。可选桌面图形窗口和只读 MCP 服务，让 AI 助手复用项目经验，按说话人和日期核对决定。">
+  <meta property="og:title" content="Better Personal RAG | 轻量个人知识库与离线 Markdown 笔记">
+  <meta property="og:description" content="轻量级个人知识库和本地 Markdown 笔记工具。支持离线全文搜索、标签、双向链接、今日笔记和 Windows 便携版。可选只读 MCP 让 AI 助手检索资料和复用项目经验。">
   <meta property="og:url" content="https://reachga0.github.io/better-personal-rag/zh/">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:site_name" content="Better Personal RAG">
@@ -29,7 +29,7 @@
   <link rel="alternate" hreflang="x-default" href="https://reachga0.github.io/better-personal-rag/">
   <link rel="icon" href="../mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../site.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Better Personal RAG","codeRepository":"https://github.com/ReachGa0/better-personal-rag","programmingLanguage":"Python","license":"https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE","url":"https://reachga0.github.io/better-personal-rag/zh/","description":"轻量级个人知识库，离线全文搜索本地 Markdown 笔记。可选桌面图形窗口和只读 MCP 服务，让 AI 助手复用项目经验，按说话人和日期核对决定。","inLanguage":"zh-Hans","runtimePlatform":"Python 3.11+","version":"1.2.0"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Better Personal RAG","codeRepository":"https://github.com/ReachGa0/better-personal-rag","programmingLanguage":"Python","license":"https://github.com/ReachGa0/better-personal-rag/blob/main/LICENSE","url":"https://reachga0.github.io/better-personal-rag/zh/","description":"轻量级个人知识库和本地 Markdown 笔记工具。支持离线全文搜索、标签、双向链接、今日笔记和 Windows 便携版。可选只读 MCP 让 AI 助手检索资料和复用项目经验。","inLanguage":"zh-Hans","runtimePlatform":"Windows x64 / Python 3.11+","version":"1.3.0","downloadUrl":"https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip","codeSampleType":"full solution","image":"https://reachga0.github.io/better-personal-rag/notes-zh.webp"}</script>
   <script defer src="../site.js"></script>
 </head>
 <body id="top">
@@ -54,21 +54,40 @@
   <section class="intro" aria-labelledby="headline">
     <div class="wrap hero">
       <div class="lead">
-        <a class="release" href="https://github.com/ReachGa0/better-personal-rag/releases"><span>v1.2.0</span>开源版<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
-        <h1 id="headline">随身带走的<br>项目记忆</h1>
-        <p>给自己和 AI 助手用的轻量级个人知识库。用图形窗口离线搜索 Markdown 笔记，或通过只读 MCP 在下个项目找回验证过的修复方法和决定。</p>
+        <a class="release" href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.0"><span>v1.3.0</span>开源版<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a>
+        <h1 id="headline">写下的笔记<br>随身带走</h1>
+        <p>把一个文件夹变成你的轻量个人知识库。写 Markdown、关联想法、离线查全文。需要时，也可以让 AI 助手只读检索。</p>
         <div class="actions">
-          <a class="button primary" href="#start"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 5 7 7-7 7m9-1h7"/></svg>快速上手</a>
-          <a class="button secondary" id="watch" href="#demo"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.8Q6 3 7.7 4l12 7q1.7 1 0 2l-12 7Q6 21 6 19.2Z" fill="currentColor" stroke="none"/></svg>观看演示</a>
+          <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Windows 便携版</a>
+          <a class="button secondary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip">下载源码</a>
         </div>
         <ul class="benefits">
-          <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>Python 3.11+</li>
+          <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>解压即用</li>
           <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>支持离线</li>
-          <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>无需服务器</li>
+          <li><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg>无需账号</li>
         </ul>
+        <div class="checks"><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.0">x64 · 10.9 MiB · 未签名 · 校验值</a><span>·</span><a href="#start">各平台指南</a></div>
       </div>
-      <div class="illustration">
-        <img src="../archive.svg" width="660" height="548" fetchpriority="high" alt="蓝色文件夹装着代码、验证记录和 Markdown 笔记，可以一起拷贝到移动硬盘。">
+      <div class="showcase" aria-label="示例笔记本" role="group">
+        <div class="preview">
+          <figure id="screen-notes">
+            <a href="../notes-zh.webp" aria-label="查看原尺寸截图 · 记录"><img src="../notes-zh.webp" width="1475" height="928" fetchpriority="high" alt="工作台内一篇带阅读标签和反向链接的笔记。"></a>
+            <figcaption>写下一篇笔记，用标签和双向链接串起想法。</figcaption>
+          </figure>
+          <figure id="screen-search" hidden>
+            <a href="../search-zh.webp" aria-label="查看原尺寸截图 · 检索"><img src="../search-zh.webp" width="1475" height="928" loading="lazy" alt="搜索结果打开后高亮显示原文中的相关句子。"></a>
+            <figcaption>按 Ctrl+K 输入关键词，回车检索，点结果跳到原文。</figcaption>
+          </figure>
+          <figure id="screen-move" hidden>
+            <a href="../move-zh.webp" aria-label="查看原尺寸截图 · 迁移"><img src="../move-zh.webp" width="1475" height="928" loading="lazy" alt="从复制的文件夹里打开提问清单。"></a>
+            <figcaption>复制文件夹后重新打开，原有链接依然有效。</figcaption>
+          </figure>
+        </div>
+        <div class="tour" hidden>
+          <button type="button" aria-controls="screen-notes">记录</button>
+          <button type="button" aria-controls="screen-search">检索</button>
+          <button type="button" aria-controls="screen-move">迁移</button>
+        </div>
       </div>
     </div>
   </section>
@@ -123,8 +142,8 @@ order = <strong>sorted</strong>(frames, key=<b>lambda</b> x:
   <section id="start" class="quick" aria-labelledby="quick-heading">
     <div class="wrap block">
       <div class="title-row">
-        <h2 id="quick-heading">试搜一个文件夹</h2>
-        <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/heads/main.zip"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 ZIP</a>
+        <h2 id="quick-heading">从一个文件夹开始</h2>
+        <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.0.zip"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载源码 ZIP</a>
       </div>
       <div class="routes">
         <div class="methods" role="group" aria-label="选择检索入口" hidden>
@@ -134,20 +153,20 @@ order = <strong>sorted</strong>(frames, key=<b>lambda</b> x:
         </div>
         <div class="methods-content">
           <div id="route-window">
-            <h3>打开本机搜索窗口</h3>
-            <p>解压 ZIP 后，Windows 用户双击 <code>Search-BPR.cmd</code> 即可。也可以在 <code>bpr.py</code> 所在目录用带 Tk 的 Python 3.11+ 运行下方命令。</p>
-            <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>gui</span> <span>skills/better-personal-rag/references</span></code><button class="copy" type="button" aria-label="复制窗口启动命令" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
-            <p>在随附的 <code>references</code> 文件夹里搜 <code>timeline_warning</code>，会找到 <code>provenance.md</code> 和 <code>retrieval.md</code>。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#图形搜索">窗口使用说明</a></p>
+            <h3>写下第一篇笔记</h3>
+            <p>Windows x64 可用<a href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.0/Better-Personal-RAG-v1.3.0-windows-x64.zip">便携版</a>。完整解压，保留 <code>_internal</code>，双击 <code>Better Personal RAG.exe</code>。使用源码时，Windows 双击 <code>Notes-BPR.cmd</code>，各平台也可用带 Tk 的 Python 3.11+ 运行下方命令。</p>
+            <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>notes</span></code><button class="copy" type="button" aria-label="复制窗口启动命令" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
+            <p>选择独立的私人目录，新建笔记，按 Ctrl+S 保存。按 Ctrl+K 输入关键词，回车查全文。Mac 使用 Command 键。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#开始写笔记">使用说明</a></p>
           </div>
           <div id="route-terminal">
             <h3>直接搜索已有笔记</h3>
-            <p>解压后在 <code>bpr.py</code> 所在目录用 Python 3.11+ 运行。将目录和原词换成自己的，就能搜索现有 Markdown 笔记。</p>
+            <p>解压源码包后在 <code>bpr.py</code> 所在目录用 Python 3.11+ 运行。将目录和原词换成自己的，就能搜索现有 Markdown 笔记。</p>
             <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>--brief</span> <span>search</span> <span>skills/better-personal-rag/references</span> <span>timeline_warning</span></code><button class="copy" type="button" aria-label="复制检索命令" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
             <p>JSON 返回相对路径和行号。需要短摘录时，去掉 <code>--brief</code>。无须移动或导入文件。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#怎样使用已有笔记">命令行说明</a></p>
           </div>
           <div id="route-client">
             <h3>让助手只读检索</h3>
-            <p>在本机 stdio 客户端里配置 <code>bpr.py</code> 和一个可信文件夹的绝对路径。只有 <code>search_notes</code> 一个工具。用以下参数试搜随附指南。</p>
+            <p>解压源码包，在本机 stdio 客户端里配置 <code>bpr.py</code> 和一个可信文件夹的绝对路径。只有 <code>search_notes</code> 一个工具。用以下参数试搜随附指南。</p>
             <div class="snippet"><code><span>{"query":</span> <span>"timeline_warning",</span> <span>"limit":</span> <span>2}</span></code><button class="copy" type="button" aria-label="复制工具参数" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
             <p>默认不提供摘录。文件名和命中情况仍可能发给 AI 服务商。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#只读-mcp-服务">MCP 配置示例</a></p>
           </div>
@@ -156,7 +175,7 @@ order = <strong>sorted</strong>(frames, key=<b>lambda</b> x:
       <div class="start-grid">
         <div class="how">
           <h3>创建演示库</h3>
-          <p>解压后，在含 <code>bpr.py</code> 的目录中打开终端。使用 Python 3.11 或更新版本，必要时把命令中的 <code>python</code> 换成 <code>python3</code>。</p>
+          <p>解压源码包后，在含 <code>bpr.py</code> 的目录中打开终端。使用 Python 3.11 或更新版本，必要时把命令中的 <code>python</code> 换成 <code>python3</code>。</p>
           <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>--library</span> <span>../bpr-demo</span> <span>init</span> <span>--demo</span></code><button class="copy" type="button" aria-label="复制命令" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
           <p>这条命令只需执行一次。程序会在仓库外的新目录或空目录中创建五条虚构笔记，无需模型、账号或配置 Agent。</p>
           <div class="guide-links">
@@ -221,13 +240,13 @@ order = <strong>sorted</strong>(frames, key=<b>lambda</b> x:
     <div>
       <details>
         <summary>可以直接用已有的笔记吗？<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <p>可以。直接搜索指定文件夹和子目录，原来的编辑器照常用。无需导入、建索引或启动模型。解压后，在含 <code>bpr.py</code> 的目录里试着搜一下随附指南。</p>
+        <p>可以。在工作台直接编辑，或只读搜索指定文件夹和子目录，原来的编辑器照常用。无需导入、建索引或启动模型。解压源码包后，在含 <code>bpr.py</code> 的目录里试着搜一下随附指南。</p>
         <div class="snippet"><code><span>python</span> <span>-I</span> <span>-B</span> <span>bpr.py</span> <span>search</span> <span>skills/better-personal-rag/references</span> <span>timeline_warning</span></code><button class="copy" type="button" aria-label="复制命令" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.6"/></svg></button></div>
         <p>换成自己的目录和关键词，就能看到相对路径、行号和短摘录。只想看位置时，在 <code>search</code> 前加 <code>--brief</code>。查正式库里的决定和版本请用 <code>recall</code>。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#怎样使用已有笔记">使用已有笔记<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
       </details>
       <details>
         <summary>换电脑时需要带走什么？<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <p>停止预热并运行 <code>check</code>。复制整个个人库，包含笔记、证据、示例及 <code>vault.json</code>。运行环境留在各台电脑。到新电脑核对副本后，再按需重建索引、重新绑定 Skill。尚未实测物理移动硬盘和 NAS 文件锁。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#换电脑或移动硬盘">迁移说明<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+        <p>普通笔记保存并关窗后，连同子目录一起复制即可。使用正式知识库时，停止预热并运行 <code>check</code>。复制整个个人库，包含笔记、证据、示例及 <code>vault.json</code>。运行环境留在各台电脑。到新电脑核对副本后，再按需重建索引、重新绑定 Skill。尚未实测物理移动硬盘和 NAS 文件锁。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#换电脑或移动硬盘">迁移说明<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
       </details>
       <details>
         <summary>必须安装模型或常驻服务吗？<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -239,7 +258,7 @@ order = <strong>sorted</strong>(frames, key=<b>lambda</b> x:
       </details>
       <details>
         <summary>数据会离开本机吗？<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <p>网页只演示虚构记录，无统计脚本或上传入口。GitHub Pages 可能记录访问请求。图形窗口和 MCP 会在会话内缓存正式库记录，拔盘前请关闭窗口并停止 MCP 进程。即使关闭摘录，客户端也可能记录查询或把结果发给服务商。库本身不加密，请妥善保管。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#隐私与限制">隐私与限制<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
+        <p>网页只演示虚构记录，无统计脚本或上传入口。GitHub Pages 可能记录访问请求。工作台在选定目录保存明文笔记。只读窗口和 MCP 会在会话内缓存正式库记录，拔盘前请关闭窗口并停止 MCP 进程。即使关闭摘录，客户端也可能记录查询或把结果发给服务商。库本身不加密，请妥善保管。 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#隐私与限制">隐私与限制<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 18 6M7 6h11v11"/></svg></a></p>
       </details>
     </div>
   </section>

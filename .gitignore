@@ -13,6 +13,7 @@
 !/AGENTS.md
 !/Start-BPR.cmd
 !/Search-BPR.cmd
+!/Notes-BPR.cmd
 !/bpr.py
 !/skills/better-personal-rag/
 !/skills/better-personal-rag/SKILL.md
@@ -30,12 +31,17 @@
 !/skills/better-personal-rag/scripts/readonly.py
 !/skills/better-personal-rag/scripts/mcp_stdio.py
 !/skills/better-personal-rag/scripts/desktop.py
+!/skills/better-personal-rag/scripts/journal.py
+!/skills/better-personal-rag/scripts/workbench.py
 !/skills/better-personal-rag/scripts/launcher.py
 !/skills/better-personal-rag/scripts/ledger.py
 !/skills/better-personal-rag/scripts/retrieval.py
 !/skills/better-personal-rag/scripts/warm.py
 !/tests/
 !/tests/test_local.py
+!/tests/test_window.py
+!/tools/
+!/tools/build_windows.py
 !/bench/
 !/bench/results.json
 !/bench/corpus.py
@@ -61,3 +67,9 @@
 !/docs/zh/index.html
 !/docs/share-en.jpg
 !/docs/share-zh.jpg
+!/docs/notes-en.webp
+!/docs/notes-zh.webp
+!/docs/search-en.webp
+!/docs/search-zh.webp
+!/docs/move-en.webp
+!/docs/move-zh.webp

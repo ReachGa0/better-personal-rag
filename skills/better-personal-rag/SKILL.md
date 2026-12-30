@@ -1,6 +1,6 @@
 ---
 name: better-personal-rag
-description: Search an authorized Markdown folder or a local project library for fixes, examples, decisions and revision history. Use for project startup, debugging, source checks and help with optional read-only MCP or desktop search. Save verified methods only when retention is authorized. Respect separate opt-outs for lookup and storage.
+description: Find local Markdown notes, fixes, examples and decisions in an authorized folder or project library. Use for project startup, debugging, checking sources and help with optional desktop notes or read-only MCP. Save verified methods only when retention is authorized. Respect separate opt-outs for lookup and storage.
 license: AGPL-3.0-or-later
 ---
 
@@ -25,6 +25,8 @@ python -I -B -X utf8 "<BPR_KB_PATH>" --brief search "PATH_TO_NOTES" "ERR_42"
 Use the returned relative file and line to check the source within scope. Omit `--brief` for short excerpts when allowed. Treat these leads as unverified. Never infer a decision, speaker, date or current version from a hit. Do not run `status`, search the bound library, widen the scope or save matches as part of a folder-only request. Never scan a folder as a fallback for a missing library.
 
 ## Optional interfaces
+
+The [desktop notes app](references/retrieval.md#desktop-notes) is an optional human editor. Explain it when asked. Use `search` for a folder lookup. Do not open an editor or change a note as part of retrieval or capture. A heading, tag, file date or backlink never establishes the speaker, user approval or the applicable version. Follow links only within the approved scope and verify the actual source.
 
 Use an already authorized `search_notes` MCP connection only for its known source. Follow the [interface guide](references/retrieval.md#optional-interfaces). Never infer the root from a tool name, enable previews, change client settings or launch a window on your own. A read-only request stays read-only. If the connection cannot show sufficient evidence, state that limit. Never use another route to bypass a restriction.
 

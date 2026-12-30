@@ -12,3 +12,4 @@
 *.css text eol=lf
 *.js text eol=lf
 *.xml text eol=lf
+*.webp binary

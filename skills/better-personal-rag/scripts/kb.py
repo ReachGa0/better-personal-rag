@@ -16,7 +16,7 @@ from ledger import Excerpts, identifier, load, loads, need, plain, read, string,
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve()
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 
 def brief_row(row):
@@ -122,7 +122,9 @@ def parser(register=None):
     search.add_argument("terms", nargs="+", help="1–6 literals required across the path and text")
     search.add_argument("--limit", type=int, default=5, help="Maximum notes to return (1–50)")
     search.add_argument("--exact", action="store_true", help="Match case as typed")
-    gui = sub.add_parser("gui", help="Open the optional local search window (Tk)")
+    notes = sub.add_parser("notes", help="Write and find plain Markdown notes in a desktop window (Tk)")
+    notes.add_argument("folder", nargs="?", help="Plain notes folder, or choose one in the window")
+    gui = sub.add_parser("gui", help="Open the optional read-only search window (Tk)")
     gui.add_argument("folder", nargs="?", help="Notes folder, or use --library PATH before gui")
     mcp = sub.add_parser("mcp", allow_abbrev=False,
                          help="Read-only MCP search over stdio, one explicit root")
@@ -251,6 +253,14 @@ def main(o=None):
     if o is None:
         o = parser().parse_args()
     brief = vars(o).pop("brief")
+    if o.cmd == "notes":
+        need(o.library is None and o.home is None and not brief,
+             "Notes takes a plain folder only. Use gui to search a managed library.")
+        try:
+            from workbench import start
+        except ImportError:
+            raise ValueError("Notes needs Python with Tk. Offline search is still available.") from None
+        return start(o.folder)
     if o.cmd in ("mcp", "gui"):
         need(o.home is None and not brief, "These interfaces take no --home or --brief.")
         need(o.library is None or o.folder is None, "Choose a notes folder or --library PATH.")

@@ -235,7 +235,7 @@ class Window:
         self.render(msg, lines(result))
 
 
-def run(path=None, library=False):
+def run(path=None, library=False, *, workspace=None):
     try:
         import tkinter as tk
     except ImportError:
@@ -253,8 +253,8 @@ def run(path=None, library=False):
         win = LocalTk()
     except tk.TclError:
         raise ValueError(tr("A desktop with Tk is required.", "需要可用的桌面和 Tk。")) from None
-    app = Window(win)
-    if path is not None:
+    app = workspace(win, path) if workspace else Window(win)
+    if path is not None and not workspace:
         app.use(path, library)
     win.mainloop()
 
