@@ -1,9 +1,12 @@
 ---
 name: better-personal-rag
 description: Search a bound local Markdown library when starting or resuming project work, making technical choices, troubleshooting, or tracing a statement, decision, or revision. Before delivery, save new evidence-backed methods or examples only when retention is authorized. Skip routine conversation and unrelated writing. Respect separate opt-outs for retrieval and retention.
+license: AGPL-3.0-or-later
 ---
 
 # Better Personal RAG
+
+Requires Python 3.11+ and a local library. Copying the skill files alone leaves the library unbound. See the [setup guide](https://github.com/ReachGa0/better-personal-rag#connect-codex) for first use. Install or change the binding only on request.
 
 ## Boundaries
 
