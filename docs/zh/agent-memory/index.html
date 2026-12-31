@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
-  <title>本地 AI 助手记忆库、只读 MCP 与 Codex Skill | Better Personal RAG</title>
-  <meta name="description" content="多个 AI 助手通过只读 MCP 查询同一批 Markdown 笔记。用单独的正式库按日期、说话人查用户决定、Agent 建议与验证过的示例。">
+  <title>编程助手的本地长期记忆、跨项目经验与只读 MCP | Better Personal RAG</title>
+  <meta name="description" content="让编程助手在新会话里查找过去的修复方法，用本地 Markdown 保留代码、原文位置、用户决定与版本记录。离线试用 Python 示例，或用只读 MCP 连接多个助手。">
   <meta name="theme-color" content="#f6faff">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="本地 AI 助手记忆库、只读 MCP 与 Codex Skill | Better Personal RAG">
-  <meta property="og:description" content="多个 AI 助手通过只读 MCP 查询同一批 Markdown 笔记。用单独的正式库按日期、说话人查用户决定、Agent 建议与验证过的示例。">
+  <meta property="og:title" content="编程助手的本地长期记忆、跨项目经验与只读 MCP | Better Personal RAG">
+  <meta property="og:description" content="让编程助手在新会话里查找过去的修复方法，用本地 Markdown 保留代码、原文位置、用户决定与版本记录。离线试用 Python 示例，或用只读 MCP 连接多个助手。">
   <meta property="og:url" content="https://reachga0.github.io/better-personal-rag/zh/agent-memory/">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:site_name" content="Better Personal RAG">
@@ -29,7 +29,7 @@
   <link rel="alternate" hreflang="x-default" href="https://reachga0.github.io/better-personal-rag/agent-memory/">
   <link rel="icon" href="../../mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../site.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"本地 AI 助手记忆库、只读 MCP 与 Codex Skill","description":"多个 AI 助手通过只读 MCP 查询同一批 Markdown 笔记。用单独的正式库按日期、说话人查用户决定、Agent 建议与验证过的示例。","url":"https://reachga0.github.io/better-personal-rag/zh/agent-memory/","inLanguage":"zh-Hans","about":{"@type":"SoftwareApplication","name":"Better Personal RAG","softwareVersion":"1.3.1","url":"https://reachga0.github.io/better-personal-rag/"},"image":"https://reachga0.github.io/better-personal-rag/share-zh.jpg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"编程助手的本地长期记忆、跨项目经验与只读 MCP","description":"让编程助手在新会话里查找过去的修复方法，用本地 Markdown 保留代码、原文位置、用户决定与版本记录。离线试用 Python 示例，或用只读 MCP 连接多个助手。","url":"https://reachga0.github.io/better-personal-rag/zh/agent-memory/","inLanguage":"zh-Hans","about":{"@type":"SoftwareApplication","name":"Better Personal RAG","softwareVersion":"1.3.1","url":"https://reachga0.github.io/better-personal-rag/"},"image":"https://reachga0.github.io/better-personal-rag/share-zh.jpg"}</script>
 </head>
 <body class="reading" id="top">
 <a class="skip" href="#main">跳到正文</a>
@@ -52,49 +52,91 @@
     <div class="wrap hero">
       <div class="lead">
         <a class="topic" href="../">← 首页 &nbsp; / &nbsp; AI 助手记忆库</a>
-        <h1 id="headline">谁说的？<br>当时怎么定的？</h1>
-        <p>让不同助手查到同一批本地笔记。要跨项目复用经验，还可以把个人决定、助手建议和实测示例分开保存，按日期找回当时生效的版本。</p>
+        <h1 id="headline">这个错误，<br>上次怎么修的？</h1>
+        <p>换个项目，开个新会话，编程助手也能从同一个本地 Markdown 库找回过去的解法。对照代码和出处，再查当时谁做了决定。</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb">下载 MCPB</a>
-          <a class="button secondary" href="#connect">配置客户端</a>
+          <a class="button primary" href="#lookup">在本地试一次</a>
+          <a class="button secondary" href="#connect">接入 MCP</a>
         </div>
-        <div class="checks"><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1">v1.3.1 · 62 KiB · Python 3.11+ · 未签名 · 校验值</a></div>
+        <div class="checks package"><a href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb">下载 MCPB</a><span>62 KiB · Python 3.11+ · 未签名</span><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1">核对 v1.3.1 校验值</a></div>
       </div>
-      <div class="evidence">
-        <strong id="question">导出 CSV 时要加 BOM 吗？</strong>
-        <p>虚构示例 · 选择日期，查看当时的依据。</p>
-        <div class="pick" role="radiogroup" aria-labelledby="question">
-          <input type="radio" name="record" id="record-a" aria-describedby="proof-a"><label for="record-a">1 月 1 日</label>
-          <input type="radio" name="record" id="record-b" aria-describedby="proof-b" checked><label for="record-b">1 月 2 日</label>
-          <input type="radio" name="record" id="record-c" aria-describedby="proof-c"><label for="record-c">1 月 5 日</label>
-          <div class="answer a" id="proof-a"><b>Agent 建议</b><p>建议导出的 CSV 加上 UTF-8 BOM。</p><code>demo-proposal</code></div>
-          <div class="answer b" id="proof-b"><b>用户决定</b><p>同意这个建议，导出的 CSV 带上 BOM。</p><code>demo-v1</code></div>
-          <div class="answer c" id="proof-c"><b>用户修订</b><p>发给 API 的 CSV 改为不带 BOM。</p><code>demo-v2</code></div>
+      <div class="evidence lookup-demo">
+        <div class="demo-key"><span>演示库</span><code>demo-sort</code></div>
+        <strong id="fix-title">为什么 img_10 排在 img_2 前面？</strong>
+        <p>用 <code>numeric suffix</code> 查找，再核对保存的原文和示例。</p>
+        <div class="pick" role="radiogroup" aria-labelledby="fix-title">
+          <input type="radio" name="sample" id="sample-0" aria-describedby="view-0" checked><label for="sample-0">匹配</label>
+          <input type="radio" name="sample" id="sample-1" aria-describedby="view-1"><label for="sample-1">原文</label>
+          <input type="radio" name="sample" id="sample-2" aria-describedby="view-2"><label for="sample-2">代码</label>
+          <div class="answer" id="view-0">
+            <b>文件名中的序号</b>
+            <div class="file-order" aria-hidden="true"><s>img_10　img_2</s><span>→</span><span>img_2　img_10</span></div>
+            <p>把末尾的序号转成整数再比较，2 就排在 10 前面。</p>
+          </div>
+          <div class="answer" id="view-1">
+            <b>资料原文</b>
+            <p>按最后一个下划线后的整数排序。例子只接受含整数后缀、无扩展名的字符串。</p>
+            <code>demo-sort.txt · 原文摘录</code>
+          </div>
+          <div class="answer" id="view-2">
+            <b>demo-sort.py</b>
+            <pre><code>assert sorted(["img_10","img_2"], key=lambda s: int(s.rsplit("_",1)[1]))[0] == "img_2"</code></pre>
+            <p>这个断言只验证了两个没有扩展名的文件名。</p>
+          </div>
         </div>
-        <p>2025 年 · <a href="#history">在本地复现这次查询</a></p>
+        <p>以上内容来自随附教学示例。<a href="#history">按日期查一条决定</a>。</p>
       </div>
     </div>
   </section>
   <div class="wrap">
+    <section class="lesson" id="lookup">
+      <h2>在新会话里找回解法</h2>
+      <div>
+        <p>解压<a href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip">源码包</a>，在 <code>bpr.py</code> 所在目录用 Python 3.11+ 建立独立演示库。选一个新目录或空目录，只需初始化一次。无需安装依赖、下载模型或启动数据库。</p>
+        <pre><code>python -I -B bpr.py <span>--library</span> <span>../bpr-demo</span> init <span>--demo</span></code></pre>
+        <p>在同一目录打开新终端。先用短语找到记录，再根据编号读回原文和 Python 示例。</p>
+        <pre><code>python -I -B bpr.py <span>--library</span> <span>../bpr-demo</span> <span>--brief</span> recall <span>"numeric suffix"</span> <span>--mode</span> literal</code>
+<code>python -I -B bpr.py <span>--library</span> <span>../bpr-demo</span> show <span>demo-sort</span> <span>--evidence</span></code></pre>
+        <p><b>换成 <code>img_10.png</code> 还能用吗？</b> 示例会尝试把 <code>10.png</code> 转成整数，因而报错。复用前要核对适用范围。命令行只展示检索到的示例，不会自动运行。</p>
+      </div>
+    </section>
     <section class="lesson" id="connect">
       <h2>只连接一个目录</h2>
       <div>
+        <p>在 <a href="https://registry.modelcontextprotocol.io/?q=better-personal-rag">MCP 官方目录</a>搜索 <code>better-personal-rag</code>，保留连字符。对照 <a href="https://github.com/ReachGa0/better-personal-rag/blob/v1.3.1/server.json">server.json</a> 核验扩展包的 SHA-256。</p>
         <p><b>Claude Desktop 等支持 Python MCPB 的客户端</b>可以在核对校验值后，用“安装扩展”打开 <a href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb">MCPB 文件</a>。确认 PATH 中有 Python 3.11+。选一个独立的本地文件夹。普通 Markdown 不勾选“正式库”。可以在测试笔记里写下 <code>ERR_42</code>，让助手找出它在哪个文件的第几行。</p>
         <p><b>使用 Codex</b> 时，解压<a href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip">源码包</a>，在个人配置中加入下面这段，把两处路径改为绝对路径。必要时将命令改为 <code>python3</code>。其他 stdio 客户端可参考 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#只读-mcp-服务">JSON 配置</a>。</p>
         <pre><code>[mcp_servers.notes]
 command = "python"
 args = ["-I", "-B", "/path/bpr.py", "mcp", "/path/notes"]</code></pre>
-        <p>每个客户端选一种方式，分别授权。扩展只有 <code>search_notes</code> 这一个只读工具，只返回位置或记录元数据。文件名、查询词也可能发给云端模型，请把敏感资料放在目录外。移动前先断开客户端。</p>
+        <p>每个客户端分别授权。扩展包只有 <code>search_notes</code> 这一个只读工具，查普通笔记返回路径，命中正文时还会返回行号。查正式库则返回记录 ID 和元数据。请在本地核对原文。</p>
+        <p><b>助手也需要看摘录？</b> 手动配置 <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#只读-mcp-服务">stdio</a> 时可以加入 <code>--excerpts</code>，每条符合条件的结果最多返回 240 个字符。模型服务商可能收到查询词、文件名和你允许返回的正文摘录。请把敏感资料放在目录外，移动前先断开客户端。</p>
       </div>
     </section>
-    <section class="lesson" id="history">
-      <h2>查一条过去的决定</h2>
+    <section class="lesson history" id="history">
       <div>
-        <p>在解压后的源码目录运行第一行，建立独立演示库。选择演示库并勾选“正式库”。请助手用下面的 JSON 参数调用 <code>search_notes</code>。</p>
-        <pre><code>python -I -B bpr.py --library ../bpr-demo init --demo
-
-{"query":"CSV","speaker":"user","as_of":"2025-01-03"}</code></pre>
-        <p>会找到 <code>demo-v1</code>。去掉日期再查，会得到 <code>demo-v2</code>。按东八区当日结束时计算。日期和说话人筛选只适用于正式库，普通目录按字面查找。复用决定之前，请在本地<a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#只用-python-试一次">核对原始证据</a>。</p>
+        <h2>谁同意的？当时怎么定的？</h2>
+        <p>连接<a href="#lookup">前面建好的演示库</a>。用扩展包时，选中演示库目录并勾选“正式库”。用 Codex 时，替换上方配置里的 <code>args</code> 一行，两处路径都改成绝对路径。</p>
+        <pre><code>args = ["-I", "-B", "/path/bpr.py", "--library", "/path/bpr-demo", "mcp"]</code></pre>
+        <p>重启客户端，让助手用下面的 JSON 参数调用 <code>search_notes</code>。</p>
+        <pre><code>{"query":"CSV","speaker":"user","as_of":"2025-01-03"}</code></pre>
+        <p>这次会找到 <code>demo-v1</code>。去掉日期会得到 <code>demo-v2</code>。按东八区当日结束时计算。只有正式库支持这些筛选。</p>
+      </div>
+      <div class="evidence">
+        <strong id="question">导出 CSV 时要加 BOM 吗？</strong>
+        <p>选择 2025 年的日期，查看虚构对话的中文译文。</p>
+        <div class="pick" role="radiogroup" aria-labelledby="question">
+          <input type="radio" name="record" id="record-a" aria-describedby="proof-a"><label for="record-a">1 月 1 日</label>
+          <input type="radio" name="record" id="record-b" aria-describedby="proof-b" checked><label for="record-b">1 月 2 日</label>
+          <input type="radio" name="record" id="record-c" aria-describedby="proof-c"><label for="record-c">1 月 5 日</label>
+          <div class="answer a" id="proof-a"><b>Agent 建议</b><p>我建议导出带 UTF-8 BOM 的 CSV。</p><code>demo-proposal</code></div>
+          <div class="answer b" id="proof-b"><b>用户决定</b><p>我同意导出带 UTF-8 BOM 的 CSV。</p><code>demo-v1</code></div>
+          <div class="answer c" id="proof-c"><b>用户修订</b><p>给 API 客户端导出不带 BOM 的 CSV。</p><code>demo-v2</code></div>
+          <p>在源码目录执行所选日期对应的命令，用 <code>speaker</code> 和 <code>body</code> 核对说话人和英文原话。</p>
+          <pre class="a"><code>python <span>-I</span> <span>-B</span> bpr.py <span>--library</span> ../bpr-demo show <span>demo-proposal</span> <span>--evidence</span></code></pre>
+          <pre class="b"><code>python <span>-I</span> <span>-B</span> bpr.py <span>--library</span> ../bpr-demo show <span>demo-v1</span> <span>--evidence</span></code></pre>
+          <pre class="c"><code>python <span>-I</span> <span>-B</span> bpr.py <span>--library</span> ../bpr-demo show <span>demo-v2</span> <span>--evidence</span></code></pre>
+        </div>
       </div>
     </section>
     <section class="lesson" id="capture">
@@ -102,7 +144,8 @@ args = ["-I", "-B", "/path/bpr.py", "mcp", "/path/notes"]</code></pre>
       <div>
         <p>MCP 只能查。写入有单独的流程，可以用 Python 3.11+ 在源码目录试一次。</p>
         <pre><code>python -I -B examples/capture.py</code></pre>
-        <p>示例验证如何让第 2 帧排在第 10 帧之前，再把代码和测试输出存入临时库并读回。作者标为 Agent。希望项目收尾时也这样做，可以先查阅<a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#接入-codex">可选 Codex Skill</a>，明确授权范围。程序不会在后台录制对话。</p>
+        <p>示例把第 2 帧排在第 10 帧之前，将代码和测试输出存入临时库，再读回核对。看到 <code>saved_local</code> 和 <code>speaker: Agent</code>，就能确认保存的是助手归纳。退出时临时库会被删除。</p>
+        <p>要把经验留到下一次，请给<a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#接入-codex">可选的 Codex Skill</a> 指定单独的正式库和授权范围。其他助手获准后，也可以通过<a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.zh-CN.md#检索与扩展">命令行</a>先 <code>preview</code> 再 <code>save</code>。收尾时只保留可复用的步骤、最小示例和测试证据。用户决定需要另外的确认依据。程序不会在后台录制对话。</p>
       </div>
     </section>
   </div>

@@ -2,15 +2,18 @@
 
 [![离线测试](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml/badge.svg?branch=main)](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml)  **[项目官网](https://reachga0.github.io/better-personal-rag/zh/)** · [交互演示](https://reachga0.github.io/better-personal-rag/zh/#demo) · [按日期试查决定](https://reachga0.github.io/better-personal-rag/zh/#start)
 
-**轻量级个人知识库，用 Markdown 写笔记、整理资料、离线全文搜索。** 可以从空文件夹开始，也可以直接打开已有笔记。换电脑时把文件夹复制过去就行。无需账号、导入、数据库服务或大模型。
+**轻量级个人知识库，用本地 Markdown 写笔记、整理资料、离线全文搜索。** 可以从空文件夹开始，也可以直接打开已有笔记。换电脑时复制整个笔记文件夹即可。无需导入、注册账号、部署数据库服务或下载大模型。
 
-**[下载 Windows x64 便携版](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip)** · [Windows、macOS、Linux 源码包](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip) · [English](README.md) · [版本说明与校验值](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1)
+**[下载 Windows x64 便携版 · 10.9 MiB ZIP](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip)** · [Windows、macOS、Linux 源码包](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip) · [English](README.md) · [版本说明与校验值](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1)
 
 | 使用场景 | 可以先试什么 |
 | --- | --- |
-| [个人知识库](https://reachga0.github.io/better-personal-rag/zh/notes/) | 打开已有笔记，写下今天的收获，按标签筛选，搜索后跳到原文。 |
-| [便携 Markdown Wiki](https://reachga0.github.io/better-personal-rag/zh/wiki/) | 用 `[[链接]]` 连接普通文件。复制整个文件夹，在另一台电脑上打开，沿反向链接找到原文。 |
-| [AI 助手长期记忆](https://reachga0.github.io/better-personal-rag/zh/agent-memory/) | 多个助手通过[只读 MCP](#可选-mcp-扩展包)查同一份笔记。获准后，[Codex Skill](#接入-codex) 可以把验证过的修复方法存入独立正式库，供其他项目复用。 |
+| [个人知识库](https://reachga0.github.io/better-personal-rag/zh/notes/) | 在“今日笔记”里记会议要点，按标签筛选，搜索后跳到原文。习惯用别的编辑器？可搭配[只读搜索](#图形搜索)。 |
+| [便携 Markdown Wiki](https://reachga0.github.io/better-personal-rag/zh/wiki/) | 用 `[[链接]]` 连接普通文件。保存后复制整个笔记文件夹，在另一台电脑上沿反向链接找到原文。 |
+| [多个 AI 助手共用笔记](#可选-mcp-扩展包) | 通过只读 MCP 查同一个文件夹。扩展包返回路径，命中正文时还会返回行号。需要简短摘录时，可用[手动配置](#只读-mcp-服务)。 |
+| [编程助手跨项目记忆](#编程助手跨项目记忆) | 获准后，可用 [Codex Skill](#接入-codex) 或[命令行](#试一次入库)保存验证过的修复方法。新会话也能找回解法，[核对原文和代码](https://reachga0.github.io/better-personal-rag/zh/agent-memory/)。 |
+
+[Windows 11 桌面实测](#需要装多少东西)中，工作台从源码启动，加载 4,096 篇合成笔记（每篇 496 字节）时占用约 **61 MiB 内存**。首批 12 篇约 0.17 秒可见，全部读完约 15 秒。
 
 ![笔记工作台，左侧用文件夹和标签分类，中间是最近编辑的笔记，右侧可以写 Markdown、跳转引用和查看反向链接](docs/notes-zh.webp)
 
@@ -24,16 +27,14 @@
 
 1. **打开笔记文件夹。** 选一个独立于程序的私人目录，点“新建笔记”。第一行写 `# 读书清单`，下一行写 `找一本讲地图的书 #阅读`。按 Ctrl+S 保存，文件夹里就有了 `读书清单.md`。
 2. **把内容串起来。** 另一篇笔记里写 `[[读书清单]]`。保存后可以点击跳转，原文下方也会出现反向链接。重名时用相对文件名，例如 `[[读书/地图.md]]`。
-3. **找回原文。** Ctrl+K 快速筛选标题、路径和 `#阅读` 这样的标签，按回车搜索已保存的全文。点结果跳转到命中行，最多显示 50 篇。Ctrl+N 新建，在其他编辑器改过后按 F5 刷新。Mac 上用 Command 替代 Ctrl。
+3. **找回原文。** Ctrl+K 快速筛选标题、路径和 `#阅读` 这样的标签，按回车搜索已保存的全文。点结果跳转到命中行。面板最多显示 50 篇，满了可用更具体的词缩小范围。Ctrl+N 新建，在其他编辑器改过后按 F5 刷新。Mac 上用 Command 替代 Ctrl。
 
 首行用作标题。修改标题不会改动已有文件名。“今日笔记”按本机日期打开 `YYYY-MM-DD.md`。工作台读取单篇不超过 2 MiB 的 UTF-8 `.md` 和 `.markdown`，跳过隐藏文件、链接、正式库、部分敏感文件名、受限标记和疑似凭据。笔记以明文保存，请自行备份。草稿只在窗口内，保存前会检查外部修改，有冲突时可另存一份。
 
 ## 让 AI 助手查用同一批资料
 
-- **查已有笔记。** 运行 [`python -I -B bpr.py search "../notes" "ERR_42"`](#怎样使用已有笔记)，或通过[本机 MCP](#只读-mcp-服务)给助手只读权限。检索范围限定在指定目录，MCP 默认不返回摘录。
-- **跨项目复用已验证的经验。** 获准后，[Codex Skill](skills/better-personal-rag/SKILL.md) 可以把方法、证据和示例收进**独立的正式库**。以后能查明谁提出建议、用户是否采纳、当时哪一版生效。笔记工作台无法修改正式库。
-
-**“这个问题上次怎么解决的？”** 项目 A 导出图片时，第 10 帧排在第 2 帧前面。项目 B 又遇到同样的问题。可以[运行随附示例](#试一次入库)，保存验证过的方法，再调出代码和测试结果。记录会注明这是 Agent 的归纳。要认定用户已经采纳，还需要独立的确认依据。程序不会在后台录制对话。
+- **查已有笔记。** 运行 [`python -I -B bpr.py --brief search "../notes" "ERR_42"`](#怎样使用已有笔记)，或通过[本机 MCP](#只读-mcp-服务)给每个客户端单独授权。按位置在本地打开原文。手动配置 stdio 时可加入 `--excerpts`，每条符合条件的结果最多返回 240 个字符。模型服务商可能收到查询词、文件名和你允许返回的正文摘录。
+- **让编程助手保留长期记忆。** 获准后，可以把修复方法、最小示例和测试证据存入**独立的正式库**。其他获准的助手可通过[命令行](#检索与扩展)用 `recall` 和 `show` 查阅，也可先 `preview` 再 `save` 保存自己的发现。复用前先核对说话人和版本。自动入库只创建助手归纳，用户决定需要单独的确认依据。程序不会在后台录制对话。
 
 ### 可选语义引擎的检索成绩
 
@@ -70,6 +71,21 @@ python -I -B bpr.py --library ../bpr-demo show demo-utf8 --evidence
 最后一条命令展示 UTF-8 读取示例和来源，不会执行代码。
 
 > 正式使用时，请另建空库。程序、个人资料和本机运行环境分开放置。下文的示例目录都可以换成自己的路径。
+
+### 编程助手跨项目记忆
+
+**第 10 帧怎么又排在第 2 帧前面了？** 在源码目录打开一个新终端，沿用上面的演示库。即使没有之前的聊天记录，也没有常驻服务，仍然可以找回过去的解法。
+
+```sh
+python -I -B bpr.py --library ../bpr-demo --brief recall "numeric suffix" --mode literal
+python -I -B bpr.py --library ../bpr-demo show demo-sort --evidence
+```
+
+第一条命令会找到 `demo-sort`，第二条显示原文和 Python 示例。示例能处理 `img_10`，但用在带扩展名的 `img_10.png` 上会报错。复用前先核对输入格式。演示记录的说话人标为“资料”。也可以[另做一次入库实验](#试一次入库)，看看助手如何保存并读回经过测试的修复方法。
+
+在已授权访问正式库的新会话里，可以直接这样问编程助手。
+
+> 查一下以前怎么修过这个错误，给我看原文位置和测试时的版本。把用户决定和助手建议分开。如果当时的例子不适用，先说明原因，再考虑改代码。
 
 ## 怎样使用已有笔记
 
@@ -119,6 +135,8 @@ python -I -B bpr.py --library ../bpr-demo gui
 
 **[下载 MCPB](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb)** · [核对 SHA-256](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1) · [客户端配置与示例](https://reachga0.github.io/better-personal-rag/zh/agent-memory/)
 
+在 [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=better-personal-rag)中搜索 `better-personal-rag`，保留连字符。可以对照 [v1.3.1 server.json](https://github.com/ReachGa0/better-personal-rag/blob/v1.3.1/server.json) 核验发布者和扩展包的 SHA-256。
+
 这是单独下载的未签名扩展包，约 62 KiB，适用于支持 Python MCP 扩展的客户端。客户端需要在 PATH 中找到 Python 3.11+，Windows 使用 `python`，其他平台使用 `python3`。Windows 便携笔记程序可独立运行。扩展无需额外的 pip 包、模型、API 密钥或监听端口。
 
 1. 核对校验值后，在客户端的“安装扩展”入口选择文件。[Claude Desktop 安装说明](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)。不支持 MCPB 的客户端可用下方的 [stdio 配置](#只读-mcp-服务)。
@@ -156,7 +174,7 @@ args = ["-I", "-B", "/absolute/path/bpr.py", "mcp", "/absolute/path/notes"]
 
 | 调用唯一的工具 `search_notes` | 预期结果 |
 | --- | --- |
-| 文件夹 · `{"query":"ERR_42","limit":3}` | 相对路径、行号和统计。命中内容未经核验。 |
+| 文件夹 · `{"query":"ERR_42","limit":3}` | 相对路径、行号和统计。只命中路径时行号为 `null`。命中内容未经核验。 |
 | 正式库 · `{"query":"CSV","speaker":"user","as_of":"2025-01-03"}` | 记录 ID、角色、类型、日期和版本。演示库会返回 `demo-v1`，去掉日期可查看当前版本。 |
 
 只读搜索窗口与 MCP 每次搜索一个原词或短语，限 1 至 180 个字符，都不加载语义模型。MCP 默认最多返回 5 条，可设为 1 至 10 条。窗口最多显示 10 条。正式库覆盖所有记录类型，可选 `speaker`（`user`、`agent`、`source`、`other`、`unknown`）和 `as_of`（按 UTC+08:00 当天结束时计算）。需要原始依据时，在授权范围内使用[命令行](#检索与扩展)。
@@ -232,6 +250,8 @@ Windows 上的 Python 3.11、3.12、3.14 分别通过了 [101 项离线测试](t
 | **Agent 自动复用** | 可选的 Codex Skill 和一小段带标记的配置 | 两种检索模式都能用。接入的 Agent 有自己的费用和数据处理方式。 |
 
 **桌面工作台实测。** 在 Windows 11 上用 Python 3.14.4 运行源码。每轮新建 4,096 篇本地合成笔记，每篇 496 字节。打开目录后，首批 12 篇约 0.17 秒可见，全部读完约 15 秒。随后在窗口中分别检索 9 个不同的编号。最终两轮的全文查找中位数为 **578 和 654 毫秒**，进程工作集约 61 MiB。刷新并重新查找用了 1.58 和 1.96 秒。文件大小、磁盘和系统缓存都会影响耗时，移动硬盘和 NAS 可能更慢。
+
+**笔记长一点会怎样？** 另做两轮隐藏窗口测试，每轮生成 4,096 篇 Markdown 笔记，每篇 4 KiB，最后一行有唯一编号。两轮读完整个文件夹分别用了 17.7 和 19.0 秒。每轮查 9 个编号，全文查找中位数分别为 1.50 和 1.42 秒。18 次都找到了对应文件。这组数据只反映合成笔记上的原词检索。
 
 **Windows 11 上的只读 MCPB 实测。** 用 Python 3.14.4 运行 v1.3.1 扩展包内的服务，每个会话从 `INV-00001` 开始，依次查 9 个不同的库存编号。计时覆盖握手后每次 stdio 的请求和响应，不含 AI 作答。
 

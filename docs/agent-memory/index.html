@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
-  <title>Local AI agent memory for Markdown notes, MCP and Codex | Better Personal RAG</title>
-  <meta name="description" content="Share one notes folder with AI assistants through a read-only MCP server. Keep dated user decisions, agent suggestions and verified code in a separate library.">
+  <title>Local memory for coding agents with Markdown, MCP and Codex | Better Personal RAG</title>
+  <meta name="description" content="Find past fixes across projects. Check code, sources and decision history in a local Markdown library. Try the offline Python demo or connect read-only MCP.">
   <meta name="theme-color" content="#f6faff">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Local AI agent memory for Markdown notes, MCP and Codex | Better Personal RAG">
-  <meta property="og:description" content="Share one notes folder with AI assistants through a read-only MCP server. Keep dated user decisions, agent suggestions and verified code in a separate library.">
+  <meta property="og:title" content="Local memory for coding agents with Markdown, MCP and Codex | Better Personal RAG">
+  <meta property="og:description" content="Find past fixes across projects. Check code, sources and decision history in a local Markdown library. Try the offline Python demo or connect read-only MCP.">
   <meta property="og:url" content="https://reachga0.github.io/better-personal-rag/agent-memory/">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Better Personal RAG">
@@ -29,7 +29,7 @@
   <link rel="alternate" hreflang="x-default" href="https://reachga0.github.io/better-personal-rag/agent-memory/">
   <link rel="icon" href="../mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../site.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Local AI agent memory for Markdown notes, MCP and Codex","description":"Share one notes folder with AI assistants through a read-only MCP server. Keep dated user decisions, agent suggestions and verified code in a separate library.","url":"https://reachga0.github.io/better-personal-rag/agent-memory/","inLanguage":"en","about":{"@type":"SoftwareApplication","name":"Better Personal RAG","softwareVersion":"1.3.1","url":"https://reachga0.github.io/better-personal-rag/"},"image":"https://reachga0.github.io/better-personal-rag/share-en.jpg"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Local memory for coding agents with Markdown, MCP and Codex","description":"Find past fixes across projects. Check code, sources and decision history in a local Markdown library. Try the offline Python demo or connect read-only MCP.","url":"https://reachga0.github.io/better-personal-rag/agent-memory/","inLanguage":"en","about":{"@type":"SoftwareApplication","name":"Better Personal RAG","softwareVersion":"1.3.1","url":"https://reachga0.github.io/better-personal-rag/"},"image":"https://reachga0.github.io/better-personal-rag/share-en.jpg"}</script>
 </head>
 <body class="reading" id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -52,49 +52,91 @@
     <div class="wrap hero">
       <div class="lead">
         <a class="topic" href="../">← Home &nbsp; / &nbsp; AI agent memory</a>
-        <h1 id="headline">Who decided that, and when?</h1>
-        <p>Let assistants find the same local notes. For long-term project memory, keep decisions, suggestions and working examples separate. Check which version applied on a given day.</p>
+        <h1 id="headline">How did we fix this last time?</h1>
+        <p>Open a new session with the same local Markdown library. Your coding assistant can find past fixes across projects. Check the original code and the decision that applied at the time.</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb">Get MCPB</a>
-          <a class="button secondary" href="#connect">Client setup</a>
+          <a class="button primary" href="#lookup">Try the local demo</a>
+          <a class="button secondary" href="#connect">Connect MCP</a>
         </div>
-        <div class="checks"><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1">v1.3.1 · 62 KiB · Python 3.11+ · Unsigned · SHA-256</a></div>
+        <div class="checks package"><a href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb">Download MCPB</a><span>62 KiB · Python 3.11+ · Unsigned</span><a href="https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1">Verify v1.3.1</a></div>
       </div>
-      <div class="evidence">
-        <strong id="question">Should the CSV include a BOM?</strong>
-        <p>Fictional example · Pick a date to check the evidence.</p>
-        <div class="pick" role="radiogroup" aria-labelledby="question">
-          <input type="radio" name="record" id="record-a" aria-describedby="proof-a"><label for="record-a">Jan 1</label>
-          <input type="radio" name="record" id="record-b" aria-describedby="proof-b" checked><label for="record-b">Jan 2</label>
-          <input type="radio" name="record" id="record-c" aria-describedby="proof-c"><label for="record-c">Jan 5</label>
-          <div class="answer a" id="proof-a"><b>Agent proposal</b><p>I suggest exporting CSV with a UTF-8 BOM.</p><code>demo-proposal</code></div>
-          <div class="answer b" id="proof-b"><b>User decision</b><p>Approved. Add a BOM to the CSV export.</p><code>demo-v1</code></div>
-          <div class="answer c" id="proof-c"><b>User revision</b><p>Omit the BOM for CSV files sent to the API.</p><code>demo-v2</code></div>
+      <div class="evidence lookup-demo">
+        <div class="demo-key"><span>Demo library</span><code>demo-sort</code></div>
+        <strong id="fix-title">Why does img_10 come before img_2?</strong>
+        <p>Look up <code>numeric suffix</code> and inspect the saved evidence.</p>
+        <div class="pick" role="radiogroup" aria-labelledby="fix-title">
+          <input type="radio" name="sample" id="sample-0" aria-describedby="view-0" checked><label for="sample-0">Match</label>
+          <input type="radio" name="sample" id="sample-1" aria-describedby="view-1"><label for="sample-1">Source</label>
+          <input type="radio" name="sample" id="sample-2" aria-describedby="view-2"><label for="sample-2">Code</label>
+          <div class="answer" id="view-0">
+            <b>Sort numbered files by suffix</b>
+            <div class="file-order" aria-hidden="true"><s>img_10　img_2</s><span>→</span><span>img_2　img_10</span></div>
+            <p>Compare the final number as an integer. That puts 2 before 10.</p>
+          </div>
+          <div class="answer" id="view-1">
+            <b>Source note</b>
+            <p>“Sort file names by the final numeric suffix so frame 2 appears before frame 10 during export.”</p>
+            <code>demo-sort.txt · line 1</code>
+          </div>
+          <div class="answer" id="view-2">
+            <b>demo-sort.py</b>
+            <pre><code>assert sorted(["img_10","img_2"], key=lambda s: int(s.rsplit("_",1)[1]))[0] == "img_2"</code></pre>
+            <p>This check covers two extensionless names.</p>
+          </div>
         </div>
-        <p>2025 · <a href="#history">Run this lookup locally</a></p>
+        <p>Illustration from the bundled example. <a href="#history">Check a dated decision</a>.</p>
       </div>
     </div>
   </section>
   <div class="wrap">
+    <section class="lesson" id="lookup">
+      <h2>Retrieve a fix in a new session</h2>
+      <div>
+        <p>Extract the <a href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip">source ZIP</a>. In the folder with <code>bpr.py</code>, use Python 3.11+ to create a separate demo library once. Choose a new or empty folder. No extra packages, model or database service required.</p>
+        <pre><code>python -I -B bpr.py <span>--library</span> <span>../bpr-demo</span> init <span>--demo</span></code></pre>
+        <p>Open a new terminal in the same folder. Find a record by a phrase, then read its source and Python attachment.</p>
+        <pre><code>python -I -B bpr.py <span>--library</span> <span>../bpr-demo</span> <span>--brief</span> recall <span>"numeric suffix"</span> <span>--mode</span> literal</code>
+<code>python -I -B bpr.py <span>--library</span> <span>../bpr-demo</span> show <span>demo-sort</span> <span>--evidence</span></code></pre>
+        <p><b>Would this work for <code>img_10.png</code>?</b> The saved code tries to convert <code>10.png</code> to an integer and fails. Check assumptions before reusing a fix. The CLI displays retrieved examples without running them.</p>
+      </div>
+    </section>
     <section class="lesson" id="connect">
       <h2>Connect one folder</h2>
       <div>
+        <p>Find <a href="https://registry.modelcontextprotocol.io/?q=better-personal-rag">Better Personal RAG in the MCP Registry</a> with the exact search <code>better-personal-rag</code>. Verify the package hash against <a href="https://github.com/ReachGa0/better-personal-rag/blob/v1.3.1/server.json">server.json</a>.</p>
         <p><b>For Claude Desktop and other Python MCPB clients</b>, verify the checksum and use Install Extension to select the <a href="https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb">MCPB file</a>. It needs Python 3.11+ on PATH. Pick a dedicated local folder. Leave <b>Managed library</b> off for ordinary Markdown. Use a test file with <code>ERR_42</code> and ask which file and line contain it.</p>
         <p><b>For Codex</b>, extract the <a href="https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip">source ZIP</a>. Replace both paths below with absolute paths in your private client settings. Use <code>python3</code> where needed. For other stdio clients, see <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#read-only-mcp-server">JSON configuration</a>.</p>
         <pre><code>[mcp_servers.notes]
 command = "python"
 args = ["-I", "-B", "/path/bpr.py", "mcp", "/path/notes"]</code></pre>
-        <p>Choose one connection per client. Authorize each one separately. The extension exposes only <code>search_notes</code>. It returns locations or record metadata. Even filenames and search terms may reach a cloud model. Keep secrets out. Disconnect in the client before moving the folder.</p>
+        <p>Authorize each client separately. The bundle exposes one read-only tool, <code>search_notes</code>. It returns paths for ordinary notes, with line numbers for text matches. A managed library returns record IDs and metadata. Read the text locally.</p>
+        <p><b>Need a snippet?</b> With a manual <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#read-only-mcp-server">stdio setup</a>, you can add <code>--excerpts</code> to return up to 240 characters per eligible match. Your model provider may receive filenames, queries and any excerpts you enable. Keep sensitive files outside the folder. Disconnect before moving it.</p>
       </div>
     </section>
-    <section class="lesson" id="history">
-      <h2>Ask about a past decision</h2>
+    <section class="lesson history" id="history">
       <div>
-        <p>From the extracted source, create a separate demo library. Select it with <b>Managed library</b> on. Ask the assistant to call <code>search_notes</code> with the JSON as arguments.</p>
-        <pre><code>python -I -B bpr.py --library ../bpr-demo init --demo
-
-{"query":"CSV","speaker":"user","as_of":"2025-01-03"}</code></pre>
-        <p>Expect <code>demo-v1</code>. Leave out the date for <code>demo-v2</code>. Dates end at UTC+08:00. These filters require a managed library. An ordinary folder only supports literal search. Check the <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#try-it-with-just-python">original evidence locally</a> before reusing a decision.</p>
+        <h2>Who approved it, and when?</h2>
+        <p>Connect the <a href="#lookup">demo library</a>. In the bundle, select its folder and enable <b>Managed library</b>. In Codex, replace the <code>args</code> line above with this one, using absolute paths.</p>
+        <pre><code>args = ["-I", "-B", "/path/bpr.py", "--library", "/path/bpr-demo", "mcp"]</code></pre>
+        <p>Restart the client. Ask your assistant to pass this JSON to <code>search_notes</code>.</p>
+        <pre><code>{"query":"CSV","speaker":"user","as_of":"2025-01-03"}</code></pre>
+        <p>You get <code>demo-v1</code>. Omit the date for <code>demo-v2</code>. Dates include the full day in UTC+08:00. Only a managed library supports these filters.</p>
+      </div>
+      <div class="evidence">
+        <strong id="question">Should the CSV include a BOM?</strong>
+        <p>Pick a date in 2025 to see the fictional record.</p>
+        <div class="pick" role="radiogroup" aria-labelledby="question">
+          <input type="radio" name="record" id="record-a" aria-describedby="proof-a"><label for="record-a">Jan 1</label>
+          <input type="radio" name="record" id="record-b" aria-describedby="proof-b" checked><label for="record-b">Jan 2</label>
+          <input type="radio" name="record" id="record-c" aria-describedby="proof-c"><label for="record-c">Jan 5</label>
+          <div class="answer a" id="proof-a"><b>Agent proposal</b><p>I suggest exporting CSV with a UTF-8 BOM.</p><code>demo-proposal</code></div>
+          <div class="answer b" id="proof-b"><b>User decision</b><p>I approve exporting CSV with a UTF-8 BOM.</p><code>demo-v1</code></div>
+          <div class="answer c" id="proof-c"><b>User revision</b><p>Export CSV without a BOM for the API client.</p><code>demo-v2</code></div>
+          <p>In the source folder, run this command for the selected date. Check <code>speaker</code> and the exact wording in <code>body</code>.</p>
+          <pre class="a"><code>python <span>-I</span> <span>-B</span> bpr.py <span>--library</span> ../bpr-demo show <span>demo-proposal</span> <span>--evidence</span></code></pre>
+          <pre class="b"><code>python <span>-I</span> <span>-B</span> bpr.py <span>--library</span> ../bpr-demo show <span>demo-v1</span> <span>--evidence</span></code></pre>
+          <pre class="c"><code>python <span>-I</span> <span>-B</span> bpr.py <span>--library</span> ../bpr-demo show <span>demo-v2</span> <span>--evidence</span></code></pre>
+        </div>
       </div>
     </section>
     <section class="lesson" id="capture">
@@ -102,7 +144,8 @@ args = ["-I", "-B", "/path/bpr.py", "mcp", "/path/notes"]</code></pre>
       <div>
         <p>MCP can look up records. Saving is a separate action. Try the self-contained example in the source ZIP with Python 3.11+.</p>
         <pre><code>python -I -B examples/capture.py</code></pre>
-        <p>It tests how to sort frame 2 before frame 10, then saves and retrieves the code and output in a temporary library. The record credits the agent. To repeat this workflow at project handoff, review the <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#connect-codex">optional Codex Skill</a> and authorize the scope first. Nothing records conversations in the background.</p>
+        <p>The example sorts frame 2 before frame 10, saves the code and test output in a temporary library, then reads them back. Look for <code>saved_local</code> and <code>speaker: Agent</code>. The example removes its library on exit.</p>
+        <p>For persistent memory, give the <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#connect-codex">optional Codex skill</a> a separate library and set the scope it may use. Other agents with permission can use the <a href="https://github.com/ReachGa0/better-personal-rag/blob/main/README.md#search-and-extend">command line</a> to <code>preview</code> and <code>save</code>. Keep only reusable steps, a minimal example and test evidence. User decisions need separate confirmation. There is no background chat recorder.</p>
       </div>
     </section>
   </div>

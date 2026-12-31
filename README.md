@@ -2,15 +2,18 @@
 
 [![Offline tests](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml/badge.svg?branch=main)](https://github.com/ReachGa0/better-personal-rag/actions/workflows/offline.yml)  **[Website](https://reachga0.github.io/better-personal-rag/)** · [Interactive demo](https://reachga0.github.io/better-personal-rag/#demo) · [Try the decision timeline](https://reachga0.github.io/better-personal-rag/#start)
 
-**A lightweight personal knowledge base for writing, organizing and searching local Markdown notes.** Start with an empty folder or open the one you already use. Take it to another computer by copying the files. Works offline without an account, a database server, a model or an import step.
+**A lightweight personal knowledge base for writing and searching local Markdown notes.** Start with an empty folder or open your existing notes. Full-text search works offline. Move your wiki by copying the folder. No import, account, model or database server required.
 
-**[Download for Windows x64](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip)** · [Source ZIP for Windows, macOS and Linux](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip) · [简体中文](README.zh-CN.md) · [Release & checksum](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1)
+**[Download for Windows x64 · 10.9 MiB ZIP](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1-windows-x64.zip)** · [Source ZIP for Windows, macOS and Linux](https://github.com/ReachGa0/better-personal-rag/archive/refs/tags/v1.3.1.zip) · [简体中文](README.zh-CN.md) · [Release & checksum](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1)
 
 | Start here | What happens |
 | --- | --- |
-| [Personal knowledge base](https://reachga0.github.io/better-personal-rag/notes/) | Open existing files. Write a daily note, filter by tag and jump to the matching line. |
-| [Portable Markdown wiki](https://reachga0.github.io/better-personal-rag/wiki/) | Connect plain files with `[[links]]`. Copy the whole folder, open it elsewhere and follow a backlink. |
-| [AI agent memory](https://reachga0.github.io/better-personal-rag/agent-memory/) | Let multiple assistants search the same notes via [read-only MCP](#optional-mcp-bundle). The [Codex skill](#connect-codex) can keep verified fixes across projects in a separate library with permission. |
+| [Personal knowledge base](https://reachga0.github.io/better-personal-rag/notes/) | Take meeting notes in **Today**, filter by tag and jump to a match. Already have an editor? Use [read-only search](#desktop-search). |
+| [Portable Markdown wiki](https://reachga0.github.io/better-personal-rag/wiki/) | Connect files with `[[links]]`. Save your notes, copy the folder to another computer and follow a backlink. |
+| [Shared notes for AI assistants](#optional-mcp-bundle) | Search one folder from multiple clients via read-only MCP. The bundle returns paths and line numbers for text matches. For short excerpts, use [manual setup](#read-only-mcp-server). |
+| [Cross-project memory for coding agents](#cross-project-memory-for-coding-agents) | With permission, save verified fixes via the [Codex skill](#connect-codex) or [command line](#save-a-finding). In a new session, find a past solution and [check the source and code](https://reachga0.github.io/better-personal-rag/agent-memory/). |
+
+[In a Windows 11 test](#choose-how-much-to-install), the editor running from source used about **61 MiB of memory** with 4,096 generated notes of 496 bytes each. The first 12 appeared in about 0.17 s. Loading the entire folder took about 15 s.
 
 ![The notes window with folders and tags on the left, recent notes in the middle and a Markdown page with two backlinks on the right](docs/notes-en.webp)
 
@@ -24,16 +27,14 @@
 
 1. **Open a notes folder.** Use a private folder separate from the app. Choose **New note**. Type `# Reading list`, then add a second line with `A book on maps #reading`. Save with Ctrl+S. Look for `Reading list.md` in the folder.
 2. **Connect ideas.** In another note write `[[Reading list]]`. After saving, follow the link or open **Backlinks** on the original. A duplicate title can be qualified by the relative filename, such as `[[Books/Maps.md]]`.
-3. **Find it again.** Ctrl+K filters titles, paths and tags like `#reading`. Press Enter to search saved text. Select a result to jump to the matching line. The panel shows up to 50 files. Use Ctrl+N for a new note and F5 to refresh after external changes. On Mac use Command in place of Ctrl.
+3. **Find it again.** Ctrl+K filters titles, paths and tags like `#reading`. Press Enter to search saved text. Select a result to jump to the matching line. The panel shows up to 50 files. If it fills up, search for a longer phrase. Use Ctrl+N for a new note and F5 to refresh after external changes. On Mac use Command in place of Ctrl.
 
 The first line sets the title. Renaming the heading keeps the filename stable. **Today** reopens `YYYY-MM-DD.md` for your local date. The app reads UTF-8 `.md` and `.markdown` files up to 2 MiB each. It skips hidden or linked files, managed libraries, some sensitive filenames, restricted markings and apparent credentials. Keep backups. Files are plain text, and unsaved drafts live only in the window. Saving checks for external edits and offers a separate copy on conflict.
 
 ## Use the same notes with an AI assistant
 
-- **Search existing files offline.** Run [`python -I -B bpr.py search "../notes" "ERR_42"`](#using-existing-notes) or give your AI assistant read-only access through [local MCP](#read-only-mcp-server). Only the chosen folder is in scope. Excerpts are off by default over MCP.
-- **Reuse a verified project fix.** With permission, the [Codex Skill](skills/better-personal-rag/SKILL.md) saves the method, evidence and example in a **separate managed library**. Look up who proposed a change, who approved it and which version applied at a given date. The notes editor cannot modify that library.
-
-**What did we try last time?** Project A exported frame 10 before frame 2. Project B has the same problem. [Run the example](#save-a-finding) to save the tested fix, then retrieve its code and test output. The record identifies the agent as the author. A suggestion needs separate evidence of user approval. No background recorder is involved.
+- **Search a folder.** Run [`python -I -B bpr.py --brief search "../notes" "ERR_42"`](#using-existing-notes), or connect each assistant separately via [local MCP](#read-only-mcp-server). Open the file locally. A manual stdio setup with `--excerpts` can share up to 240 characters per eligible hit. Your AI provider may receive queries, filenames and any excerpts you enable.
+- **Keep long-term project memory.** Save a tested fix, minimal example and evidence in a **separate managed library**. Other authorized agents can use the [CLI](#search-and-extend) to `recall` and `show` it, or `preview` and `save` their own findings. Automatic capture marks the agent as the author. Check the speaker and version before reuse. User decisions need separate evidence. There is no background chat recorder.
 
 ### Optional semantic search results
 
@@ -69,7 +70,22 @@ python -I -B bpr.py --library ../bpr-demo show demo-utf8 --evidence
 
 The last command shows the UTF-8 example and its source without executing any code.
 
-> Start real work in a separate, empty folder. Keep the checkout, your private library and the machine-local runtime separate. Replace the example paths throughout these instructions with your own.
+### Cross-project memory for coding agents
+
+**Why does frame 10 come before frame 2 again?** Start a new terminal in the source folder. Reuse the demo library above to look up a past solution without the old chat or a running service.
+
+```sh
+python -I -B bpr.py --library ../bpr-demo --brief recall "numeric suffix" --mode literal
+python -I -B bpr.py --library ../bpr-demo show demo-sort --evidence
+```
+
+The first command finds `demo-sort`. The second shows the original note and the Python example. The sort key handles names like `img_10` but fails on `img_10.png`. Check the input format before copying the fix. The record attributes this example to a source document. [Run a separate capture](#save-a-finding) to see an agent save a tested fix and read it back.
+
+Here's a prompt for a new coding session with an authorized library.
+
+> Look up past fixes for this error. Show the source reference and the tested version. Separate user decisions from agent suggestions. If the example does not fit this project, explain why before changing anything.
+
+**For real work**, keep the checkout, your private library and the machine-local runtime in separate folders. Replace the example paths with your own.
 
 ## Using existing notes
 
@@ -119,6 +135,8 @@ python -I -B bpr.py --library ../bpr-demo gui
 
 **[Download the MCPB](https://github.com/ReachGa0/better-personal-rag/releases/download/v1.3.1/Better-Personal-RAG-v1.3.1.mcpb)** · [SHA-256](https://github.com/ReachGa0/better-personal-rag/releases/tag/v1.3.1) · [Client setup and examples](https://reachga0.github.io/better-personal-rag/agent-memory/)
 
+Find [Better Personal RAG in the official MCP Registry](https://registry.modelcontextprotocol.io/?q=better-personal-rag) by searching `better-personal-rag` with the hyphens. Check the publisher and package hash against [v1.3.1 server.json](https://github.com/ReachGa0/better-personal-rag/blob/v1.3.1/server.json).
+
 This unsigned, approximately 62 KiB download is for clients that support Python MCP bundles. It needs Python 3.11+ on the client's PATH (`python` on Windows, `python3` elsewhere). The Windows notebook runs independently. There is no pip install, model, API key or listening port.
 
 1. Check the hash, then use the client's **Install Extension** or equivalent to select the file. [Claude Desktop instructions](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop). For clients without bundle support use [stdio](#read-only-mcp-server).
@@ -156,7 +174,7 @@ For a managed library, use `["-I", "-B", "/absolute/path/bpr.py", "--library", "
 
 | Call the single tool `search_notes` | What comes back |
 | --- | --- |
-| Folder · `{"query":"ERR_42","limit":3}` | Relative paths, line numbers and counts. Treat hits as unverified. |
+| Folder · `{"query":"ERR_42","limit":3}` | Relative paths, line numbers for text hits (`null` for path-only hits) and counts. Treat hits as unverified. |
 | Library · `{"query":"CSV","speaker":"user","as_of":"2025-01-03"}` | Record IDs, roles, types, dates and versions. Expect `demo-v1` in the demo. Omit the date for the current view. |
 
 The read-only GUI and MCP use one literal phrase (1–180 characters), no semantic model. MCP returns up to 5 hits by default, configurable from 1 to 10. The GUI shows up to 10. Library mode searches all record types. Optional filters are `speaker` (`user`, `agent`, `source`, `other`, `unknown`) and `as_of` (end of day, UTC+08:00). For exact evidence, use the [CLI](#search-and-extend) within the authorized scope.
@@ -232,6 +250,8 @@ For local retrieval-augmented generation (RAG), the CLI retrieves evidence from 
 | **Agent workflow** | An optional Codex skill plus a marked section in your profile | Works with either search mode. Your chosen agent may have separate costs and data policies. |
 
 **Desktop notes measured on Windows 11.** We ran the source with Python 3.14.4. Each run used 4,096 freshly generated local notes of 496 bytes each. The first 12 appeared in about 0.17 s. Reading the full folder took about 15 s. We then searched for nine distinct identifiers in the window. Median full-text search times in the final two runs were **578 and 654 ms**. Process memory reached about 61 MiB. Refresh and search together took 1.58 and 1.96 s. File size, storage and filesystem cache affect these times. Removable drives and NAS storage may be slower.
+
+**What if the notes are longer?** In two more runs with the window hidden, each of 4,096 generated Markdown files contained 4 KiB of text with a unique ID on the last line. Reading the folder took 17.7 and 19.0 s. Nine full-text lookups per run took a median of 1.50 and 1.42 s respectively. All 18 found the right file. These figures measure literal searches on synthetic data.
 
 **Read-only MCPB on Windows 11.** We ran the v1.3.1 bundle with Python 3.14.4. Each session searched nine distinct inventory codes, starting with `INV-00001`. Timings cover the stdio round trip after the handshake and exclude AI response time.
 
